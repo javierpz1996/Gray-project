@@ -34,3 +34,21 @@ export const design2MovieVideos = [
 ] as const;
 
 export type Design2MovieVideo = (typeof design2MovieVideos)[number];
+
+function modIndex(n: number, count: number): number {
+  return ((n % count) + count) % count;
+}
+
+/** Acceso tipado (noUncheckedIndexedAccess). */
+export function getDesign2MovieVideoAt(index: number): Design2MovieVideo {
+  const count = design2MovieVideos.length;
+  const at = design2MovieVideos[modIndex(index, count)];
+  if (at !== undefined) {
+    return at;
+  }
+  const first = design2MovieVideos[0];
+  if (first !== undefined) {
+    return first;
+  }
+  throw new Error("design2MovieVideos no puede estar vacío");
+}
