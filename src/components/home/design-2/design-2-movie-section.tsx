@@ -9,6 +9,15 @@ function mod(n: number, count: number) {
   return ((n % count) + count) % count;
 }
 
+function getDesign2MovieVideo(index: number): Design2MovieVideo {
+  const n = design2MovieVideos.length;
+  const at = design2MovieVideos[mod(index, n)];
+  const first = design2MovieVideos[0];
+  if (at) return at;
+  if (first) return first;
+  throw new Error("design2MovieVideos no puede estar vacío");
+}
+
 function MovieArrow({
   direction,
   onClick,
@@ -91,7 +100,7 @@ export function Design2MovieSection() {
   const [active, setActive] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const activeItem = design2MovieVideos[active] ?? design2MovieVideos[0];
+  const activeItem = getDesign2MovieVideo(active);
 
   const go = useCallback(
     (index: number) => {
@@ -125,8 +134,8 @@ export function Design2MovieSection() {
 
   const prevIndex = mod(active - 1, count);
   const nextIndex = mod(active + 1, count);
-  const prevItem = design2MovieVideos[prevIndex];
-  const nextItem = design2MovieVideos[nextIndex];
+  const prevItem = getDesign2MovieVideo(prevIndex);
+  const nextItem = getDesign2MovieVideo(nextIndex);
   const centerMode = count >= 3;
 
   return (
