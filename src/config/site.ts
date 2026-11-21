@@ -7,10 +7,6 @@
  * @see DESIGN.md — los tokens visuales no se tocan aquí, van en globals.css
  */
 
-import {
-  homeDesign1HeroAnimations,
-  homeDesign1HeroHref,
-} from "@/lib/home-design-1-hero-animation";
 import { productDetailHref } from "@/lib/product-detail-path";
 
 export type SiteNavLink = {
@@ -108,7 +104,7 @@ export const site = {
     headline: "Ilustraciones que cuentan tu historia",
     subline: "Comisiones abiertas de arte anime y personajes originales.",
     ctaLabel: "Ver comisiones",
-    ctaHref: "/?diseno=10#libros",
+    ctaHref: "/diseno-2#libros",
     contactLabel: "Contacto",
     contactHref: `mailto:${siteEmail}`,
     imageSrc: "/media/hero/ilustracion-paneles.png",
@@ -137,12 +133,12 @@ export const site = {
 
   /** Navegación principal del sitio. */
   nav: [
-    { kind: "link", href: "/#inicio", label: "Inicio" },
+    { kind: "link", href: "/diseno-2", label: "Inicio" },
     {
       kind: "dropdown",
       label: "Libros",
       items: [
-        { href: "/#libros", label: "Libros" },
+        { href: "/diseno-2#libros", label: "Libros" },
         {
           href: productDetailHref("fundamentos-dibujo"),
           label: "Edición completa",
@@ -166,22 +162,6 @@ export const site = {
       ],
     },
     { kind: "link", href: "/#portafolio", label: "Obra" },
-    {
-      kind: "dropdown",
-      label: "Diseños",
-      items: [
-        { href: "/?diseno=1", label: "1 · Pop (principal)" },
-        ...homeDesign1HeroAnimations.filter((entry) => entry.id !== 3).map(
-          (entry) => ({
-            href: homeDesign1HeroHref(entry.id),
-            label: entry.navLabel,
-          }),
-        ),
-        { href: "/?diseno=2", label: "2 · Portal" },
-        { href: "/?diseno=3", label: "3 · Editorial" },
-        { href: "/?diseno=10", label: "10 · Diagonal (SATO)" },
-      ],
-    },
     {
       kind: "link",
       href: "/desing-system",

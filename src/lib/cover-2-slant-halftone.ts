@@ -23,11 +23,11 @@ export const COVER2_SLANT_HALFTONE_LABELS: Record<Cover2SlantHalftoneId, string>
 };
 
 export const COVER2_SLANT_HALFTONE_ASSETS: Record<Cover2SlantHalftoneId, string> = {
-  1: "/media/diseno2/halftone-opt1-referencia.png",
-  2: "/media/diseno2/halftone-opt2-horizontal.png",
-  3: "/media/diseno2/halftone-opt3-radial.png",
-  4: "/media/diseno2/halftone-opt4-diagonal.png",
-  5: "/media/diseno2/halftone-opt5-fino.png",
+  1: "/media/diseno2/halftone-referencia.png",
+  2: "/media/diseno2/halftone-horizontal.png",
+  3: "/media/diseno2/halftone-radial.png",
+  4: "/media/diseno2/halftone-diagonal.png",
+  5: "/media/diseno2/halftone-fino.png",
 };
 
 export function parseCover2SlantHalftone(

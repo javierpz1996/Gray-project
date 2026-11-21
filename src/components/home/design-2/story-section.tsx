@@ -1,8 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { site } from "@/config/site";
+import { productDetailHref } from "@/lib/product-detail-path";
 import { MarkedLead } from "./marked-lead";
 import "./story-section.css";
 import "./story-wash.css";
@@ -71,6 +79,8 @@ const STORY_FONTS: Record<string, string> = {
   outfit: "var(--font-outfit), sans-serif",
 };
 
+const STORY_INK_BLACK = "0,0,0";
+
 function storyLineStyle(style: { font: string; bold: boolean; color: string; bg: string } | undefined, fallbackFont: string): CSSProperties {
   if (!style) return {};
   return {
@@ -80,6 +90,20 @@ function storyLineStyle(style: { font: string; bold: boolean; color: string; bg:
     backgroundColor: style.bg ? `rgb(${style.bg})` : "transparent",
   };
 }
+
+function storyLineStyleInk(
+  style: { font: string; bold: boolean; color: string; bg: string } | undefined,
+  fallbackFont: string,
+  inkBlack: boolean,
+): CSSProperties {
+  const base = storyLineStyle(style, fallbackFont);
+  if (!inkBlack) return base;
+  return {
+    ...base,
+    color: `rgb(${STORY_INK_BLACK})`,
+    backgroundColor: "transparent",
+  };
+}
 const CUBE_SRC = [
   "/api/hero-banner/cubo1",
   "/api/hero-banner/cubo2",
@@ -87,11 +111,6 @@ const CUBE_SRC = [
   "/api/hero-banner/cubo4",
   "/api/hero-banner/cubo5",
 ];
-const SCOOTER_FRAMES = [1, 2, 3, 4, 5, 6, 7, 8].map(
-  (n) => `/media/decoracion/scooter/fotograma-0${n}.png`,
-);
-const TRAIL_TEXT = "30% OFF solo hasta el 04/11";
-
 export const STORY_SOCIAL = [
   { id: "x", label: "X", href: site.links.x },
   { id: "youtube", label: "YouTube", href: site.links.youtube },
@@ -207,6 +226,10 @@ type StoryItem = {
   title: string;
   text: string;
   image: string;
+  /** Imagen que se ve en la tira cuando el ítem no está activo. */
+  stripImage?: string;
+  /** Imagen que se ve al activar el ítem. */
+  activeImage?: string;
   points: readonly StoryPoint[];
 };
 
@@ -219,12 +242,30 @@ const STORY_IMAGES = [
 ] as const;
 
 const STOCK_STORY_IMAGES = [
-  "/media/libros/tema-1.jpg",
+  "/media/diseno2/libros/libro-fundamentos-portada.jpg",
   "/media/libros/tema-2.jpg",
   "/media/libros/tema-3.jpg",
   "/media/libros/tema-4.jpg",
   "/media/libros/completo.jpg",
 ] as const;
+
+/** Lomo para la tira inactiva y portada al activar (libro 2). */
+const STOCK_STORY_STRIPS: Record<number, string> = {
+  1: "/media/diseno2/libros/lomos/lomo-fundamentos.png",
+};
+
+const STOCK_STORY_ACTIVE: Record<number, string> = {
+  1: "/media/diseno2/libros/libro-fundamentos-portada.jpg",
+};
+
+/** Capítulos del libro destacado en el panel de Libros. */
+const BOOK_CHAPTERS = [
+  { title: "Introducción al dibujo", range: "Pág. 04 — 09" },
+  { title: "Materiales y herramientas", range: "Pág. 10 — 17" },
+  { title: "El lenguaje de las líneas", range: "Pág. 18 — 25" },
+  { title: "Formas y construcción", range: "Pág. 26 — 35" },
+] as const;
+
 
 const STORIES: readonly StoryItem[] = [
   {
@@ -279,14 +320,21 @@ const STORIES: readonly StoryItem[] = [
   },
 ];
 
+/** Slug de detalle (`/details-product`) para cada libro del carrusel. */
+const DETAIL_SLUGS = [
+  "fundamentos-dibujo",
+  "formas-espacio-3d",
+  "anatomia-constructiva",
+  "apunte-dibujo",
+  "rostro-proporciones",
+] as const;
+
 function StoryTitle({
-  id,
   title,
   active,
   lineColor,
   titleColor,
 }: {
-  id: string;
   title: string;
   active: boolean;
   lineColor: string;
@@ -327,7 +375,7 @@ function StoryTitle({
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [active, id, title]);
+  }, [active, title]);
 
   return (
     <p
@@ -341,8 +389,6 @@ function StoryTitle({
         } as CSSProperties
       }
     >
-      <span className="story-section__number">{id}</span>
-      {" - "}
       {title}
     </p>
   );
@@ -351,11 +397,27 @@ function StoryTitle({
 export function StorySection({
   bands,
   stockMedia = false,
+  sectionId = "story",
+  title,
+  titleArt,
+  curveTitle = false,
+  replaceContent,
 }: {
   bands?: StoryBands;
   /** Archivos de `public/media` en lugar de las imágenes de la base. */
   stockMedia?: boolean;
+  /** Permite montar una segunda copia con un id distinto. */
+  sectionId?: string;
+  /** Sobrescribe el título de la sección. */
+  title?: string;
+  /** Imagen decorativa debajo del título. */
+  titleArt?: string;
+  /** Título centrado y curvado letra a letra. */
+  curveTitle?: boolean;
+  /** Sustituye todo el contenido interno de la sección. */
+  replaceContent?: ReactNode;
 } = {}) {
+  const router = useRouter();
   const src1 = bands?.src1 ?? BANDA_SRC;
   const src2 = bands?.src2 ?? BANDA_SRC;
   const speed1 = `${bands?.speed1 ?? 16}s`;
@@ -371,6 +433,8 @@ export function StorySection({
   const bright1 = (bands?.bright1 ?? 100) / 100;
   const bright2 = (bands?.bright2 ?? 100) / 100;
   const lead = bands?.lead?.trim() || "Conseguí la edición completa o elegí los temas que más te interesen.";
+  const titleText =
+    title?.trim() || bands?.heading?.title?.trim() || "Fundamentos del dibujo";
   const stories = STORIES.map((story, index) => {
     const custom = bands?.stories?.[index];
     const image = stockMedia ? (STOCK_STORY_IMAGES[index] ?? STOCK_STORY_IMAGES[0]) : story.image;
@@ -379,9 +443,11 @@ export function StorySection({
       title: custom?.title?.trim() || story.title,
       text: custom?.text?.trim() || story.text,
       image,
+      stripImage: stockMedia ? STOCK_STORY_STRIPS[index] : undefined,
+      activeImage: stockMedia ? STOCK_STORY_ACTIVE[index] : undefined,
     };
   });
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(stockMedia ? 0 : 1);
   const [openId, setOpenId] = useState<string | null>(null);
   const [slide, setSlide] = useState(0);
   const [cubeTick, setCubeTick] = useState(0);
@@ -415,8 +481,25 @@ export function StorySection({
     };
   }, [openSlides.length, openStory]);
 
+  if (replaceContent) {
+    return (
+      <section
+        className={
+          stockMedia ? "story-section story-section--ink-black" : "story-section"
+        }
+        id={sectionId}
+      >
+        {replaceContent}
+      </section>
+    );
+  }
+
   return (
-    <section className="story-section" id="story" aria-labelledby="story-heading">
+    <section
+      className={stockMedia ? "story-section story-section--ink-black" : "story-section"}
+      id={sectionId}
+      aria-labelledby={`${sectionId}-heading`}
+    >
       {bands?.heading?.bgMode && bands.heading.bgMode !== "none" ? (
         <div
           className="story-wash"
@@ -489,69 +572,75 @@ export function StorySection({
         </div>
       </div>
       )}
-      <div className="story-section__rail">
-        <nav className="story-section__social" aria-label="Redes">
-          {STORY_SOCIAL.map((red) => (
-            <a
-              key={red.id}
-              href={red.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={red.label}
-            >
-              <StorySocialIcon id={red.id} />
-            </a>
-          ))}
-        </nav>
-        <p className="story-section__scroll" aria-hidden>
-          <span className="story-section__scroll-label">Scroll</span>
-          <span className="story-section__scroll-arrows">
-            {Array.from({ length: 4 }, (_, index) => (
-              <svg
-                key={index}
-                viewBox="0 0 16 10"
-                className="story-section__scroll-arrow"
-              >
-                <path
-                  d="M1.4 1.4 8 8.2 14.6 1.4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="square"
-                />
-              </svg>
-            ))}
-          </span>
-        </p>
-      </div>
       <header className="story-section__heading">
-        <div className="story-section__heading-copy">
+        <div className="story-section__heading-copy" data-d2-reveal="stagger">
         <h2
-          className="story-section__title"
-          id="story-heading"
-          style={storyLineStyle(bands?.heading?.titleStyle, "var(--font-sans)")}
+          className={
+            curveTitle
+              ? "story-section__title story-section__title--curve"
+              : "story-section__title"
+          }
+          id={`${sectionId}-heading`}
+          style={storyLineStyleInk(bands?.heading?.titleStyle, "var(--font-sans)", stockMedia)}
+          data-d2-reveal="up"
         >
-          {bands?.heading?.title?.trim() || "Fundamentos del dibujo"}
+          {curveTitle
+            ? titleText.split("").map((char, index) => {
+                const count = titleText.length;
+                const t = count > 1 ? index / (count - 1) : 0.5;
+                const dip = (1 - 4 * (t - 0.5) ** 2) * 34;
+                const angle = (t - 0.5) * 16;
+                return (
+                  <span
+                    key={`${char}-${index}`}
+                    className="story-section__title-letter"
+                    style={{
+                      transform: `translateY(${dip}px) rotate(${angle}deg)`,
+                    }}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                );
+              })
+            : titleText}
           <span className="story-section__title-wipe" aria-hidden />
         </h2>
+        {titleArt ? (
+          <img className="story-section__title-art" src={titleArt} alt="" aria-hidden data-d2-item />
+        ) : null}
         <p
           className="story-section__lead"
-          style={{ ...storyLineStyle(bands?.heading?.leadStyle, "var(--font-sans)"), backgroundColor: "transparent" }}
+          data-d2-item
+          style={{
+            ...storyLineStyleInk(bands?.heading?.leadStyle, "var(--font-sans)", stockMedia),
+            backgroundColor: "transparent",
+          }}
         >
-          <MarkedLead text={lead} background={bands?.heading?.leadStyle.bg ?? ""} />
+          <MarkedLead
+            text={lead}
+            background={stockMedia ? "" : (bands?.heading?.leadStyle.bg ?? "")}
+          />
         </p>
         <p
           className="story-section__rhythm"
-          style={{
-            ...storyLineStyle(bands?.heading?.rhythmStyle, "var(--font-display)"),
-            color: bands?.heading?.rhythmStyle.bg ? `rgb(${bands.heading.rhythmStyle.color})` : "transparent",
-            WebkitTextFillColor: bands?.heading?.rhythmStyle.bg ? `rgb(${bands.heading.rhythmStyle.color})` : "transparent",
-            WebkitTextStroke: `max(1px, 0.045em) rgb(${bands?.heading?.rhythmStyle.color ?? "252,246,189"})`,
-          }}
+          data-d2-item
+          style={
+            stockMedia
+              ? {
+                  ...storyLineStyleInk(bands?.heading?.rhythmStyle, "var(--font-display)", true),
+                  WebkitTextStroke: `max(1px, 0.045em) rgb(${STORY_INK_BLACK})`,
+                }
+              : {
+                  ...storyLineStyle(bands?.heading?.rhythmStyle, "var(--font-display)"),
+                  color: bands?.heading?.rhythmStyle.bg ? `rgb(${bands.heading.rhythmStyle.color})` : "transparent",
+                  WebkitTextFillColor: bands?.heading?.rhythmStyle.bg ? `rgb(${bands.heading.rhythmStyle.color})` : "transparent",
+                  WebkitTextStroke: `max(1px, 0.045em) rgb(${bands?.heading?.rhythmStyle.color ?? "252,246,189"})`,
+                }
+          }
         >
           {bands?.heading?.rhythm?.trim() || "Aprendé a tu propio ritmo"}
         </p>
-        <div className="story-section__paths">
+        <div className="story-section__paths" data-d2-item>
           <button
             type="button"
             className="story-section__path"
@@ -591,6 +680,7 @@ export function StorySection({
         <div
           className="story-section__lesson"
           data-kind={bands?.heading?.stickerKind ?? "sticker"}
+          data-d2-reveal="fade"
           data-crop={bands?.heading?.stickerKind === "image" && bands.heading.imageCrop ? "true" : "false"}
           style={{ ["--image-size" as string]: (bands?.heading?.imageSize ?? 100) / 100 }}
           data-motion={
@@ -622,7 +712,7 @@ export function StorySection({
             />
           ) : (
             <Image
-              src={stockMedia ? "/media/historia/profesor.png" : "/api/hero-banner/profesor"}
+              src={stockMedia ? "/media/historia/profesor-libro.png" : "/api/hero-banner/profesor"}
               alt=""
               fill
               unoptimized
@@ -647,9 +737,22 @@ export function StorySection({
           )}
         </div>
       </header>
+      {curveTitle ? (
+        <div className="story-section__banner" data-d2-reveal="clip">
+          <Image
+            src="/media/diseno2/banner-introduccion-libros.png"
+            alt=""
+            width={2172}
+            height={724}
+            unoptimized
+            sizes="100vw"
+            className="story-section__banner-img"
+          />
+        </div>
+      ) : null}
       <div className="story-section__main">
         <div className="story-section__media">
-        <div className="story-section__images">
+        <div className="story-section__images" data-d2-reveal="clip">
           {stories.map((story, index) => (
             <button
               key={story.id}
@@ -660,15 +763,22 @@ export function StorySection({
                   : "story-section__image"
               }
               aria-pressed={index === active}
-              aria-label={story.title}
-              onClick={() => setActive(index)}
+              aria-label={`Ver ${story.title}`}
+              onClick={() =>
+                router.push(
+                  productDetailHref(DETAIL_SLUGS[index] ?? DETAIL_SLUGS[0]),
+                )
+              }
             >
               <img
                 className="story-section__photo"
-                src={story.image}
+                src={
+                  index === active
+                    ? (story.activeImage ?? story.image)
+                    : (story.stripImage ?? story.image)
+                }
                 alt=""
               />
-              <span className="story-section__index">{story.id}</span>
             </button>
           ))}
         </div>
@@ -712,7 +822,74 @@ export function StorySection({
           })}
         </div>
         </div>
-        <div className="story-section__aside">
+        <div className="story-section__aside" data-d2-reveal="stagger">
+        {stockMedia ? (
+          <div className="book-card">
+            <h3 className="book-card__title">Fundamentos del dibujo</h3>
+            <div className="book-card__intro">
+              <p>
+                Aprende los principios esenciales del dibujo desde cero.
+                Descubre cómo observar, construir formas, comprender las
+                proporciones y dar volumen a tus ilustraciones. Una guía
+                práctica para desarrollar tus habilidades y ganar confianza en
+                cada trazo.
+              </p>
+            </div>
+            <ol className="book-card__chapters">
+              {BOOK_CHAPTERS.map((chapter, index) => (
+                <li key={chapter.title}>
+                  <span className="book-card__num">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="book-card__chapter-copy">
+                    <span className="book-card__chapter-title">
+                      {chapter.title}
+                    </span>
+                    <span className="book-card__chapter-range">
+                      {chapter.range}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="book-card__actions">
+              <button
+                type="button"
+                className="book-card__themes"
+                onClick={() =>
+                  router.push(productDetailHref("formas-espacio-3d"))
+                }
+              >
+                <svg viewBox="0 0 24 24" aria-hidden focusable="false">
+                  <path
+                    d="M12 3 3 7.5 12 12l9-4.5L12 3Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M3 12.2 12 16.7l9-4.5M3 16.7 12 21.2l9-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Temas individuales
+              </button>
+              <button
+                type="button"
+                className="book-card__details"
+                onClick={() =>
+                  router.push(productDetailHref("fundamentos-dibujo"))
+                }
+              >
+                Ver detalles <span aria-hidden>→</span>
+              </button>
+            </div>
+          </div>
+        ) : (
         <ul className="story-section__list">
           {stories.map((story, index) => (
             <li
@@ -727,11 +904,23 @@ export function StorySection({
               onClick={() => setActive(index)}
             >
               <div className="story-section__copy">
-                <StoryTitle id={story.id} title={story.title} active={index === active} lineColor={bands?.heading?.nameLine ?? "0,0,0"} titleColor={bands?.heading?.nameColor ?? "0,0,0"} />
+                <StoryTitle
+                  title={story.title}
+                  active={index === active}
+                  lineColor={stockMedia ? STORY_INK_BLACK : (bands?.heading?.nameLine ?? "0,0,0")}
+                  titleColor={stockMedia ? STORY_INK_BLACK : (bands?.heading?.nameColor ?? "0,0,0")}
+                />
                 {index === active ? (
                   <>
                     <p className="story-section__blurb">
-                      <span className="story-section__blurb-text" style={{ color: `rgb(${bands?.heading?.storyText ?? "0,0,0"})` }}>{story.text}</span>
+                      <span
+                        className="story-section__blurb-text"
+                        style={{
+                          color: `rgb(${stockMedia ? STORY_INK_BLACK : (bands?.heading?.storyText ?? "0,0,0")})`,
+                        }}
+                      >
+                        {story.text}
+                      </span>
                       <button
                         type="button"
                         className="story-section__more"
@@ -739,15 +928,21 @@ export function StorySection({
                         style={{ backgroundColor: `rgb(${bands?.heading?.ver ?? "252,246,189"})` }}
                         onClick={(event) => {
                           event.stopPropagation();
-                          setActive(index);
-                          setSlide(0);
-                          setOpenId(story.id);
+                          router.push(
+                            productDetailHref(
+                              DETAIL_SLUGS[index] ?? DETAIL_SLUGS[0],
+                            ),
+                          );
                         }}
                       >
                         VER
                       </button>
                     </p>
-                    <span className="story-section__rule" aria-hidden="true" style={{ color: `rgb(${bands?.heading?.rule ?? "0,0,0"})` }}>
+                    <span
+                      className="story-section__rule"
+                      aria-hidden="true"
+                      style={{ color: `rgb(${stockMedia ? STORY_INK_BLACK : (bands?.heading?.rule ?? "0,0,0")})` }}
+                    >
                       <svg viewBox="0 0 82 48" className="story-section__rule-end">
                         <path
                           d="M0 9 H8 L41 44 L81 6.5"
@@ -765,26 +960,7 @@ export function StorySection({
             </li>
           ))}
         </ul>
-        <div className="story-section__riders" aria-hidden>
-          <div className="story-section__scooter">
-            <span className="story-section__trail">
-              <span className="story-section__trail-text">{TRAIL_TEXT}</span>
-            </span>
-            <span className="story-section__scooter-body">
-              {SCOOTER_FRAMES.map((src) => (
-                <Image
-                  key={src}
-                  src={src}
-                  alt=""
-                  width={645}
-                  height={614}
-                  unoptimized
-                  className="story-section__scooter-frame"
-                />
-              ))}
-            </span>
-          </div>
-        </div>
+        )}
         </div>
       </div>
       {openStory && currentSlide ? (

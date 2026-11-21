@@ -2,7 +2,7 @@ import type { BannerColor, BannerFocus, BannerFrame, BannerHover, BannerMotion, 
 import { HomeSnsKbBannerStack } from "@/components/home/sns/home-sns-kb-banner-stack";
 import "./home-sns.css";
 
-const DEFAULT_BANNER = "/media/redes/banner.jpg";
+const DEFAULT_BANNER = "/media/redes/banner-redes.jpg";
 
 const patternColors: Record<BannerColor, string> = {
   surface: "var(--ds-surface)",
@@ -33,6 +33,8 @@ export type HomeSnsBannerProps = {
   hover?: BannerHover;
   /** Etiqueta opcional arriba del bloque de banners (p. ej. Diseño 2 kill-blue). */
   kicker?: string;
+  /** Imagen que reemplaza al texto del kicker. */
+  kickerImage?: string;
   /** Cabecera kill-blue: kicker + flechas y carrusel por pares. */
   kbBannerNav?: boolean;
 };
@@ -57,6 +59,7 @@ export function HomeSnsSection({
   frameColor = "255,255,255",
   hover = "shake",
   kicker,
+  kickerImage,
   kbBannerNav = false,
 }: HomeSnsBannerProps) {
   const usePhoto = mode === "image" && Boolean(background);
@@ -109,18 +112,20 @@ export function HomeSnsSection({
           links={links}
           positions={positions}
           kicker={kicker}
+          kickerImage={kickerImage}
+          pageSize={3}
         />
       ) : (
         <>
           {kicker ? (
-            <p className="home-sns__kicker">
+            <p className="home-sns__kicker" data-d2-reveal="wipe">
               <span className="home-sns__kicker-ghost" aria-hidden>
                 {kicker}
               </span>
               <span className="home-sns__kicker-label">{kicker}</span>
             </p>
           ) : null}
-          <div className="home-sns__banners">
+          <div className="home-sns__banners" data-d2-reveal="stagger" data-d2-stagger="0.28">
             {banners.map((src, index) => {
               const image = (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -147,7 +152,12 @@ export function HomeSnsSection({
                   return "";
                 }
               })();
-              if (!href) return <div key={`${src}-${index}`}>{image}</div>;
+              if (!href)
+                return (
+                  <div key={`${src}-${index}`} data-d2-item>
+                    {image}
+                  </div>
+                );
               return (
                 <a
                   key={`${src}-${index}`}
@@ -155,6 +165,7 @@ export function HomeSnsSection({
                   href={href}
                   target="_blank"
                   rel="noreferrer"
+                  data-d2-item
                 >
                   {image}
                 </a>

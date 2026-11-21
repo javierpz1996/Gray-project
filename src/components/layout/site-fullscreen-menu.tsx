@@ -53,14 +53,14 @@ export const COLUMNS: { items: MenuLink[] }[] = [
   {
     items: [
       { href: "/", label: "Inicio", sub: "Portada" },
-      { href: "/#portafolio", label: "Obra", sub: "Piezas" },
+      { href: "/diseno-2#portafolio", label: "Obra", sub: "Piezas" },
       { href: "/desing-system", label: "Sistema", sub: "Guía visual" },
       { href: `mailto:${site.email}`, label: "Contacto", sub: "Escribir" },
     ],
   },
   {
     items: [
-      { href: "/#libros", label: "Libros", sub: "Catálogo" },
+      { href: "/diseno-2#libros", label: "Libros", sub: "Catálogo" },
       {
         href: productDetailHref("fundamentos-dibujo"),
         label: "Edición",

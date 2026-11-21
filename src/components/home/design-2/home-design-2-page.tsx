@@ -1,9 +1,10 @@
 import { Cover2Hero } from "@/components/home/design-2/cover-2-hero";
 import { Cover2KillBlueStrip } from "@/components/home/design-2/cover-2-kill-blue-strip";
-import { Design2XSeparator } from "@/components/home/design-2/design-2-x-separator";
+import { Design2ScrollReveal } from "@/components/home/design-2/design-2-scroll-reveal";
+import { Design2ScrollTextFrame } from "@/components/home/design-2/design-2-scroll-text-frame";
 import { HomeDesign2TriPanelHero } from "@/components/home/design-2/home-design-2-tri-panel-hero";
 import { StorySection, type StoryBands } from "@/components/home/design-2/story-section";
-import { HomeSobreMi } from "@/components/home/home-sections";
+import { BannerVideo } from "@/components/home/design-2/banner-video";
 import { HomeSnsSection, type HomeSnsBannerProps } from "@/components/home/sns/home-sns-section";
 import type { HomeDesign1HeroAnimationId } from "@/lib/home-design-1-hero-animation";
 import type { Cover2LogoMark } from "@/lib/cover-2-logo";
@@ -11,6 +12,7 @@ import { cover2SlideSlots, type Cover2MenuItem, type Cover2SlideMotion } from "@
 import type { HomeDesign1LogoAnimationId } from "@/lib/home-design-1-logo-animation";
 import type { Cover2SlantHalftoneId } from "@/lib/cover-2-slant-halftone";
 import "./design-2-stock.css";
+import "./design-2-palettes.css";
 
 type HomeDesign2PageProps = {
   heroAnimation?: HomeDesign1HeroAnimationId;
@@ -68,23 +70,24 @@ export function HomeDesign2Page({
     "/media/hero/banner.png",
     "/media/hero/collage.png",
     "/media/hero/ilustracion-paneles.png",
-    "/media/redes/banner.jpg",
+    "/media/redes/banner-redes.jpg",
     "/media/libros/completo.jpg",
     "/media/libros/fondo.png",
   ];
-  const stockKbHero = "/media/diseno2/heroimage-test.png";
+  const stockKbHero = "/media/diseno2/poster-videos-exclusivos.png";
+  const stockHeroThumbs = [stockKbHero, ...stockSlides.slice(0, 2)];
   const sns = stockMedia
     ? {
         ...banner,
         banners: [
-          "/media/diseno2/bannerexample.jpg",
-          "/media/diseno2/bannerexample.jpg",
-          "/media/diseno2/banner-test3.png",
-          "/media/diseno2/bannerexample.jpg",
+          "/media/diseno2/banner-novedades-1.jpg",
+          "/media/diseno2/banner-novedades-1.jpg",
+          "/media/diseno2/banner-novedades-3.png",
+          "/media/diseno2/banner-novedades-1.jpg",
         ],
         mode: "pattern" as const,
         frame: "none" as const,
-        shadow: "none" as const,
+        shadow: "hard" as const,
         motion: "off" as const,
         tile: null,
         background: null,
@@ -93,7 +96,14 @@ export function HomeDesign2Page({
       }
     : banner;
   const storyBands = stockMedia
-    ? { ...bands, src1: "/media/decoracion/banda.png", src2: "/media/decoracion/banda.png" }
+    ? {
+        ...bands,
+        src1: "/media/decoracion/banda.png",
+        src2: "/media/decoracion/banda.png",
+        // Diseño 2: textos fijos de la sección de Libros.
+        lead: "Explora libros completos o elige [[títulos individuales]] organizados por temática. Encuentra inspiración, [[aprende nuevas técnicas]] y lleva tu dibujo al siguiente nivel.\n\n[[Se viene]]\n[[Dos libros muy pronto.]]",
+        ...(bands?.heading ? { heading: { ...bands.heading, title: "Libros" } } : {}),
+      }
     : bands;
 
   const cover2Hero = (
@@ -111,13 +121,13 @@ export function HomeDesign2Page({
         stockMedia
           ? {
               videoSrc: "/media/videos/muestra.mp4",
-              itemsSrc: "/media/diseno2/heroitems.jpg",
               videoLabel: "FUNDAMENTOS ANATOMIA",
             }
           : null
       }
       slideMotion={cover2SlideMotion}
       slideEvery={cover2SlideEvery}
+      thumbs={stockMedia ? stockHeroThumbs : undefined}
       backdrop={null}
       slantRail={stockMedia}
       slantKillBlue={stockMedia}
@@ -131,15 +141,16 @@ export function HomeDesign2Page({
     <>
       {coverOption === 2 ? (
         stockMedia ? (
-          <div className="cover-2-kb-rail-zone">
-            <Cover2KillBlueStrip />
-            {cover2Hero}
-            <HomeSnsSection {...sns} />
-            <div className="cover-2-kb-tear" aria-hidden="true">
-              <div className="cover-2-kb-tear__under" />
-              <img className="cover-2-kb-tear__lip" src="/media/diseno2/borde-paper-lip.png" alt="" />
+          <>
+            <div className="cover-2-kb-rail-zone">
+              <Cover2KillBlueStrip />
+              {cover2Hero}
             </div>
-          </div>
+            {/* Novedades como bloque independiente, debajo del hero. */}
+            <div className="cover-2-kb-novedades" id="novedades">
+              <HomeSnsSection {...sns} />
+            </div>
+          </>
         ) : (
           cover2Hero
         )
@@ -156,14 +167,37 @@ export function HomeDesign2Page({
         />
       )}
       {!(coverOption === 2 && stockMedia) ? <HomeSnsSection {...sns} /> : null}
-      <Design2XSeparator />
-      <StorySection bands={storyBands} stockMedia={stockMedia} />
-      <HomeSobreMi />
+      <BannerVideo />
+      {/* Ancla del menú: Presentación lleva ahora a la sección de libros. */}
+      <span id="introduccion" aria-hidden />
+      {/* Alias para los enlaces históricos a #libros. */}
+      <span id="libros" aria-hidden />
+      <StorySection
+        bands={storyBands}
+        stockMedia={stockMedia}
+        sectionId="mis-libros"
+        title="Libros"
+        titleArt="/media/diseno2/planta-libros.png"
+      />
     </>
   );
 
   const stockWrap =
-    coverOption === 2 && stockMedia ? "design-2-stock design-2-stock--kb-rail" : "design-2-stock";
+    coverOption === 2 && stockMedia
+      ? "design-2-stock design-2-stock--kb-rail d2-reveal"
+      : "design-2-stock d2-reveal";
 
-  return stockMedia ? <div className={stockWrap}>{page}</div> : page;
+  return (
+    <>
+      <Design2ScrollTextFrame />
+      {stockMedia ? (
+        <div className={stockWrap}>
+          <Design2ScrollReveal />
+          {page}
+        </div>
+      ) : (
+        page
+      )}
+    </>
+  );
 }

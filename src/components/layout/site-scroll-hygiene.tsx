@@ -8,7 +8,7 @@ export function SiteScrollHygiene() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (pathname !== "/" && pathname !== "/diseno-2") return;
 
     document.body.style.overflow = "";
     document.documentElement.style.overflow = "";
@@ -37,7 +37,9 @@ export function SiteScrollHygiene() {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
 
-    window.scrollTo(0, 0);
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
   }, [pathname]);
 
   return null;

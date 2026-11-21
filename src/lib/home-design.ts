@@ -12,17 +12,20 @@ export const HOME_DESIGN_3_SIDEBAR_WIDTH = "17.5rem";
 export function parseHomeDesign(
   _value?: string | string[] | undefined,
 ): HomeDesignId {
+  void _value;
   return 2;
 }
 
-export function homeDesignHref(id: HomeDesignId): string {
-  return `/?diseno=${id}`;
+export function homeDesignHref(_id: HomeDesignId): string {
+  void _id;
+  return "/diseno-2";
 }
 
 export function homeDesignAnchor(
   id: HomeDesignId,
   hash: string,
 ): string {
+  void id;
   const fragment = hash.startsWith("#") ? hash : `#${hash}`;
-  return `/?diseno=${id}${fragment}`;
+  return `/diseno-2${fragment}`;
 }

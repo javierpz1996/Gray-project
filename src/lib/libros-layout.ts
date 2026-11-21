@@ -61,5 +61,5 @@ export function librosLayoutHref(
     next.set("libros", String(layout));
   }
   const query = next.toString();
-  return query ? `/?${query}#libros` : "/#libros";
+  return query ? `/diseno-2?${query}#libros` : "/diseno-2#libros";
 }

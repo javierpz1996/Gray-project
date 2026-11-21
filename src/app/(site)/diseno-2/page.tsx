@@ -1,10 +1,14 @@
 import { HomePageView } from "@/components/home/home-page-view";
+import { ScrollTopButton } from "@/components/layout/scroll-top-button";
+import { SmoothScroll } from "@/components/layout/smooth-scroll";
 
-export const metadata = {
-  title: "Diseño 2",
-  robots: { index: false, follow: false },
-};
-
+/** Home oficial del sitio. */
 export default function Page({ searchParams }: PageProps<"/diseno-2">) {
-  return <HomePageView searchParams={searchParams} stockMedia />;
+  return (
+    <>
+      <HomePageView searchParams={searchParams} stockMedia />
+      <SmoothScroll />
+      <ScrollTopButton />
+    </>
+  );
 }

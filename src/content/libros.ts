@@ -164,10 +164,7 @@ export const libroEdicionCompleta: Libro = {
   apuntes: apuntesPdf(64),
   contenido: [
     "Forma y volumen en el espacio",
-    "Anatomía constructiva",
-    "Apunte de dibujo",
     "Rostro: proporciones y estructura",
-    "Ruta de estudio sugerida",
   ],
   consultaIndice: CONSULTA_INDICE,
   consultaIndiceHref: comprarMailto(

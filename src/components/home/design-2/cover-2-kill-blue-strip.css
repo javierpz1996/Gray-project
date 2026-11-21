@@ -1,11 +1,13 @@
 /* Réplica de `.top-CNT` en https://kill-blue.jp/ (columna amarilla izquierda). */
 
 @import url("https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&display=swap");
 
 .cover-2-kb-strip {
-  --kb-ylw: #f2f50b;
+  --kb-ylw: var(--ds-d2-ylw);
   --kb-ylw-chip: #fcff0e;
-  --kb-rail-w: max(33vw, 350px);
+  --kb-pink: #ff4f95;
+  --kb-rail-w: max(23vw, 300px);
 
   position: fixed;
   z-index: 40;
@@ -25,39 +27,24 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: var(--kb-ylw);
+  background-color: transparent;
   pointer-events: none;
 }
 
+/* Línea decorativa discontinua al borde derecho del rail. */
 .cover-2-kb-strip__base::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url("/media/kill-blue/bg-grg.webp") repeat;
-  background-size: 600px auto;
-  opacity: 0.04;
-}
-
-/* Ventana fija: al scrollear se recorre kill-blue-menu-fondo.png hacia arriba */
-.cover-2-kb-strip__decor {
-  position: absolute;
   top: 0;
-  left: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  right: 10px;
+  bottom: 0;
+  width: 2px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #fff 0 10px,
+    transparent 10px 16px
+  );
   pointer-events: none;
-}
-
-.cover-2-kb-strip__fondo-img {
-  display: block;
-  width: 100%;
-  min-height: 100%;
-  height: auto;
-  object-fit: cover;
-  object-position: top center;
-  will-change: transform;
 }
 
 .cover-2-kb-bg-line::before,
@@ -72,15 +59,9 @@
   pointer-events: none;
 }
 
-/* En kb-rail: franja blanca solo a la izquierda (como kill-blue). */
+/* En kb-rail: sin franja blanca a la izquierda. */
 .design-2-stock--kb-rail .cover-2-kb-bg-line::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 6;
-  width: var(--kb-edge-w, 35px);
-  height: 100%;
-  background: #fff;
+  display: none;
 }
 
 .design-2-stock--kb-rail .cover-2-kb-bg-line::after {
@@ -121,7 +102,7 @@
   height: auto;
   margin: 0;
   pointer-events: none;
-  background: url("/media/kill-blue/dc-line_01sp.webp") no-repeat left top;
+  background: url("/media/kill-blue/linea-decorativa.webp") no-repeat left top;
   background-size: 100% auto;
 }
 
@@ -129,100 +110,6 @@
   content: "";
   display: block;
   padding-bottom: 60%;
-}
-
-.cover-2-kb-strip .tp-lang {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  width: 100%;
-  margin: 25px 0 40px;
-  padding: 0 0 0 20px;
-  transform: translateX(30px);
-  transition: transform 1.4s cubic-bezier(0.18, 0.57, 0.27, 1) 0.7s;
-}
-
-.cover-2-kb-strip.appr .tp-lang {
-  transform: translateX(0);
-}
-
-.cover-2-kb-strip .tp-lang div {
-  position: relative;
-  display: inline-block;
-  margin: 0 0 0 24px;
-}
-
-.cover-2-kb-strip .tp-lang div:nth-last-of-type(1)::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: -12px;
-  width: 1px;
-  height: 12px;
-  background: #000;
-}
-
-.cover-2-kb-strip .tp-lang div span {
-  position: relative;
-  display: inline-block;
-  margin: 0;
-  font-family: korolev-rounded, var(--font-inter), sans-serif;
-  font-size: 0.85rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.cover-2-kb-strip .tp-lang div span p {
-  display: inline-block;
-  margin: 0;
-  opacity: 0.3;
-  color: #000;
-  transition: transform 0.18s ease-in-out;
-}
-
-.cover-2-kb-strip .tp-lang div span::after {
-  content: "";
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  margin: 0 0 0 -4px;
-  opacity: 0.3;
-  background: url("/media/kill-blue/arw-D_bl.png") no-repeat center center;
-  background-size: contain;
-  transition: transform 0.18s ease-in-out, opacity 0.18s ease-in-out;
-}
-
-.cover-2-kb-strip .tp-lang div a span p,
-.cover-2-kb-strip .tp-lang div a span::after {
-  opacity: 1;
-}
-
-.cover-2-kb-strip .tp-lang div a span::after {
-  opacity: 0;
-  transform: translateY(-2px);
-}
-
-.cover-2-kb-strip .tp-lang div a:hover span p {
-  transform: translateY(2px);
-}
-
-.cover-2-kb-strip .tp-lang div a:hover span::after {
-  opacity: 1;
-  transform: translateY(3px);
-}
-
-.cover-2-kb-strip .tp-lang div:nth-of-type(1) span::before {
-  content: "\f0ac";
-  position: absolute;
-  top: -0.1em;
-  left: -28px;
-  font: var(--fa-font-solid);
-  font-size: 1.12em;
-  line-height: 1;
-  color: #000;
 }
 
 .cover-2-kb-strip .tp-title {
@@ -346,7 +233,7 @@
   height: 3px;
   margin: 0;
   opacity: 0;
-  background: url("/media/kill-blue/dot-line_bl.png") repeat-x center left;
+  background: url("/media/kill-blue/linea-puntos.png") repeat-x center left;
   background-size: auto 100%;
   transition: all 1.5s cubic-bezier(0.18, 0.57, 0.27, 1) 0.7s;
 }
@@ -359,7 +246,7 @@
   width: 23px;
   height: 10px;
   margin: -5px 0 0;
-  background: url("/media/kill-blue/bullet.png") no-repeat right center;
+  background: url("/media/kill-blue/vineta.png") no-repeat right center;
   background-size: auto 100%;
 }
 
@@ -374,21 +261,20 @@
 }
 
 .cover-2-kb-strip__grayby {
-  width: 100%;
-  margin: 8px 0 0;
-  padding: 0 calc(15px + 20px);
-  color: #000;
-  font-family: "Dela Gothic One", var(--font-oswald), impact, sans-serif;
-  font-size: clamp(2.75rem, 10vw, 4.5rem);
+  width: calc(100% + 1.5rem);
+  margin: 1.5rem -0.75rem 0;
+  padding: 0;
+  color: #3c3c3c;
+  font-family: var(--font-changa-one), "Changa One", var(--font-oswald), sans-serif;
+  font-size: clamp(2.7rem, 5.3vw, 5.3rem);
   font-weight: 400;
   font-style: normal;
   line-height: 0.92;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
+  text-align: center;
+  -webkit-text-stroke: 0.11em #fff;
   paint-order: stroke fill;
-  -webkit-text-stroke: 0.035em #000;
-  text-shadow:
-    0.035em 0.035em 0 #fff,
-    0.065em 0.065em 0 #fff;
+  text-shadow: 0.055em 0.055em 0 rgb(0 0 0 / 0.22);
   transform: translateX(-100%);
   transition: transform 1.4s cubic-bezier(0.18, 0.57, 0.27, 1) 0.05s;
 }
@@ -397,12 +283,36 @@
   transform: translateX(0);
 }
 
+/* Logo de marca debajo de GRAYBY. */
+.cover-2-kb-strip__logo {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: clamp(1.15rem, 3vh, 1.9rem) 0 0;
+}
+
+.cover-2-kb-strip__logo-img {
+  display: block;
+  width: min(72%, 13rem);
+  height: auto;
+  opacity: 0;
+  transform: scale(0.92) translateY(0.5rem);
+  transition:
+    opacity 1s ease-out 0.35s,
+    transform 1s cubic-bezier(0.18, 0.57, 0.27, 1) 0.35s;
+}
+
+.cover-2-kb-strip.appr .cover-2-kb-strip__logo-img {
+  opacity: 1;
+  transform: none;
+}
+
 .cover-2-kb-strip__x-gap {
   display: flex;
   align-items: center;
   justify-content: center;
   width: min(76%, 14.25rem);
-  min-height: clamp(5.5rem, 22vh, 9rem);
+  min-height: clamp(2.5rem, 7vh, 3.25rem);
   margin-inline: auto;
   padding: 0;
   overflow: visible;
@@ -413,7 +323,7 @@
   width: auto;
   max-width: 100%;
   padding-block: 0.2rem;
-  color: #000;
+  color: #fff;
   font-size: clamp(0.75rem, 2.15vw, 0.94rem);
   overflow: visible;
   background: none;
@@ -431,22 +341,27 @@
 }
 
 .cover-2-kb-strip .tp-menu {
+  /* El wrap está centrado en el amarillo; el menú recupera el eje anterior
+     (centro del rail completo), lo que centra ópticamente los ítems. */
+  position: relative;
+  left: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   justify-content: center;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
-  margin: 0 0 10px;
-  padding: 0 0.75rem;
-  column-gap: 0.35rem;
+  margin: calc(clamp(0.9rem, 2.4vh, 1.4rem) + 1rem) 0 10px;
+  padding: 0 0.35rem;
+  column-gap: 0.25rem;
   row-gap: 0.15rem;
 }
 
 .cover-2-kb-strip .tp-menu div {
   display: block;
-  width: calc(50% - 0.2rem);
+  width: 100%;
   margin: 0 0 8px;
-  text-align: center;
+  text-align: left;
   transform: translateX(-100%);
   transition: transform 1.4s cubic-bezier(0.18, 0.57, 0.27, 1) 0.12s;
 }
@@ -464,7 +379,7 @@
   position: relative;
   display: block;
   width: 100%;
-  text-align: center;
+  text-align: left;
   text-decoration: none;
 }
 
@@ -476,19 +391,28 @@
 .cover-2-kb-strip .tp-menu p,
 .cover-2-kb-strip .tp-menu b {
   display: block;
-  transition: transform 0.18s ease-in-out;
+  transition:
+    transform 0.18s ease-in-out,
+    color 0.18s ease-in-out;
 }
 
 .cover-2-kb-strip .tp-menu p {
   position: relative;
   margin: 0 0 0.1em;
-  color: #000;
-  font-family: aptly-rust, var(--font-oswald), impact, sans-serif;
-  font-size: clamp(1.85rem, 5.8vw, 2.45rem);
-  font-weight: 400;
+  padding: 0.3em 0.6em 0.34em;
+  border-radius: 2px;
+  /* Mismo gris de GRAYBY en el hero. */
+  background: #3c3c3c;
+  color: #fff;
+  /* Menú del rail: Lexend, la tipografía del footer. */
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  font-weight: 600;
   font-style: normal;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: none;
 }
 
 .cover-2-kb-strip .tp-menu p::before {
@@ -501,7 +425,7 @@
   margin: -4px 0 0;
   opacity: 0;
   transform: translateX(-4px);
-  background: url("/media/kill-blue/arw-R_bl.png") no-repeat left center;
+  background: url("/media/kill-blue/flecha-derecha.png") no-repeat left center;
   background-size: contain;
   transition: all 0.18s ease-in-out;
 }
@@ -523,6 +447,11 @@
 .cover-2-kb-strip .tp-menu a:focus-visible p,
 .cover-2-kb-strip .tp-menu a:focus-visible b {
   transform: translateX(5px);
+}
+
+.cover-2-kb-strip .tp-menu a:hover p,
+.cover-2-kb-strip .tp-menu a:focus-visible p {
+  color: var(--ds-d2-ylw, #fefc54);
 }
 
 .cover-2-kb-strip .tp-menu a:hover b,
@@ -547,7 +476,7 @@
   margin: 0;
   opacity: 0;
   transform: translateX(30px);
-  background: url("/media/kill-blue/newMK.png") no-repeat center center;
+  background: url("/media/kill-blue/marca-nueva.png") no-repeat center center;
   background-size: contain;
   transition: all 0.7s cubic-bezier(0.18, 0.57, 0.27, 1) 1.4s;
 }
@@ -572,13 +501,15 @@
 }
 
 .cover-2-kb-strip .tp-sns > p {
-  margin: 0 0 15px;
-  color: #000;
-  font-family: gothiks, var(--font-inter), sans-serif;
-  font-size: 1.12rem;
-  font-weight: 400;
+  margin: 0 0 14px;
+  color: #fff;
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: none;
   transform: translateX(-100%);
   transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.8s;
 }
@@ -590,6 +521,8 @@
   justify-content: flex-start;
   width: 100%;
   margin: 0;
+  padding: 0.55rem 0 0.55rem 1.5rem;
+  border-left: 1px solid #fff;
   transform: translateX(-100%);
   transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.9s;
 }
@@ -601,17 +534,13 @@
 
 .cover-2-kb-strip .tp-sns section div {
   display: inline-block;
-  margin: 0 12px 0 0;
+  margin: 0 1.15rem 0 0;
 }
 
 .cover-2-kb-strip .tp-sns section div span {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: #000;
   transition: transform 0.18s ease-in-out;
 }
 
@@ -621,13 +550,89 @@
 
 .cover-2-kb-strip .tp-sns section div span i {
   color: #fff;
-  font-size: 1.72rem;
+  font-size: 1.95rem;
   line-height: 1;
+  text-shadow: none;
   transition: color 0.18s ease-in-out;
 }
 
 .cover-2-kb-strip .tp-sns section div a:hover span i {
-  color: #fcff0e;
+  color: var(--ds-d2-ylw, #fefc54);
+}
+
+/* Idioma arriba de GRAYBY: sin rótulo ni separador izquierdo. */
+.cover-2-kb-strip .tp-sns.tp-sns--lang {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  padding-left: 0;
+  border-left: 0;
+  margin-left: -0.5rem;
+  margin-top: -1rem;
+  margin-bottom: 0.4rem;
+}
+
+/* Sin la línea vertical a la izquierda de ENGLISH. */
+.cover-2-kb-strip .tp-sns--lang section {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cover-2-kb-strip .tp-sns--lang section div {
+  margin: 0;
+}
+
+.cover-2-kb-strip .tp-sns--lang section div + div {
+  position: relative;
+  margin-left: 0.9rem;
+  padding-left: 0.9rem;
+  border-left: 0;
+}
+
+/* Separador entre ENGLISH y ESPAÑOL, más corto que el alto de la línea. */
+.cover-2-kb-strip .tp-sns--lang section div + div::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 0.8em;
+  background: #fff;
+  translate: 0 -50%;
+}
+
+.cover-2-kb-strip .tp-sns--lang section span {
+  display: inline-block;
+  color: #3c3c3c;
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-text-stroke: 0.11em #fff;
+  paint-order: stroke fill;
+  text-shadow: 0.055em 0.055em 0 rgb(0 0 0 / 0.22);
+  transition: color 0.18s ease-in-out;
+}
+
+/* Idioma seleccionado, en amarillo (solo visual). */
+.cover-2-kb-strip .tp-sns__lang-btn {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cover-2-kb-strip .tp-sns--lang section span.is-active {
+  color: #fff;
+  background: #3c3c3c;
+  padding: 0.08em 0.32em;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
 
 .cover-2-kb-strip .tp-sns section article {
@@ -635,7 +640,7 @@
   top: -60px;
   left: 80px;
   width: 140px;
-  background: url("/media/kill-blue/dc-flw.webp") no-repeat left top;
+  background: url("/media/kill-blue/flor-decorativa.webp") no-repeat left top;
   background-size: 100% auto;
 }
 
@@ -699,7 +704,7 @@
   }
 
   .cover-2-kb-strip .tp-menu p {
-    font-size: clamp(1.05rem, 4.8vw, 1.35rem);
+    font-size: clamp(1.2rem, 5.4vw, 1.6rem);
   }
 
   .cover-2-kb-strip .tp-menu b {
@@ -722,12 +727,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cover-2-kb-strip__fondo-img {
-    transform: none !important;
-  }
-
   .cover-2-kb-strip__grayby,
-  .cover-2-kb-strip .tp-lang,
+  .cover-2-kb-strip__logo-img,
   .cover-2-kb-strip .tp-title,
   .cover-2-kb-strip .tp-txt,
   .cover-2-kb-strip .ctg-line article,
@@ -742,4 +743,13 @@
     transform: none;
     opacity: 1;
   }
+}
+
+/* Menú y bloque de redes/language, un poco a la izquierda. */
+.cover-2-kb-strip .tp-menu {
+  left: 1.1rem;
+}
+
+.cover-2-kb-strip .tp-sns {
+  margin-left: -1.5rem;
 }

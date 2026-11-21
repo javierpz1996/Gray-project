@@ -7,13 +7,13 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { site } from "@/config/site";
 import { productDetailHref } from "@/lib/product-detail-path";
+import { Design2OjosamaMenu } from "@/components/home/design-2/design-2-ojosama-menu";
 import "./kill-blue-menu.css";
 
 const LINKS = [
-  { href: "/#inicio", label: "INICIO", sub: "Portada" },
-  { href: "/diseno-2", label: "DISEÑO 2", sub: "Copia" },
+  { href: "/diseno-2", label: "INICIO", sub: "Portada" },
   { href: "/#portafolio", label: "OBRA", sub: "Piezas" },
-  { href: "/#libros", label: "LIBROS", sub: "Catálogo" },
+  { href: "/diseno-2#libros", label: "LIBROS", sub: "Catálogo" },
   {
     href: productDetailHref("fundamentos-dibujo"),
     label: "EDICIÓN",
@@ -72,6 +72,14 @@ export function SiteNavigation() {
     };
   }, [open, close]);
 
+  const isDiseno2 = pathname === "/diseno-2";
+
+  if (isDiseno2) {
+    return mounted
+      ? createPortal(<Design2OjosamaMenu />, document.body)
+      : <Design2OjosamaMenu />;
+  }
+
   const ui = (
     <>
       <button
@@ -107,7 +115,7 @@ export function SiteNavigation() {
             <section>
               <figure className="kb-logo">
                 <Image
-                  src="/media/logo-alternative/logo-gray.png"
+                  src="/media/logo-alternative/logo-gris.png"
                   alt={site.wordmark}
                   width={744}
                   height={271}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useMemo, useState } from "react";
 import type { BannerFocus } from "@/lib/hero-config";
 
@@ -8,6 +9,8 @@ type HomeSnsKbBannerStackProps = {
   links?: readonly string[];
   positions?: readonly BannerFocus[];
   kicker: string;
+  /** Imagen que reemplaza al texto del kicker. */
+  kickerImage?: string;
   /** Cuántos banners visibles a la vez (kill-blue: 2). */
   pageSize?: number;
 };
@@ -65,6 +68,7 @@ export function HomeSnsKbBannerStack({
   links = [],
   positions = [],
   kicker,
+  kickerImage,
   pageSize = 2,
 }: HomeSnsKbBannerStackProps) {
   const total = banners.length;
@@ -98,19 +102,30 @@ export function HomeSnsKbBannerStack({
 
   return (
     <>
-      <div className="home-sns__head">
-        <p className="home-sns__kicker">
-          <span className="home-sns__kicker-ghost" aria-hidden>
-            {kicker}
-          </span>
-          <span className="home-sns__kicker-label">{kicker}</span>
-        </p>
+      <div className="home-sns__head" data-d2-reveal="up">
+        {kickerImage ? (
+          <Image
+            src={kickerImage}
+            alt={kicker}
+            width={2118}
+            height={742}
+            unoptimized
+            className="home-sns__kicker-img"
+          />
+        ) : (
+          <p className="home-sns__kicker">
+            <span className="home-sns__kicker-ghost" aria-hidden>
+              {kicker}
+            </span>
+            <span className="home-sns__kicker-label">{kicker}</span>
+          </p>
+        )}
         <div className="home-sns__banner-nav" role="group" aria-label="Recorrer novedades">
           <NavArrow direction="prev" label="Novedad anterior" onClick={goPrev} disabled={!canSlide} />
           <NavArrow direction="next" label="Novedad siguiente" onClick={goNext} disabled={!canSlide} />
         </div>
       </div>
-      <div className="home-sns__banners">
+      <div className="home-sns__banners" data-d2-reveal="stagger" data-d2-stagger="0.34">
         {visible.map((src, slot) => {
           const index = visibleIndices[slot] ?? slot;
           const image = (
@@ -129,7 +144,11 @@ export function HomeSnsKbBannerStack({
           );
           const href = resolveHref(links[index]);
           if (!href) {
-            return <div key={`${src}-${index}-${slot}`}>{image}</div>;
+            return (
+              <div key={`${src}-${index}-${slot}`} data-d2-item>
+                {image}
+              </div>
+            );
           }
           return (
             <a
@@ -138,6 +157,7 @@ export function HomeSnsKbBannerStack({
               href={href}
               target="_blank"
               rel="noreferrer"
+              data-d2-item
             >
               {image}
             </a>

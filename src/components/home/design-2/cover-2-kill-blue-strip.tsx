@@ -1,7 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { Design2XSeparator } from "@/components/home/design-2/design-2-x-separator";
 import { site } from "@/config/site";
 import { COVER2_KILL_BLUE_MENU } from "@/content/cover-2-kill-blue-menu";
 import "./cover-2-kill-blue-strip.css";
@@ -35,67 +35,15 @@ function useKillBlueFonts() {
 
 export function Cover2KillBlueStrip() {
   const [appr, setAppr] = useState(false);
+  /** Idioma solo visual: no cambia el contenido de la página. */
+  const [lang, setLang] = useState<"en" | "es">("es");
   const stripRef = useRef<HTMLElement>(null);
-  const fondoRef = useRef<HTMLImageElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   useKillBlueFonts();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setAppr(true));
     return () => cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    const strip = stripRef.current;
-    const img = fondoRef.current;
-    if (!strip || !img) return;
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const sizeFondo = () => {
-      const viewW = strip.clientWidth;
-      const viewH = strip.clientHeight;
-      if (viewW > 0 && viewH > 0 && img.naturalWidth > 0 && img.naturalHeight > 0) {
-        const scaledH = (img.naturalHeight * viewW) / img.naturalWidth;
-        img.style.minHeight = `${Math.max(viewH, scaledH)}px`;
-      } else if (viewH > 0) {
-        img.style.minHeight = `${viewH}px`;
-      }
-    };
-
-    const applyParallax = () => {
-      if (!img.isConnected) return;
-      sizeFondo();
-      if (reduceMotion) {
-        img.style.transform = "none";
-        return;
-      }
-      const viewH = strip.clientHeight;
-      const maxShift = Math.max(0, img.offsetHeight - viewH);
-      const zoneEl = strip.closest(".cover-2-kb-rail-zone");
-      const scrollInZone = zoneEl
-        ? Math.max(0, window.scrollY - (zoneEl as HTMLElement).offsetTop)
-        : window.scrollY;
-      const y = Math.min(scrollInZone, maxShift);
-      img.style.transform = `translate3d(0, ${-y}px, 0)`;
-    };
-
-    applyParallax();
-    img.addEventListener("load", applyParallax);
-
-    const zone = strip.closest(".cover-2-kb-rail-zone");
-    const ro = new ResizeObserver(() => applyParallax());
-    if (zone) ro.observe(zone);
-    ro.observe(strip);
-
-    window.addEventListener("scroll", applyParallax, { passive: true });
-    window.addEventListener("resize", applyParallax);
-    return () => {
-      img.removeEventListener("load", applyParallax);
-      window.removeEventListener("scroll", applyParallax);
-      window.removeEventListener("resize", applyParallax);
-      ro?.disconnect();
-    };
   }, []);
 
   useEffect(() => {
@@ -185,38 +133,45 @@ export function Cover2KillBlueStrip() {
     >
       <div className="cover-2-kb-bg-line" aria-hidden />
       <div className="cover-2-kb-strip__base" aria-hidden />
-      <div className="cover-2-kb-strip__decor" aria-hidden>
-        <img
-          ref={fondoRef}
-          src="/media/diseno2/kill-blue-menu-fondo.png"
-          alt=""
-          className="cover-2-kb-strip__fondo-img"
-          decoding="async"
-          fetchPriority="low"
-        />
-      </div>
       <div ref={wrapRef} className="top-CNT-wrap">
         <div className="dc-line_sp" aria-hidden />
 
-        <div className="tp-lang">
-          <div>
-            <span>
-              <p>JAPANESE</p>
-            </span>
-          </div>
-          <div>
-            <a href="https://kill-blue.us/" target="_blank" rel="noopener noreferrer">
-              <span>
-                <p>ENGLISH</p>
-              </span>
-            </a>
-          </div>
+        <div className="tp-sns tp-sns--lang">
+          <section>
+            <div>
+              <button
+                type="button"
+                className="tp-sns__lang-btn"
+                aria-pressed={lang === "en"}
+                onClick={() => setLang("en")}
+              >
+                <span className={lang === "en" ? "is-active" : undefined}>EN</span>
+              </button>
+            </div>
+            <div>
+              <button
+                type="button"
+                className="tp-sns__lang-btn"
+                aria-pressed={lang === "es"}
+                onClick={() => setLang("es")}
+              >
+                <span className={lang === "es" ? "is-active" : undefined}>ES</span>
+              </button>
+            </div>
+          </section>
         </div>
 
         <p className="cover-2-kb-strip__grayby">GRAYBY</p>
 
-        <div className="cover-2-kb-strip__x-gap">
-          <Design2XSeparator count={24} />
+        <div className="cover-2-kb-strip__logo">
+          <Image
+            src="/media/marca/logo.png"
+            alt={site.name}
+            width={2097}
+            height={2097}
+            sizes="(max-width: 700px) 46vw, 208px"
+            className="cover-2-kb-strip__logo-img"
+          />
         </div>
 
         <nav className="tp-menu" aria-label="Contenidos">
@@ -232,7 +187,7 @@ export function Cover2KillBlueStrip() {
         </nav>
 
         <div className="tp-sns">
-          <p>OFFICIAL SNS</p>
+          <p>OFFICIAL</p>
           <section>
             {SNS.map((item) => (
               <div key={item.label}>
@@ -245,6 +200,7 @@ export function Cover2KillBlueStrip() {
             ))}
           </section>
         </div>
+
       </div>
     </section>
   );

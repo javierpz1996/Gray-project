@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useLayoutEffect } from "react";
-import { X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { LibrosOpenHorizontalIndice } from "@/components/home/libros-open-horizontal-indice";
 import { getLibroBySlug, libros } from "@/content/libros";
 
@@ -12,10 +11,15 @@ const panelViewportHeight =
 
 /** Entrada a detalle: evita restaurar scroll de la home en la primera visita (App Router). */
 export function DetailsProductView() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const slug = searchParams.get("product") ?? "";
   const libro = getLibroBySlug(slug) ?? libros[0];
+
+  const goBack = () => {
+    window.location.assign(
+      new URL("/diseno-2#libros", window.location.origin).toString(),
+    );
+  };
 
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -45,27 +49,15 @@ export function DetailsProductView() {
 
   return (
     <>
-      <div className="sticky top-[var(--site-header-height)] z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-site items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            className="inline-flex size-11 items-center justify-center border border-border-strong text-fg transition-colors duration-150 ease-out hover:bg-hover"
-            aria-label="Volver al catálogo"
-            onClick={() => router.push("/#libros")}
-          >
-            <X className="size-5" aria-hidden />
-          </button>
-          <p className="truncate font-display text-body font-bold text-fg">
-            {libro.titulo}
-          </p>
-          <Link
-            href="/#libros"
-            className="hidden text-micro font-semibold uppercase tracking-widest text-fg-muted underline-offset-4 hover:underline sm:inline"
-          >
-            Catálogo
-          </Link>
-        </div>
-      </div>
+      <button
+        type="button"
+        className="fixed left-4 top-4 z-50 inline-flex items-center gap-1.5 border border-border-strong bg-canvas/90 px-3 py-2 text-small font-semibold text-fg backdrop-blur-md transition-colors duration-150 ease-out hover:bg-hover sm:left-6 sm:top-6"
+        aria-label="Volver a libros"
+        onClick={goBack}
+      >
+        <ArrowLeft className="size-4" aria-hidden />
+        Volver
+      </button>
 
       <LibrosOpenHorizontalIndice key={libro.slug} libro={libro} pinAtDocumentStart />
 
@@ -81,12 +73,13 @@ export function DetailsProductView() {
             Terminaste el desplazamiento horizontal. Podés seguir bajando o volver
             al catálogo.
           </p>
-          <Link
-            href="/#libros"
+          <button
+            type="button"
             className="mt-6 inline-block text-body font-semibold text-fg underline-offset-4 hover:underline"
+            onClick={goBack}
           >
             Volver a libros
-          </Link>
+          </button>
         </div>
       </section>
     </>

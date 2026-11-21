@@ -6,14 +6,9 @@ const DEFAULT_SAMPLE_SRC = "/media/videos/muestra.mp4";
 
 function SamplePlayIcon() {
   return (
-    <svg viewBox="0 0 56 64" className="cover-2-hero__sample-play-icon" aria-hidden>
-      <path
-        d="M10 6 50 32 10 58Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.75"
-        strokeLinejoin="round"
-      />
+    <svg viewBox="0 0 57 57" className="cover-2-hero__sample-play-icon" aria-hidden>
+      <circle cx="28.5" cy="28.5" r="28.5" fill="currentColor" />
+      <path d="M21 39.34V18.06L39.43 28.7Z" fill="#fff" />
     </svg>
   );
 }
@@ -67,29 +62,6 @@ export function Cover2HeroSampleVideo({
   }, [modalOpen]);
 
   useEffect(() => {
-    const el = previewRef.current;
-    if (!el) return;
-
-    const showFirstFrame = () => {
-      try {
-        el.currentTime = 0;
-      } catch {
-        /* vacío */
-      }
-      el.pause();
-    };
-
-    el.addEventListener("loadeddata", showFirstFrame, { once: true });
-    if (el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      showFirstFrame();
-    }
-
-    return () => {
-      el.removeEventListener("loadeddata", showFirstFrame);
-    };
-  }, [src]);
-
-  useEffect(() => {
     const video = modalVideoRef.current;
     if (!video) return;
     const sync = () => setModalPlaying(!video.paused);
@@ -141,7 +113,6 @@ export function Cover2HeroSampleVideo({
     <>
       <div className="cover-2-hero__sample" data-playing="false" role="group" aria-label="Video muestra">
         <div className="cover-2-hero__sample-frame">
-          <p className="cover-2-hero__sample-bar">{barText}</p>
           <div className="cover-2-hero__sample-media">
             <video
               ref={previewRef}
@@ -149,6 +120,8 @@ export function Cover2HeroSampleVideo({
               src={src}
               playsInline
               preload="auto"
+              autoPlay
+              loop
               muted
               tabIndex={-1}
               aria-hidden
@@ -160,6 +133,25 @@ export function Cover2HeroSampleVideo({
                 aria-label="Abrir video de muestra"
                 onClick={openModal}
               >
+                <span className="cover-2-hero__sample-ring" aria-hidden>
+                  <svg viewBox="0 0 100 100" focusable="false">
+                    <defs>
+                      <path
+                        id="cover2-sample-ring-path"
+                        d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"
+                      />
+                    </defs>
+                    <text>
+                      <textPath
+                        href="#cover2-sample-ring-path"
+                        textLength="236"
+                        lengthAdjust="spacing"
+                      >
+                        PLAY VIDEO · PLAY VIDEO ·
+                      </textPath>
+                    </text>
+                  </svg>
+                </span>
                 <SamplePlayIcon />
               </button>
             ) : null}

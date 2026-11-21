@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/config/site";
@@ -17,6 +17,7 @@ import { Cover2HeroSampleVideo } from "@/components/home/design-2/cover-2-hero-s
 import { Cover2OmsKv } from "@/components/home/design-2/cover-2-oms-kv";
 import { Cover2KillBlueStrip } from "@/components/home/design-2/cover-2-kill-blue-strip";
 import { Cover2SlantHalftonePicker } from "@/components/home/design-2/cover-2-slant-halftone-picker";
+import { Cover2KvThumbs } from "@/components/home/design-2/cover-2-kv-thumbs";
 import {
   COVER2_HERO_GLITCH_AMP_LIVE,
   COVER2_HERO_GLITCH_LIVE,
@@ -51,36 +52,13 @@ function PagerTriangle() {
 
 type Cover2KbHeroAsideProps = {
   videoSrc: string;
-  itemsSrc: string;
   videoLabel?: string;
 };
 
-function Cover2KbHeroAside({ videoSrc, itemsSrc, videoLabel = "Video destacado" }: Cover2KbHeroAsideProps) {
+function Cover2KbHeroAside({ videoSrc, videoLabel = "Video destacado" }: Cover2KbHeroAsideProps) {
   return (
     <aside className="cover-2-hero__kb-aside" aria-label="Destacados">
       <Cover2HeroSampleVideo src={videoSrc} barText={videoLabel} />
-      <div className="cover-2-hero__kb-aside-items">
-        <figure className="cover-2-hero__kb-aside-item">
-          <Image
-            src={itemsSrc}
-            alt=""
-            fill
-            unoptimized
-            sizes="6vw"
-            className="cover-2-hero__kb-aside-img cover-2-hero__kb-aside-img--a"
-          />
-        </figure>
-        <figure className="cover-2-hero__kb-aside-item">
-          <Image
-            src={itemsSrc}
-            alt=""
-            fill
-            unoptimized
-            sizes="6vw"
-            className="cover-2-hero__kb-aside-img cover-2-hero__kb-aside-img--b"
-          />
-        </figure>
-      </div>
     </aside>
   );
 }
@@ -103,9 +81,11 @@ export function Cover2Hero({
   /** Si false, el strip va en `cover-2-kb-rail-zone` (hero + banners). */
   embedKillBlueStrip = true,
   /** Imagen fija en hero kill-blue (sin carrusel OMS). */
-  kbHeroSrc = "/media/diseno2/heroimage-test.png",
+  kbHeroSrc = "/media/diseno2/poster-videos-exclusivos.png",
   /** Columna derecha: video + dos imágenes (espacio libre del KV). */
   kbAside = null,
+  /** Miniaturas del KV, al medio-derecha (copia fatesf-anime.com). */
+  thumbs,
   glitch = COVER2_HERO_GLITCH_LIVE,
   glitchAmp = COVER2_HERO_GLITCH_AMP_LIVE,
 }: {
@@ -131,7 +111,8 @@ export function Cover2Hero({
   slantKillBlue?: boolean;
   embedKillBlueStrip?: boolean;
   kbHeroSrc?: string;
-  kbAside?: { videoSrc: string; itemsSrc: string; videoLabel?: string } | null;
+  kbAside?: { videoSrc: string; videoLabel?: string } | null;
+  thumbs?: string[];
   glitch?: Cover2HeroGlitchId | 0;
   glitchAmp?: Cover2HeroGlitchAmp;
 }) {
@@ -143,7 +124,63 @@ export function Cover2Hero({
   const [dir, setDir] = useState<"next" | "prev">("next");
   const [ready, setReady] = useState(() => !waitForIntro || isSiteIntroComplete());
   const [halftone, setHalftone] = useState(slantHalftone);
+  const [thumbIndex, setThumbIndex] = useState(0);
   const current = frames[frame] ?? frames[0] ?? src;
+  const activeKbSrc =
+    thumbs && thumbs.length > 0
+      ? (thumbs[thumbIndex % thumbs.length] ?? kbHeroSrc)
+      : kbHeroSrc;
+  const heroRef = useRef<HTMLElement>(null);
+
+  /* El PV baja con el scroll hasta el final de la imagen del hero. */
+  useEffect(() => {
+    if (!killBlueStrip || !kbAside) return;
+    const hero = heroRef.current;
+    const aside = hero?.querySelector<HTMLElement>(".cover-2-hero__kb-aside");
+    if (!hero || !aside) return;
+
+    const margin = 8;
+    let raf = 0;
+
+    const reset = () => {
+      aside.style.position = "";
+      aside.style.right = "";
+      aside.style.bottom = "";
+    };
+
+    const sync = () => {
+      const rect = hero.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const edge =
+        Number.parseFloat(getComputedStyle(hero).getPropertyValue("--kb-edge-w")) || 35;
+
+      if (rect.bottom > vh + 0.5) {
+        aside.style.position = "fixed";
+        aside.style.right = "12px";
+        aside.style.bottom = `${margin}px`;
+        return;
+      }
+
+      aside.style.position = "absolute";
+      aside.style.right = `${edge + 12}px`;
+      aside.style.bottom = `${margin}px`;
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(sync);
+    };
+
+    sync();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+      reset();
+    };
+  }, [killBlueStrip, kbAside]);
 
   useEffect(() => {
     setHalftone(slantHalftone);
@@ -194,6 +231,7 @@ export function Cover2Hero({
 
   return (
     <section
+      ref={heroRef}
       id="inicio"
       className="cover-2-hero"
       data-mark={mark}
@@ -244,10 +282,10 @@ export function Cover2Hero({
           className="cover-2-hero__kb-kv"
           data-glitch={glitch ? String(glitch) : "0"}
           data-glitch-amp={glitchAmp}
-          style={{ ["--kb-kv-src" as string]: `url("${kbHeroSrc}")` }}
+          style={{ ["--kb-kv-src" as string]: `url("${activeKbSrc}")` }}
         >
           <Image
-            src={kbHeroSrc}
+            src={activeKbSrc}
             alt=""
             fill
             unoptimized
@@ -259,6 +297,9 @@ export function Cover2Hero({
         </figure>
       ) : null}
       {slantRail && killBlueStrip && kbAside ? <Cover2KbHeroAside {...kbAside} /> : null}
+      {slantRail && killBlueStrip && thumbs && thumbs.length > 0 ? (
+        <Cover2KvThumbs items={thumbs} active={thumbIndex} onSelect={setThumbIndex} />
+      ) : null}
       {slantRail && !killBlueStrip ? (
         <Cover2OmsKv slides={frames} slideEvery={slideEvery} />
       ) : slantRail && killBlueStrip ? null : backdrop ? null : (
@@ -315,7 +356,7 @@ export function Cover2Hero({
           ) : null}
           <div className="cover-2-hero__word">
             <Image
-              src="/media/logo-alternative/logo-gray.png"
+              src="/media/logo-alternative/logo-gris.png"
               alt=""
               width={1600}
               height={520}
@@ -323,7 +364,7 @@ export function Cover2Hero({
               className="cover-2-hero__mark-gray"
             />
             <Image
-              src="/media/logo-alternative/logo-yellow.png"
+              src="/media/logo-alternative/logo-amarillo.png"
               alt=""
               width={1600}
               height={520}

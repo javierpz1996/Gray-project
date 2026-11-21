@@ -580,7 +580,7 @@
 }
 
 .story-section__lead {
-  max-width: 22rem;
+  max-width: 36rem;
   margin: 1.15rem 0 0;
   color: color-mix(in srgb, var(--story-ink) 72%, transparent);
   font-family: var(--font-sans);
@@ -667,7 +667,7 @@
 
 .story-section__media {
   display: flex;
-  flex: 65 1 0;
+  flex: 58 1 0;
   flex-direction: column;
   width: 0;
   min-width: 0;
@@ -678,6 +678,12 @@
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
+}
+
+@media (min-width: 801px) {
+  .story-section__images {
+    min-height: clamp(24rem, 38vw, 36rem);
+  }
 }
 
 .story-section__aside {
@@ -948,7 +954,7 @@
   position: relative;
   width: fit-content;
   font-family: var(--font-inter), sans-serif;
-  font-size: 2.2rem;
+  font-size: 2.55rem;
   font-style: italic;
   font-weight: 600;
   line-height: 1.05;
@@ -976,7 +982,7 @@
 .story-section__name {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 1.4rem;
+  font-size: 1.7rem;
   font-weight: 700;
   line-height: 1.15;
 }
@@ -998,7 +1004,7 @@
   min-width: 0;
   color: #fff;
   font-family: var(--font-inter), sans-serif;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-style: normal;
   font-weight: 400;
   line-height: 1.35;
@@ -1040,7 +1046,7 @@
 
 .story-section__point {
   font-family: ui-monospace, monospace;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   line-height: 1.4;
 }
 
@@ -1057,7 +1063,7 @@
   background: var(--ds-yellow);
   color: var(--ds-ink);
   font-family: var(--font-sans);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -1399,4 +1405,87 @@
   to {
     transform: scaleX(0);
   }
+}
+
+/* Diseño 2 — libros sobre papel: tipografía negra (ver story-section--ink-black) */
+.story-section--ink-black {
+  --story-ink: var(--ds-ink-deep);
+  color: var(--ds-ink-deep);
+}
+
+.story-section--ink-black :is(
+  .story-section__title,
+  .story-section__lead,
+  .story-section__rhythm,
+  .story-section__path,
+  .story-section__scroll-label,
+  .story-section__rail,
+  .story-section__item,
+  .story-section__name,
+  .story-section__blurb-text,
+  .story-section__index,
+  .story-section__point,
+  .story-section__trail,
+  .story-section__trail-text,
+  .story-lead-mark
+) {
+  color: var(--ds-ink-deep) !important;
+  -webkit-text-fill-color: var(--ds-ink-deep) !important;
+}
+
+.story-section--ink-black .story-section__rhythm {
+  -webkit-text-stroke: max(1px, 0.045em) var(--ds-ink-deep) !important;
+}
+
+.story-section--ink-black .story-section__item.is-active,
+.story-section--ink-black .story-section__image.is-active .story-section__index {
+  color: var(--ds-ink-deep) !important;
+}
+
+.story-section--ink-black .story-section__item.is-active .story-section__name::before {
+  background: var(--ds-ink-deep);
+}
+
+.story-section--ink-black .story-section__rule {
+  color: var(--ds-ink-deep) !important;
+}
+
+.story-section--ink-black .story-section__social a:hover,
+.story-section--ink-black .story-section__social a:focus-visible {
+  color: var(--ds-ink-deep);
+}
+
+/* Título centrado y curvado (sigue la forma en V). */
+.story-section__title--curve {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: visible;
+  /* Aire extra: las letras centrales bajan por la curva. */
+  margin-bottom: 1.6rem;
+}
+
+.story-section__title-letter {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  /* Sombra blanca sólida arriba, como la referencia. */
+  text-shadow:
+    0 -0.08em 0 #fff,
+    0 -0.14em 0 #fff;
+}
+
+/* Banner de introducción dentro de Libros. */
+.story-section__banner {
+  position: relative;
+  z-index: 3;
+  width: min(100%, 56rem);
+  margin: clamp(1.5rem, 3vw, 3rem) auto 0;
+  overflow: hidden;
+}
+
+.story-section__banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
 }

@@ -30,7 +30,7 @@ export function PanelEfectosSection() {
             waitForIntro={false}
             slantRail
             slantKillBlue
-            kbHeroSrc="/media/diseno2/heroimage-test.png"
+            kbHeroSrc="/media/diseno2/poster-videos-exclusivos.png"
             glitch={glitch}
             glitchAmp={amp}
           />

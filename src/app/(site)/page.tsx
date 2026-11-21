@@ -1,5 +1,6 @@
-import { HomePageView } from "@/components/home/home-page-view";
+import { redirect } from "next/navigation";
 
-export default function Page({ searchParams }: PageProps<"/">) {
-  return <HomePageView searchParams={searchParams} />;
+/** El home oficial es Diseño 2. */
+export default function Page() {
+  redirect("/diseno-2");
 }

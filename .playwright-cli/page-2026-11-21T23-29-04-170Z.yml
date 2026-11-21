@@ -1,0 +1,224 @@
+- generic [active] [ref=e1]:
+  - banner
+  - main [ref=e2]:
+    - status "Cargando" [ref=e3]:
+      - button "Saltar" [ref=e5]
+    - generic [aria-hidden]:
+      - generic:
+        - generic:
+          - generic:
+            - generic: GRAYBY
+            - generic: GRAYBYART
+            - generic: FUNDAMENTOS DEL DIBUJO
+            - generic: LIBROS
+            - generic: TUTORIALES
+            - generic: APRENDÉ A TU PROPIO RITMO
+            - generic [aria-hidden]: GRAYBY
+            - generic [aria-hidden]: GRAYBYART
+            - generic [aria-hidden]: FUNDAMENTOS DEL DIBUJO
+            - generic [aria-hidden]: LIBROS
+            - generic [aria-hidden]: TUTORIALES
+            - generic [aria-hidden]: APRENDÉ A TU PROPIO RITMO
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - region "Secciones":
+          - generic [ref=e8]:
+            - generic [ref=e10]:
+              - button "EN" [ref=e12] [cursor=pointer]
+              - button "ES" [pressed] [ref=e15] [cursor=pointer]
+            - paragraph [ref=e17]: GRAYBY
+            - img "GrayArt" [ref=e19]
+            - navigation "Contenidos" [ref=e20]:
+              - link [ref=e22] [cursor=pointer]:
+                - /url: "#novedades"
+                - paragraph [ref=e24]: Novedades
+              - link [ref=e26] [cursor=pointer]:
+                - /url: "#videos"
+                - paragraph [ref=e28]: Videos
+              - link [ref=e30] [cursor=pointer]:
+                - /url: "#introduccion"
+                - paragraph [ref=e32]: Presentación
+              - link [ref=e34] [cursor=pointer]:
+                - /url: "#mis-libros"
+                - paragraph [ref=e36]: Libros
+            - generic [ref=e37]:
+              - paragraph [ref=e38]: OFFICIAL
+              - generic [ref=e39]:
+                - link "X" [ref=e41] [cursor=pointer]:
+                  - /url: https://x.com/KILLBLUE_PR
+                - link "Instagram" [ref=e45] [cursor=pointer]:
+                  - /url: https://instagram.com/
+                - link "TikTok" [ref=e49] [cursor=pointer]:
+                  - /url: https://www.tiktok.com/@killblue_official
+        - region "Portada" [ref=e52]:
+          - figure
+          - complementary "Destacados" [ref=e53]:
+            - group "Video muestra" [ref=e54]:
+              - button "Abrir video de muestra" [ref=e58] [cursor=pointer]:
+                - generic [aria-hidden]:
+                  - img:
+                    - generic: PLAY VIDEO · PLAY VIDEO ·
+          - group "Elegir imagen de portada" [ref=e62]:
+            - button "Ver imagen 1" [pressed] [ref=e63] [cursor=pointer]
+            - button "Ver imagen 2" [ref=e64] [cursor=pointer]
+            - button "Ver imagen 3" [ref=e65] [cursor=pointer]
+      - region "Redes" [ref=e67]:
+        - generic [ref=e68]:
+          - paragraph [ref=e69]:
+            - generic [ref=e70]: NOVEDADES
+          - group "Recorrer novedades" [ref=e71]:
+            - button "Novedad anterior" [ref=e72] [cursor=pointer]
+            - button "Novedad siguiente" [ref=e75] [cursor=pointer]
+        - generic [ref=e78]:
+          - link [ref=e79] [cursor=pointer]:
+            - /url: https://youtu.be/fKEGjZX7luA?si=BCU8I1WNCtbxUZpn
+            - img "Grayby art" [ref=e80]
+          - link [ref=e81] [cursor=pointer]:
+            - /url: https://youtu.be/oEQsGe0Yw3s?si=8KOslW9zZR0haM0U
+      - region "Banner de vídeo" [ref=e83]:
+        - generic [aria-hidden]:
+          - generic:
+            - generic: GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY
+            - generic: GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY
+        - generic [aria-hidden]:
+          - generic:
+            - generic: GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY
+            - generic: GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY GRAYBY
+        - generic [aria-hidden]:
+          - generic: Scroll
+        - generic:
+          - heading "Videos exclusivos" [level=2]
+          - paragraph: Contenido anticipado de TIKTOK
+        - generic [ref=e86]:
+          - button "Póster anterior" [ref=e87] [cursor=pointer]
+          - generic [ref=e91]:
+            - img "Póster 1 de 3" [ref=e92]
+            - button "Reproducir video" [ref=e93] [cursor=pointer]
+          - button "Póster siguiente" [ref=e98] [cursor=pointer]
+          - link "Más" [ref=e101] [cursor=pointer]:
+            - /url: https://www.tiktok.com/
+      - region "Libros" [ref=e104]:
+        - generic [ref=e106]:
+          - heading "Libros" [level=2] [ref=e107]
+          - paragraph [ref=e109]: Explora libros completos o elige títulos individuales organizados por temática. Encuentra inspiración, aprende nuevas técnicas y lleva tu dibujo al siguiente nivel. Se viene Dos libros muy pronto.
+        - generic [ref=e110]:
+          - generic [ref=e112]:
+            - button "Ver Fundamentos del dibujo" [pressed] [ref=e113] [cursor=pointer]
+            - button "Ver Perspectiva anatómica" [ref=e114] [cursor=pointer]
+            - button "Ver Halloween diseño de personajes" [ref=e115] [cursor=pointer]
+            - button "Ver Perspectiva fundamentos iniciales" [ref=e116] [cursor=pointer]
+            - button "Ver Morfología anatomía muscular" [ref=e117] [cursor=pointer]
+          - generic [ref=e119]:
+            - heading "Fundamentos del dibujo" [level=3] [ref=e120]
+            - paragraph [ref=e122]: Aprende los principios esenciales del dibujo desde cero. Descubre cómo observar, construir formas, comprender las proporciones y dar volumen a tus ilustraciones. Una guía práctica para desarrollar tus habilidades y ganar confianza en cada trazo.
+            - list [ref=e123]:
+              - listitem [ref=e124]:
+                - generic [ref=e125]: "01"
+                - generic [ref=e126]:
+                  - generic [ref=e127]: Introducción al dibujo
+                  - generic [ref=e128]: Pág. 04 — 09
+              - listitem [ref=e129]:
+                - generic [ref=e130]: "02"
+                - generic [ref=e131]:
+                  - generic [ref=e132]: Materiales y herramientas
+                  - generic [ref=e133]: Pág. 10 — 17
+              - listitem [ref=e134]:
+                - generic [ref=e135]: "03"
+                - generic [ref=e136]:
+                  - generic [ref=e137]: El lenguaje de las líneas
+                  - generic [ref=e138]: Pág. 18 — 25
+              - listitem [ref=e139]:
+                - generic [ref=e140]: "04"
+                - generic [ref=e141]:
+                  - generic [ref=e142]: Formas y construcción
+                  - generic [ref=e143]: Pág. 26 — 35
+            - generic [ref=e144]:
+              - button "Temas individuales" [ref=e145] [cursor=pointer]
+              - button "Ver detalles" [ref=e149] [cursor=pointer]:
+                - text: Ver detalles
+                - generic [aria-hidden] [ref=e150]: →
+    - button "Volver arriba"
+  - contentinfo [ref=e151]:
+    - generic [ref=e154]:
+      - img "GrayArt" [ref=e156]
+      - navigation "Secciones" [ref=e157]:
+        - list [ref=e158]:
+          - listitem [ref=e159]:
+            - link "Novedades" [ref=e160] [cursor=pointer]:
+              - /url: "#novedades"
+          - listitem [ref=e161]:
+            - link "Videos" [ref=e162] [cursor=pointer]:
+              - /url: "#videos"
+          - listitem [ref=e163]:
+            - link "Libros" [ref=e164] [cursor=pointer]:
+              - /url: "#mis-libros"
+      - generic [ref=e165]:
+        - link "Instagram" [ref=e166] [cursor=pointer]:
+          - /url: https://instagram.com/
+        - link "X" [ref=e171] [cursor=pointer]:
+          - /url: https://x.com/
+        - link "TikTok" [ref=e174] [cursor=pointer]:
+          - /url: https://www.tiktok.com/
+  - generic [ref=e182] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=e183]
+    - generic [ref=e187]:
+      - button "Open issues overlay" [ref=e188]:
+        - generic [ref=e189]:
+          - generic [aria-hidden] [ref=e190]: "0"
+          - generic [ref=e191]: "1"
+        - generic [ref=e192]: Insight
+      - button "Collapse issues badge" [ref=e193]
+  - alert [ref=e196]
+  - banner:
+    - generic:
+      - generic:
+        - navigation "Secciones":
+          - list:
+            - listitem:
+              - link "Novedades":
+                - /url: "#novedades"
+            - listitem:
+              - link "Videos":
+                - /url: "#videos"
+            - listitem:
+              - link "Presentación":
+                - /url: "#introduccion"
+            - listitem:
+              - link "Libros":
+                - /url: "#mis-libros"
+        - group "Paleta de colores":
+          - generic: Paleta
+          - generic:
+            - button "Paleta Original" [pressed]:
+              - generic: Original
+            - button "Paleta Océano":
+              - generic: Océano
+            - button "Paleta Fuego":
+              - generic: Fuego
+            - button "Paleta Menta":
+              - generic: Menta
+            - button "Paleta Monocromo":
+              - generic: Monocromo
+            - button "Paleta Magenta":
+              - generic: Magenta
+            - button "Paleta Neón":
+              - generic: Neón
+            - button "Paleta Fucsia":
+              - generic: Fucsia
+        - group "Paleta Pro":
+          - generic:
+            - text: Paleta Pro
+            - generic: PRO
+          - generic:
+            - button "Volver a la paleta original" [pressed]:
+              - generic: Original
+            - button "Paleta Magenta Noir":
+              - generic: Magenta Noir
+            - button "Paleta Magenta Pop":
+              - generic: Magenta Pop
+            - button "Paleta Rosa Suave":
+              - generic: Rosa Suave
+            - button "Paleta Azul Profundo":
+              - generic: Azul Profundo
+  - button "Abrir menú" [ref=e198] [cursor=pointer]:
+    - generic [ref=e199]: MENU

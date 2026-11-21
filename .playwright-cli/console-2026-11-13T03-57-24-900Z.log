@@ -524,3 +524,5 @@
 [ 1727318ms] [LOG] [Fast Refresh] done in 2401ms @ http://localhost:3000/_next/static/chunks/017p_next_dist_0pjp50ba1idk9._.js:720
 [ 1728138ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/017p_next_dist_0pjp50ba1idk9._.js:720
 [ 1730375ms] [LOG] [Fast Refresh] done in 2338ms @ http://localhost:3000/_next/static/chunks/017p_next_dist_0pjp50ba1idk9._.js:720
+[ 2440653ms] [ERROR] WebSocket connection to 'ws://localhost:3000/_next/hmr?id=H-gcp63Km1JXsAl2SBa2t' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/_next/static/chunks/017p_next_dist_client_1xibn9me57xcm._.js:16399
+[ 2441658ms] [ERROR] WebSocket connection to 'ws://localhost:3000/_next/hmr?id=H-gcp63Km1JXsAl2SBa2t' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3000/_next/static/chunks/017p_next_dist_client_1xibn9me57xcm._.js:16399

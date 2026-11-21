@@ -648,6 +648,26 @@
   object-position: center center;
 }
 
+/* Sombra granulada (kakushigoto-anime.com) sobre el video destacado del hero. */
+.cover-2-hero__sample {
+  position: relative;
+}
+
+.cover-2-hero__sample-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgb(0 0 0 / 0.38);
+  transition: background 0.25s ease-out;
+}
+
+.cover-2-hero__sample:hover .cover-2-hero__sample-media::after,
+.cover-2-hero__sample:focus-within .cover-2-hero__sample-media::after {
+  background: transparent;
+}
+
 .cover-2-hero__kb-kv[data-glitch]:not([data-glitch="0"])::before,
 .cover-2-hero__kb-kv[data-glitch]:not([data-glitch="0"])::after {
   content: "";
@@ -1460,116 +1480,34 @@
   position: absolute;
   z-index: 0;
   inset: 0;
-  background-color: var(--ds-kb-ylw, #f2f50b);
-  background-image: url("/media/diseno2/fondo-amarillo.png");
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
+  /* Azul del fondo de STAFF & CAST. */
+  background-color: var(--ds-d2-blue, #004ec2);
+  background-image: none;
   pointer-events: none;
 }
 
 .cover-2-hero__kb-aside {
   position: absolute;
   z-index: 4;
-  top: 0;
-  right: 0;
-  bottom: 0;
   box-sizing: border-box;
-  display: grid;
-  grid-auto-flow: row;
-  place-content: center;
-  place-items: center;
-  justify-items: center;
-  gap: clamp(1.1rem, 4.5vh, 2.35rem);
-  width: var(--kb-kv-edge-pct);
-  max-width: var(--kb-kv-edge-pct);
-  padding: clamp(0.35rem, 1vh, 0.65rem) 0;
   overflow: visible;
   pointer-events: auto;
 }
 
-/* Franja derecha: solo video y dos imágenes en columna. */
+/* PV del hero: pegado a la esquina inferior derecha de la imagen. */
 .design-2-stock--kb-rail .cover-2-hero__kb-aside {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(0.55rem, 1.6vh, 0.95rem);
-  right: 0;
-  /* El video y las dos miniaturas se corren un poco hacia la izquierda. */
-  transform: translateX(clamp(-2.5rem, -2.8vw, -1rem));
-  /* El aside se ensancha hacia la izquierda: el video manda en la franja. */
-  width: min(
-    calc(
-      var(--kb-kv-edge-pct) + var(--kb-edge-inset) + var(--kb-edge-w) +
-        clamp(3rem, 7vw, 7.5rem)
-    ),
-    100%
-  );
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: clamp(0.35rem, 1vh, 0.65rem) max(0.35rem, var(--kb-edge-w))
-    clamp(0.35rem, 1vh, 0.65rem) clamp(0.25rem, 1vw, 0.5rem);
-  overflow: hidden;
+  right: calc(var(--kb-edge-w, 35px) + 12px);
+  /* 5.5rem: el hero de stock mide 100dvh + ese extra bajo el pliegue. */
+  bottom: calc(5.5rem + 0.5rem);
+  display: block;
+  width: auto;
+  max-width: none;
+  padding: 0;
 }
 
 .design-2-stock--kb-rail .cover-2-hero__kb-aside > .cover-2-hero__sample {
-  flex: none;
-  width: min(100%, clamp(11rem, 19vw, 17rem));
+  width: clamp(9rem, 16vw, 14.25rem);
   margin: 0;
-  transform: none;
-}
-
-.design-2-stock--kb-rail .cover-2-hero__kb-aside > .cover-2-hero__sample .cover-2-hero__sample-media {
-  aspect-ratio: 16 / 10;
-  max-height: min(30vh, 13rem);
-}
-
-.design-2-stock--kb-rail .cover-2-hero__kb-aside-items {
-  flex: none;
-  /* Miniaturas más chicas que el video, centradas debajo. */
-  width: 62%;
-  max-width: clamp(3.25rem, 5.2vw, 4.25rem);
-  margin: clamp(0.5rem, 1.8vh, 1.1rem) 0 0;
-  align-self: center;
-  justify-items: stretch;
-  gap: clamp(0.3rem, 0.8vw, 0.55rem);
-}
-
-.cover-2-hero__kb-aside-items {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: clamp(0.45rem, 1.25vw, 0.75rem);
-  width: min(72%, 4.25rem);
-  margin-inline: auto;
-  margin-top: clamp(0.25rem, 1vh, 0.55rem);
-  justify-self: center;
-  min-height: 0;
-}
-
-.cover-2-hero__kb-aside-item {
-  position: relative;
-  width: 100%;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid #000;
-  aspect-ratio: 1;
-  justify-self: center;
-  min-height: 0;
-}
-
-.cover-2-hero__kb-aside-img {
-  object-fit: cover;
-}
-
-.cover-2-hero__kb-aside-img--a {
-  object-position: center 22%;
-}
-
-.cover-2-hero__kb-aside-img--b {
-  object-position: center 78%;
 }
 
 .cover-2-hero[data-slant="true"] .cover-2-hero__rail,
@@ -1783,88 +1721,32 @@
     width: clamp(2.15rem, 12vw, 3.15rem);
   }
 
-  .cover-2-hero__sample {
-    display: none;
-  }
 }
 
-/* Teaser vertical (referencia greatpretender.jp) — muestra.mp4 */
+/* PV del hero — copia del thumb de fatesf-anime.com. */
 .cover-2-hero__sample {
   position: relative;
   width: 100%;
-  transform: perspective(52rem) rotateY(-7deg);
-  transform-origin: right center;
+  transform-origin: 100% 100%;
+  transition: transform 0.4s 0s cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+
+.cover-2-hero__sample:hover {
+  transform: scale(1.1);
 }
 
 .cover-2-hero__sample-frame {
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--ds-ink) 18%, transparent);
-  background: var(--ds-ink-deep);
-  box-shadow: var(--ds-shadow-md);
-}
-
-.cover-2-hero__sample-bar {
-  margin: 0;
-  padding: 0.32rem 0.5rem;
-  background: var(--ds-ink-deep);
-  color: var(--ds-surface);
-  font-family: var(--font-oswald), var(--font-noto-sans-jp), sans-serif;
-  font-size: clamp(0.62rem, 1.05vw, 0.78rem);
-  font-weight: 700;
-  font-style: italic;
-  line-height: 1.15;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-transform: uppercase;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #000;
+  box-shadow: 0 0 20px rgb(0 0 0 / 0.3);
 }
 
 .cover-2-hero__sample-media {
   position: relative;
-  aspect-ratio: 4 / 3;
-  max-height: min(28vh, 10.5rem);
+  aspect-ratio: 16 / 9;
   isolation: isolate;
-}
-
-@keyframes cover-2-sample-scan {
-  from {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: 0 5px;
-  }
-}
-
-.cover-2-hero__sample-media::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0,
-    transparent 4px,
-    color-mix(in srgb, var(--ds-ink-deep) 38%, transparent) 4px,
-    color-mix(in srgb, var(--ds-ink-deep) 38%, transparent) 5px
-  );
-  background-size: 100% 5px;
-  opacity: 0.72;
-  animation: cover-2-sample-scan 0.42s linear infinite;
-}
-
-.cover-2-hero__sample-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: color-mix(in srgb, var(--ds-red) 58%, transparent);
-  pointer-events: none;
-  transition: opacity var(--ds-duration-fast) ease-out;
-}
-
-.cover-2-hero__sample[data-playing="true"] .cover-2-hero__sample-media::after {
-  opacity: 0.38;
 }
 
 .cover-2-hero__sample-video {
@@ -1887,7 +1769,7 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--ds-surface);
+  color: #9047b7;
   cursor: pointer;
 }
 
@@ -1896,22 +1778,92 @@
   outline-offset: -4px;
 }
 
+.cover-2-hero__sample-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: 88%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  animation: cover2-sample-ring 16s linear infinite;
+}
+
+.cover-2-hero__sample-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cover-2-hero__sample-ring text {
+  fill: #fff;
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.6);
+  stroke-width: 0.9px;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.7));
+}
+
+@keyframes cover2-sample-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-2-hero__sample-ring {
+    animation: none;
+  }
+}
+
 .cover-2-hero__sample-play-icon {
-  width: clamp(2.1rem, 4.2vw, 2.85rem);
+  width: clamp(2rem, 3.6vw, 3.5rem);
   height: auto;
-  filter: drop-shadow(0 0 0.35rem color-mix(in srgb, var(--ds-ink-deep) 55%, transparent));
+  animation: d2-pv-play-glitch 2s steps(1, end) infinite alternate both;
+}
+
+.cover-2-hero__sample-play .cover-2-hero__sample-play-icon path {
+  /* Triángulo del play en el azul del menú. */
+  fill: #fff;
+  stroke: none;
+}
+
+@keyframes d2-pv-play-glitch {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0);
+    filter: none;
+  }
+  88% {
+    transform: translate(-1px, 0);
+    filter: drop-shadow(1px 0 #00e5ff) drop-shadow(-1px 0 #ff003c);
+  }
+  90% {
+    transform: translate(1px, -1px);
+    filter: drop-shadow(-1px 0 #00e5ff) drop-shadow(1px 0 #ff003c);
+  }
+  92% {
+    transform: translate(0, 0);
+    filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cover-2-hero__sample {
+    transition: none;
+  }
+
+  .cover-2-hero__sample:hover {
     transform: none;
   }
 
-  .cover-2-hero__sample-media::after {
-    opacity: 1;
-  }
-
-  .cover-2-hero__sample-media::before {
+  .cover-2-hero__sample-play-icon {
     animation: none;
   }
 }
@@ -2103,11 +2055,11 @@ body[data-cover-2-video-modal] .kb-nav {
 }
 
 .cover-2-hero__slant[data-halftone="1"]::after {
-  background-image: url("/media/diseno2/halftone-opt1-referencia.png");
+  background-image: url("/media/diseno2/halftone-referencia.png");
 }
 
 .cover-2-hero__slant[data-halftone="2"]::after {
-  background-image: url("/media/diseno2/halftone-opt2-horizontal.png");
+  background-image: url("/media/diseno2/halftone-horizontal.png");
 }
 
 .cover-2-hero__slant[data-halftone="3"]::after {
@@ -2128,7 +2080,7 @@ body[data-cover-2-video-modal] .kb-nav {
       clamp(0.4rem, 1.2vh, 0.75rem)
   );
   background-color: var(--ds-surface);
-  background-image: url("/media/diseno2/halftone-opt3-radial.png");
+  background-image: url("/media/diseno2/halftone-radial.png");
   background-repeat: no-repeat;
   background-position: left top;
   background-size: 100% 100%;
@@ -2136,11 +2088,11 @@ body[data-cover-2-video-modal] .kb-nav {
 }
 
 .cover-2-hero__slant[data-halftone="4"]::after {
-  background-image: url("/media/diseno2/halftone-opt4-diagonal.png");
+  background-image: url("/media/diseno2/halftone-diagonal.png");
 }
 
 .cover-2-hero__slant[data-halftone="5"]::after {
-  background-image: url("/media/diseno2/halftone-opt5-fino.png");
+  background-image: url("/media/diseno2/halftone-fino.png");
 }
 
 .cover-2-hero__slant-lockup {

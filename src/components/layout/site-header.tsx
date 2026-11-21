@@ -19,8 +19,12 @@ function SiteHeaderDefault({ menuApplied }: { menuApplied: boolean }) {
 function SiteHeaderInner({ menuApplied }: { menuApplied: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname === "/diseno-2";
+  const isDetail = pathname === "/details-product";
   const isDesign3Nav = parseHomeDesign(searchParams.get("diseno") ?? undefined) === 3;
+
+  // El detalle de libro tiene su propio control "Volver".
+  if (isDetail) return null;
 
   return (
     <header
