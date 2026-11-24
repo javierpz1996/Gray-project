@@ -53,3 +53,6 @@ __MACOSX
 # artefactos de clonado / scraping (temporales)
 /.tmp-wb/
 /.playwright-cli/
+
+# archivo de diseños descartados (no se compila)
+/.archive/

@@ -104,7 +104,7 @@ export const site = {
     headline: "Ilustraciones que cuentan tu historia",
     subline: "Comisiones abiertas de arte anime y personajes originales.",
     ctaLabel: "Ver comisiones",
-    ctaHref: "/diseno-2#libros",
+    ctaHref: "/#libros",
     contactLabel: "Contacto",
     contactHref: `mailto:${siteEmail}`,
     imageSrc: "/media/hero/ilustracion-paneles.png",
@@ -133,12 +133,12 @@ export const site = {
 
   /** Navegación principal del sitio. */
   nav: [
-    { kind: "link", href: "/diseno-2", label: "Inicio" },
+    { kind: "link", href: "/", label: "Inicio" },
     {
       kind: "dropdown",
       label: "Libros",
       items: [
-        { href: "/diseno-2#libros", label: "Libros" },
+        { href: "/#libros", label: "Libros" },
         {
           href: productDetailHref("fundamentos-dibujo"),
           label: "Edición completa",

@@ -201,7 +201,7 @@ export function DetailsProductView() {
 
   const goBack = () => {
     window.location.assign(
-      new URL("/diseno-2#libros", window.location.origin).toString(),
+      new URL("/#libros", window.location.origin).toString(),
     );
   };
 

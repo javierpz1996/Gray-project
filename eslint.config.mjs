@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "**/__MACOSX/**",
     // Artefactos temporales de scraping/clonado:
     ".tmp-wb/**",
+    ".archive/**",
+    "public/assets/**",
     ".playwright-cli/**",
     "scripts/windbreaker/**",
   ]),

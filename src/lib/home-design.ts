@@ -8,17 +8,17 @@ export const HOME_CHROME_HEIGHT = "5rem";
 /** Ancho de la barra lateral en diseño 3 (home). */
 export const HOME_DESIGN_3_SIDEBAR_WIDTH = "17.5rem";
 
-/** La home es el diseño 2. El query `diseno` ya no cambia de versión. */
+/** La home es el diseño 3. El query `diseno` ya no cambia de versión. */
 export function parseHomeDesign(
   _value?: string | string[] | undefined,
 ): HomeDesignId {
   void _value;
-  return 2;
+  return 3;
 }
 
 export function homeDesignHref(_id: HomeDesignId): string {
   void _id;
-  return "/diseno-2";
+  return "/";
 }
 
 export function homeDesignAnchor(
@@ -27,5 +27,5 @@ export function homeDesignAnchor(
 ): string {
   void id;
   const fragment = hash.startsWith("#") ? hash : `#${hash}`;
-  return `/diseno-2${fragment}`;
+  return `/${fragment}`;
 }

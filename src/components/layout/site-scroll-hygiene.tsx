@@ -8,7 +8,7 @@ export function SiteScrollHygiene() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (pathname !== "/" && pathname !== "/diseno-2") return;
+    if (pathname !== "/") return;
 
     document.body.style.overflow = "";
     document.documentElement.style.overflow = "";

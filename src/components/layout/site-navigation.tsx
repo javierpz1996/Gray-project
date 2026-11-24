@@ -11,16 +11,15 @@ import { Design2OjosamaMenu } from "@/components/home/design-2/design-2-ojosama-
 import "./kill-blue-menu.css";
 
 const LINKS = [
-  { href: "/diseno-2", label: "INICIO", sub: "Portada" },
-  { href: "/#portafolio", label: "OBRA", sub: "Piezas" },
-  { href: "/diseno-2#libros", label: "LIBROS", sub: "Catálogo" },
+  { href: "/", label: "INICIO", sub: "Portada" },
+  { href: "/portafolio", label: "OBRA", sub: "Piezas" },
+  { href: "/#libros", label: "LIBROS", sub: "Catálogo" },
   {
     href: productDetailHref("fundamentos-dibujo"),
     label: "EDICIÓN",
     sub: "Libro completo",
   },
   { href: "/desing-system", label: "SISTEMA", sub: "Guía visual" },
-  { href: "/diseno-3", label: "DISEÑO 3", sub: "Wind Breaker" },
   { href: `mailto:${site.email}`, label: "CONTACTO", sub: "Escribir" },
 ] as const;
 
@@ -73,7 +72,7 @@ export function SiteNavigation() {
     };
   }, [open, close]);
 
-  const isDiseno2 = pathname === "/diseno-2";
+  const isDiseno2 = pathname === "/";
 
   if (isDiseno2) {
     return mounted

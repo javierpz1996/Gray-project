@@ -10,7 +10,7 @@ import { piezas } from "@/content/piezas";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: `${site.url}/diseno-2`,
+      url: `${site.url}/`,
       changeFrequency: "monthly",
       priority: 1,
       images: piezas.map((pieza) => `${site.url}${pieza.imagen}`),

@@ -19,7 +19,7 @@ function SiteHeaderDefault({ menuApplied }: { menuApplied: boolean }) {
 function SiteHeaderInner({ menuApplied }: { menuApplied: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isHome = pathname === "/" || pathname === "/diseno-2";
+  const isHome = pathname === "/";
   const isDetail = pathname === "/details-product";
   const isDesign3Nav = parseHomeDesign(searchParams.get("diseno") ?? undefined) === 3;
 

@@ -12,7 +12,7 @@ export function HomeDesignMarker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const diseno = parseHomeDesign(searchParams.get("diseno") ?? undefined);
-  const isHome = pathname === "/" || pathname === "/diseno-2";
+  const isHome = pathname === "/";
 
   useEffect(() => {
     if (!isHome) {
