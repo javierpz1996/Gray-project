@@ -49,3 +49,7 @@ __MACOSX
 # imágenes del hero subidas desde el panel
 /data/hero-uploads/
 /data/hero-panels.json
+
+# artefactos de clonado / scraping (temporales)
+/.tmp-wb/
+/.playwright-cli/

@@ -55,6 +55,7 @@ export const COLUMNS: { items: MenuLink[] }[] = [
       { href: "/", label: "Inicio", sub: "Portada" },
       { href: "/diseno-2#portafolio", label: "Obra", sub: "Piezas" },
       { href: "/desing-system", label: "Sistema", sub: "Guía visual" },
+      { href: "/diseno-3", label: "Diseño 3", sub: "Wind Breaker" },
       { href: `mailto:${site.email}`, label: "Contacto", sub: "Escribir" },
     ],
   },

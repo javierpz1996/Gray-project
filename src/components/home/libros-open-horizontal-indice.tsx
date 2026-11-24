@@ -6,7 +6,7 @@ import {
   HorizontalScroll,
 } from "@/components/horizontal-scroll/horizontal-scroll";
 
-function indiceFromLibro(libro: Libro): LibroIndiceDetallado | null {
+export function indiceFromLibro(libro: Libro): LibroIndiceDetallado | null {
   if (libro.indiceDetallado) {
     return libro.indiceDetallado;
   }

@@ -1,0 +1,29 @@
+.p-top_chara-slider__item:nth-child(n+14):nth-child(-n+16) .p-top_chara-visual::before {
+  background-image: url(../../teaser/img/top/chara/bg_deco_02.png);
+}
+
+.p-top_chara-slider__item:nth-child(n+14):nth-child(-n+16) .p-top_chara-visual__split-item {
+  background-color: #f59701;
+}
+
+.p-top_chara-sub_chara_flex {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+@media only screen and (min-width: 768px) {
+  .p-top_chara-sub_chara_flex .p-top_chara-sub_chara {
+    margin-right: 5px;
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  .p-top_chara-sub_chara_flex .p-top_chara-sub_chara {
+    width: 49%;
+    margin-left: 2%;
+  }
+  .p-top_chara-sub_chara_flex .p-top_chara-sub_chara:first-child {
+    margin-left: 0;
+  }
+}

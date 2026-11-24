@@ -155,7 +155,7 @@ export const libroEdicionCompleta: Libro = {
   imagen: "/media/libros/completo.jpg",
   alt: "Portada — Edición completa Fundamentos del dibujo",
   descripcion:
-    "Compilación en PDF A4 con forma, anatomía, rostro y ejercicios guiados en un solo material.",
+    "Compilación completa en PDF A4 que reúne fundamentos de dibujo, estudio de formas, anatomía, construcción del rostro y ejercicios prácticos guiados para desarrollar y perfeccionar tus habilidades artísticas en un solo material.",
   idioma: "Español",
   kind: "completo",
   eyebrow: "Edición completa",

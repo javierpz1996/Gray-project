@@ -20,6 +20,7 @@ const LINKS = [
     sub: "Libro completo",
   },
   { href: "/desing-system", label: "SISTEMA", sub: "Guía visual" },
+  { href: "/diseno-3", label: "DISEÑO 3", sub: "Wind Breaker" },
   { href: `mailto:${site.email}`, label: "CONTACTO", sub: "Escribir" },
 ] as const;
 

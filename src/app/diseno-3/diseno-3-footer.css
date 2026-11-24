@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Footer de Diseño 3 — estilos propios para poder usarlo en cualquier ruta.
+   ========================================================================== */
+
+.wb3 .wb3-footer {
+  position: relative;
+  color: #111214;
+  background-color: #cfcfcf;
+  background-image: url("/assets/teaser/img/bg/footer_bg.jpg");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.wb3 .wb3-footer__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 0.8vw, 0.7rem);
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(0.8rem, 1.4vw, 1.25rem) clamp(1rem, 4vw, 3rem)
+    clamp(0.8rem, 1.2vw, 1rem);
+  text-align: center;
+}
+
+.wb3 .wb3-footer__banners {
+  display: flex;
+  gap: clamp(0.5rem, 0.9vw, 0.9rem);
+  width: min(46%, 30rem);
+  justify-content: center;
+}
+
+.wb3 .wb3-footer__banner {
+  display: block;
+  flex: 1 1 0;
+  width: auto;
+  max-width: 14rem;
+  height: auto;
+  border-radius: 3px;
+}
+
+.wb3 .wb3-footer__logo-link {
+  display: block;
+  width: min(100%, clamp(6rem, 12vw, 10rem));
+}
+
+.wb3 .wb3-footer__logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: invert(1);
+}
+
+.wb3 .wb3-footer__nav ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.35rem, 0.8vw, 0.6rem) clamp(0.7rem, 1.4vw, 1.1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb3 .wb3-footer__nav a {
+  color: #111214;
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: clamp(0.875rem, 1.05vw, 1rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.wb3 .wb3-footer__nav a:hover,
+.wb3 .wb3-footer__nav a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.wb3 .wb3-footer__social {
+  display: flex;
+  gap: clamp(0.35rem, 0.7vw, 0.7rem);
+  margin-top: clamp(0.1rem, 0.35vw, 0.3rem);
+}
+
+.wb3 .wb3-footer__social-link {
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 2.6vw, 2.4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #1d1d1f;
+  color: #fff;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.22);
+  transition: transform 0.18s ease-out, background-color 0.18s ease-out;
+}
+
+.wb3 .wb3-footer__social-link:hover,
+.wb3 .wb3-footer__social-link:focus-visible {
+  background: #000;
+  transform: translateY(-2px) scale(1.05);
+}
+
+.wb3 .wb3-footer__social-link svg {
+  width: 56%;
+  height: 56%;
+}
+
+/* 01 · Compacto (actual) */
+.wb3 .wb3-footer--compact {
+  min-height: clamp(13rem, 18vw, 16rem);
+}
+
+/* 02 · Minimal en una fila */
+.wb3 .wb3-footer--minimal {
+  min-height: 0;
+}
+
+.wb3 .wb3-footer--minimal .wb3-footer__inner {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  max-width: 72rem;
+  padding: 1.25rem clamp(1rem, 4vw, 2.5rem);
+  text-align: left;
+}
+
+.wb3 .wb3-footer--minimal .wb3-footer__logo-link {
+  width: clamp(6rem, 10vw, 9rem);
+}
+
+.wb3 .wb3-footer--minimal .wb3-footer__nav ul {
+  justify-content: start;
+  justify-items: start;
+  gap: 0.35rem 2rem;
+}
+
+.wb3 .wb3-footer--minimal .wb3-footer__social {
+  margin-top: 0;
+}
+
+/* 03 · Póster sobre la ilustración */
+.wb3 .wb3-footer--poster {
+  min-height: clamp(26rem, 42vw, 38rem);
+  color: #fff;
+  background: url("/media/diseno2/fondo-footer.jpg") center bottom / cover
+    no-repeat;
+}
+
+.wb3 .wb3-footer--poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.18));
+  pointer-events: none;
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__inner {
+  gap: clamp(1rem, 2vw, 1.8rem);
+  padding: clamp(2rem, 3.5vw, 3.5rem) clamp(1rem, 4vw, 3rem)
+    clamp(1.75rem, 3vw, 3rem);
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__banners {
+  width: min(58%, 44rem);
+  gap: clamp(0.8rem, 1.8vw, 2rem);
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__banner {
+  max-width: 20rem;
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__logo-link {
+  width: min(100%, clamp(10rem, 24vw, 21rem));
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__logo {
+  filter: none;
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__nav a {
+  color: #fff;
+  font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
+}
+
+.wb3 .wb3-footer--poster .wb3-footer__social-link {
+  width: clamp(2.5rem, 3.4vw, 3.1rem);
+}
+
+/* 04 · Split 50 / 50 */
+.wb3 .wb3-footer--split {
+  min-height: 0;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 3.2vw, 3rem) clamp(1.5rem, 4vw, 4rem);
+  text-align: center;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__logo-link {
+  width: min(100%, clamp(9rem, 16vw, 14rem));
+}
+
+.wb3 .wb3-footer--split .wb3-footer__side {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  gap: clamp(3rem, 5vw, 5rem);
+  padding-left: clamp(1.5rem, 3vw, 3rem);
+  border-left: 1px solid rgb(0 0 0 / 0.16);
+}
+
+.wb3 .wb3-footer--split .wb3-footer__gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__banners {
+  flex-direction: column;
+  width: clamp(10rem, 14vw, 12.5rem);
+  max-width: none;
+  gap: clamp(0.4rem, 0.7vw, 0.6rem);
+}
+
+.wb3 .wb3-footer--split .wb3-footer__banner {
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.wb3 .wb3-footer--split .wb3-footer__nav ul {
+  justify-content: center;
+  justify-items: start;
+  gap: 0.2rem 0.35rem;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__nav a {
+  display: inline-block;
+  padding: 0.38em 0.68em;
+  border-radius: 2px;
+  background: #0d0d0f;
+  color: #fff;
+  font-size: clamp(0.7rem, 0.85vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__nav a:hover,
+.wb3 .wb3-footer--split .wb3-footer__nav a:focus-visible {
+  background: #000;
+  color: #fff200;
+  text-decoration: none;
+}
+
+.wb3 .wb3-footer--split .wb3-footer__social {
+  margin-top: 0;
+  gap: clamp(0.6rem, 1.1vw, 1rem);
+}
+
+.wb3 .wb3-footer--split .wb3-footer__social-link {
+  width: clamp(2.6rem, 3.6vw, 3.25rem);
+}
+
+/* 05 · Negro */
+.wb3 .wb3-footer--dark {
+  min-height: clamp(13rem, 17vw, 15.5rem);
+  color: #fff;
+  background: radial-gradient(120% 140% at 50% 0%, #1b1b1f 0%, #0b0b0d 65%);
+  border-top: 4px solid #fff200;
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__inner {
+  gap: clamp(0.35rem, 0.6vw, 0.55rem);
+  padding: 1.1rem 1rem 0.9rem;
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__logo-link {
+  width: min(100%, clamp(6rem, 11vw, 9rem));
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__logo {
+  filter: none;
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__nav a {
+  color: #fff;
+  font-size: clamp(0.75rem, 0.9vw, 0.85rem);
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__social {
+  margin-top: 0.3rem;
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__social-link {
+  background: #fff;
+  color: #0b0b0d;
+  box-shadow: none;
+}
+
+.wb3 .wb3-footer--dark .wb3-footer__social-link:hover,
+.wb3 .wb3-footer--dark .wb3-footer__social-link:focus-visible {
+  background: #fff200;
+}
+
+@media only screen and (max-width: 767px) {
+  .wb3 .wb3-footer--compact {
+    min-height: 0;
+  }
+
+  .wb3 .wb3-footer__logo-link {
+    width: min(100%, 48vw);
+  }
+
+  .wb3 .wb3-footer__nav a {
+    font-size: 0.875rem;
+  }
+
+  .wb3 .wb3-footer--minimal .wb3-footer__inner,
+  .wb3 .wb3-footer--split .wb3-footer__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+  }
+
+  .wb3 .wb3-footer--minimal .wb3-footer__nav ul,
+  .wb3 .wb3-footer--split .wb3-footer__nav ul {
+    justify-content: center;
+    justify-items: center;
+  }
+
+  .wb3 .wb3-footer--split .wb3-footer__brand {
+    align-self: stretch;
+    justify-content: flex-start;
+  }
+
+  .wb3 .wb3-footer--split .wb3-footer__side {
+    width: 100%;
+    padding-left: 0;
+    padding-top: 1rem;
+    gap: 1.75rem;
+    border-left: 0;
+    border-top: 1px solid rgb(0 0 0 / 0.18);
+  }
+
+  .wb3 .wb3-footer--split .wb3-footer__info {
+    align-items: center;
+    width: 100%;
+    padding-left: 0;
+    padding-top: 0.5rem;
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .wb3 .wb3-footer--poster {
+    min-height: clamp(24rem, 90vw, 32rem);
+  }
+
+  .wb3 .wb3-footer--poster .wb3-footer__banners {
+    width: 100%;
+  }
+
+  .wb3 .wb3-footer--poster .wb3-footer__logo-link {
+    width: min(100%, 58vw);
+  }
+}

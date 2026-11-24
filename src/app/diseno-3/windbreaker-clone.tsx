@@ -1,0 +1,653 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type Lenis from "lenis";
+import Swiper from "swiper";
+import { EffectFade, Pagination, Thumbs } from "swiper/modules";
+import { WINDBREAKER_HTML } from "./windbreaker-markup";
+import { LandsideSection } from "./landside-section";
+import { playPressSound } from "./click-sound";
+import { useSmoothScroll } from "./use-smooth-scroll";
+import { Diseno3Footer } from "./diseno-3-footer";
+import { WindbreakerHeroVideo } from "./windbreaker-hero-video";
+import "./windbreaker-extra.css";
+
+/** power2.inOut: la curva del intro del héroe en denkimokuroku.jp. */
+const HERO_INTRO_EASING = (t: number) =>
+  t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+/** Punto focal de la imagen del héroe (55 % de su alto), como la referencia. */
+const HERO_FOCAL = 0.55;
+
+/** Retención del héroe al hacer scroll: fracción del alto del viewport. */
+const HERO_HOLD = 0.3;
+
+const BODY_STATES = [
+  "is-load",
+  "is-menu-open",
+  "is-menu-show",
+  "is-op-skip",
+  "is-op-end",
+  "is-scroll",
+  "is-page-top",
+];
+
+/**
+ * Réplica estática de windbreaker-anime.com.
+ * El marcado y los estilos se extraen del sitio original y se aíslan bajo `.wb3`.
+ */
+export function WindbreakerClone() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useSmoothScroll();
+  const [landsideSlot, setLandsideSlot] = useState<HTMLElement | null>(null);
+
+  /* La sección Landside es un componente React dentro del marcado del clon. */
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLandsideSlot(document.getElementById("wb3-landside-slot"));
+  }, []);
+
+  /* Fondo blanco del documento: Safari tiñe la barra superior con él. */
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const previous = {
+      html: html.style.backgroundColor,
+      body: body.style.backgroundColor,
+    };
+    html.style.backgroundColor = "#ffffff";
+    body.style.backgroundColor = "#ffffff";
+
+    return () => {
+      html.style.backgroundColor = previous.html;
+      body.style.backgroundColor = previous.body;
+    };
+  }, []);
+
+  /* Sonido de pulsación en botones y enlaces (igual que recent.design). */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest("button, a, [role='button']")) return;
+      playPressSound();
+    };
+    root.addEventListener("click", onClick);
+    return () => root.removeEventListener("click", onClick);
+  }, []);
+
+  /* Reveals por scroll: equivalente a SCROLL_EFFECT_MODULE del original. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(".js-animation"));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-active");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -20% 0px", threshold: 0 },
+    );
+    targets.forEach((target) => observer.observe(target));
+
+    root.classList.add("is-load", "is-op-skip");
+
+    const hero = Array.from(root.querySelectorAll<HTMLElement>(".js-hero-animation"));
+    const heroTimer = window.setTimeout(() => {
+      hero.forEach((target) => target.classList.add("is-active"));
+    }, 60);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(heroTimer);
+    };
+  }, []);
+
+  /* Intro del héroe, igual que denkimokuroku.jp: la página arranca con la
+     imagen alineada arriba y, tras la entrada, se desplaza hasta centrar su
+     punto focal. Solo en escritorio, con movimiento permitido y sin hash. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) return;
+    if (window.location.hash) return;
+
+    const frame = root.querySelector<HTMLElement>(".wb3-hero-slides");
+    const image = root.querySelector<HTMLImageElement>(".wb3-hero-slide.is-active");
+    if (!frame || !image) return;
+
+    let cancelled = false;
+
+    const scrollToHero = () => {
+      if (cancelled) return;
+      /* Si la persona ya se movió (o recargó a media página), no secuestrar. */
+      if (window.scrollY > 4) return;
+
+      const rect = frame.getBoundingClientRect();
+      if (rect.height <= window.innerHeight) return;
+
+      const top = rect.top + window.scrollY;
+      const focal = top + rect.height * HERO_FOCAL;
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const target = Math.min(
+        Math.max(0, focal - window.innerHeight / 2),
+        Math.max(0, maxScroll),
+      );
+      if (target <= 0) return;
+
+      const lenis = lenisRef.current;
+      if (lenis) {
+        lenis.scrollTo(target, {
+          duration: 1.2,
+          easing: HERO_INTRO_EASING,
+          force: true,
+        });
+      } else {
+        window.scrollTo({ top: target, behavior: "smooth" });
+      }
+    };
+
+    let timer = 0;
+    const schedule = () => {
+      timer = window.setTimeout(scrollToHero, 1500);
+    };
+
+    if (image.complete) schedule();
+    else image.addEventListener("load", schedule, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      image.removeEventListener("load", schedule);
+    };
+  }, [lenisRef]);
+
+  /* Retención del héroe: tras el intro, la imagen se queda quieta mientras la
+     página avanza un tramo corto y después vuelve a fluir con el scroll. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(max-width: 1100px)").matches) return;
+
+    const hero = root.querySelector<HTMLElement>(".p-header-kv");
+    const heroFrame = root.querySelector<HTMLElement>(".wb3-hero-slides");
+    const thumbs = root.querySelector<HTMLElement>(".p-kv__image-pagination");
+    if (!hero || !heroFrame) return;
+
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const rect = hero.getBoundingClientRect();
+      if (rect.height === 0) return;
+
+      const top = rect.top + window.scrollY;
+      const anchor = Math.max(
+        0,
+        top + rect.height * HERO_FOCAL - window.innerHeight / 2,
+      );
+      const hold = Math.round(window.innerHeight * HERO_HOLD);
+      const shift = Math.min(Math.max(window.scrollY - anchor, 0), hold);
+
+      const layer = shift > 0 ? `translate3d(0, ${shift}px, 0)` : "";
+      heroFrame.style.transform = layer;
+      heroFrame.style.willChange = shift > 0 ? "transform" : "";
+
+      /* Las miniaturas se quedan clavadas arriba a la derecha del viewport
+         durante el intro y la retención; después sueltan y se van con la página. */
+      if (thumbs) {
+        const pinned = Math.min(window.scrollY, anchor + hold);
+        thumbs.style.transform =
+          pinned > 0 ? `translate3d(0, ${pinned}px, 0)` : "";
+        thumbs.style.willChange = pinned > 0 ? "transform" : "";
+      }
+    };
+
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+      heroFrame.style.transform = "";
+      heroFrame.style.willChange = "";
+      if (thumbs) {
+        thumbs.style.transform = "";
+        thumbs.style.willChange = "";
+      }
+    };
+  }, []);
+
+  /* Miniaturas del héroe: cambian la imagen de fondo con fundido. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const slides = Array.from(
+      root.querySelectorAll<HTMLElement>(".wb3-hero-slide"),
+    );
+    const thumbs = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-hero-thumb]"),
+    );
+    if (slides.length < 2 || thumbs.length !== slides.length) return;
+
+    let index = 0;
+    let timer = 0;
+
+    const show = (next: number) => {
+      index = next;
+      slides.forEach((slide, i) =>
+        slide.classList.toggle("is-active", i === next),
+      );
+      thumbs.forEach((thumb, i) => {
+        thumb
+          .closest(".p-kv__image-pagination-list-item")
+          ?.classList.toggle("is-active", i === next);
+      });
+    };
+
+    const start = () => {
+      window.clearInterval(timer);
+      timer = window.setInterval(
+        () => show((index + 1) % slides.length),
+        5200,
+      );
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const thumb = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-hero-thumb]",
+      );
+      if (!thumb) return;
+      const next = Number(thumb.dataset.heroThumb);
+      if (!Number.isInteger(next) || next >= slides.length) return;
+      show(next);
+      start();
+    };
+
+    root.addEventListener("click", onClick);
+    start();
+
+    return () => {
+      root.removeEventListener("click", onClick);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  /* Selector de idioma: solo cambia el estado activo (sin i18n por ahora). */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const onClick = (event: MouseEvent) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-lang]",
+      );
+      if (!button) return;
+      const group = button.closest(".wb3-lang");
+      if (!group) return;
+      group.querySelectorAll<HTMLElement>("[data-lang]").forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+    };
+
+    root.addEventListener("click", onClick);
+    return () => root.removeEventListener("click", onClick);
+  }, []);
+
+  /* Sliders del original: KV y fichas de personaje. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const instances: Swiper[] = [];
+    const kv = root.querySelector<HTMLElement>(".js-kv-slide");
+    const kvPagination = root.querySelector<HTMLElement>(".js-kv-slide-pagination");
+    const kvSlides = kv?.querySelectorAll(".swiper-slide").length ?? 0;
+
+    if (kv && kvSlides > 1) {
+      instances.push(
+        new Swiper(kv, {
+          modules: [EffectFade, Pagination],
+          speed: 800,
+          slidesPerView: "auto",
+          centeredSlides: true,
+          loop: true,
+          loopAdditionalSlides: 1,
+          effect: "fade",
+          fadeEffect: { crossFade: true },
+          pagination: kvPagination
+            ? {
+                el: kvPagination,
+                clickable: true,
+                renderBullet: (index: number) => {
+                  const num = String(index + 1).padStart(2, "0");
+                  return `<li class="p-kv__image-pagination-list-item"><img src="/assets/teaser/img/top/kv_thumb_${num}.jpg" alt=""></li>`;
+                },
+              }
+            : undefined,
+        }),
+      );
+    }
+
+    const thumbEl = root.querySelector<HTMLElement>(".p-top_chara-pagination");
+    const charaMain = root.querySelector<HTMLElement>(".p-top_chara-layout__main");
+
+    if (thumbEl && charaMain) {
+      const thumbs = new Swiper(thumbEl, {
+        modules: [Thumbs],
+        speed: 500,
+        loop: false,
+        slidesPerView: 6,
+        spaceBetween: 5,
+        slideActiveClass: "is-active",
+        slidePrevClass: "is-prev",
+        slideNextClass: "is-next",
+      });
+      instances.push(thumbs);
+      instances.push(
+        new Swiper(charaMain, {
+          modules: [EffectFade, Thumbs],
+          speed: 0,
+          rewind: true,
+          slidesPerView: 1,
+          centeredSlides: true,
+          effect: "fade",
+          fadeEffect: { crossFade: true },
+          slideActiveClass: "is-active",
+          slidePrevClass: "is-prev",
+          slideNextClass: "is-next",
+          thumbs: { swiper: thumbs, slideThumbActiveClass: "is-current" },
+          allowTouchMove: false,
+          autoHeight: true,
+        }),
+      );
+    }
+
+    return () => {
+      instances.forEach((instance) => instance.destroy(true, false));
+    };
+  }, []);
+
+  /* Menú, pestañas de temporada, anclas y modales. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let closeTimer = 0;
+    let previousOverflow = "";
+
+    const openMenu = () => {
+      window.clearTimeout(closeTimer);
+      const chara = root.querySelector(".l-nav__bg-chara");
+      chara?.setAttribute("data-chara", String(1 + Math.floor(Math.random() * 6)));
+      root.classList.add("is-menu-show");
+      window.requestAnimationFrame(() => root.classList.add("is-menu-open"));
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      lenisRef.current?.stop();
+    };
+
+    const closeMenu = () => {
+      root.classList.remove("is-menu-open");
+      closeTimer = window.setTimeout(() => {
+        root.classList.remove("is-menu-show");
+        document.body.style.overflow = previousOverflow;
+        lenisRef.current?.start();
+      }, 850);
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      const menuButton = target.closest(".js-menu");
+      if (menuButton) {
+        if (root.classList.contains("is-menu-open")) closeMenu();
+        else openMenu();
+        return;
+      }
+
+      if (target.closest(".js-menu-close")) closeMenu();
+
+      const vcNext = target.closest<HTMLElement>("[data-vc-next]");
+      const vcPrev = target.closest<HTMLElement>("[data-vc-prev]");
+      if (vcNext || vcPrev) {
+        const carousel = root.querySelector<HTMLElement>(".wb3-vc");
+        if (!carousel) return;
+        const posters = JSON.parse(carousel.dataset.posters ?? "[]") as string[];
+        if (posters.length < 2) return;
+        const current = Number(carousel.dataset.index ?? "0");
+        const next =
+          (current + (vcNext ? 1 : -1) + posters.length) % posters.length;
+        carousel.dataset.index = String(next);
+
+        const center = carousel.querySelector<HTMLImageElement>("[data-vc-img]");
+        const previous = carousel.querySelector<HTMLImageElement>(
+          "[data-vc-prev-img]",
+        );
+        const following = carousel.querySelector<HTMLImageElement>(
+          "[data-vc-next-img]",
+        );
+        const previous2 = carousel.querySelector<HTMLImageElement>(
+          "[data-vc-prev2-img]",
+        );
+        const following2 = carousel.querySelector<HTMLImageElement>(
+          "[data-vc-next2-img]",
+        );
+        if (center) center.src = posters[next] ?? "";
+        if (previous) {
+          previous.src =
+            posters[(next - 1 + posters.length) % posters.length] ?? "";
+        }
+        if (following) {
+          following.src =
+            posters[(next + 1) % posters.length] ?? "";
+        }
+        if (previous2) {
+          previous2.src =
+            posters[(next - 2 + posters.length * 2) % posters.length] ?? "";
+        }
+        if (following2) {
+          following2.src = posters[(next + 2) % posters.length] ?? "";
+        }
+        return;
+      }
+
+      const newsNext = target.closest<HTMLElement>("[data-news-next]");
+      const newsPrev = target.closest<HTMLElement>("[data-news-prev]");
+      if (newsNext || newsPrev) {
+        const track = root.querySelector<HTMLElement>(".wb3-news__track");
+        const total = track?.children.length ?? 0;
+        if (!track || total < 2) return;
+
+        if (window.matchMedia("(min-width: 900px)").matches) {
+          /* Con los 3 visibles, las flechas rotan el orden de los banners. */
+          track.classList.add("is-swapping");
+          window.setTimeout(() => {
+            if (newsNext) {
+              const first = track.firstElementChild;
+              if (first) track.append(first);
+            } else {
+              const last = track.lastElementChild;
+              if (last) track.prepend(last);
+            }
+            track.style.transform = "";
+            track.classList.remove("is-swapping");
+          }, 200);
+        } else {
+          const current = Number(track.dataset.index ?? "0");
+          const nextIndex = (current + (newsNext ? 1 : -1) + total) % total;
+          track.dataset.index = String(nextIndex);
+          track.style.transform = `translateX(calc(-${nextIndex * 100}% - ${nextIndex * 24}px))`;
+        }
+        return;
+      }
+
+      const episodeTab = target.closest<HTMLElement>(".season-no_item_ep");
+      if (episodeTab) {
+        root.querySelectorAll(".season-no_item_ep").forEach((tab) => tab.classList.remove("current"));
+        root.querySelectorAll(".p-top_episode_list").forEach((list) => list.classList.remove("current"));
+        episodeTab.classList.add("current");
+        const hash = episodeTab.dataset.hash;
+        root
+          .querySelector(`.p-top_episode_list[data-hash="${hash}"]`)
+          ?.classList.add("current");
+        return;
+      }
+
+      const musicTab = target.closest<HTMLElement>(".season-no_item");
+      if (musicTab) {
+        root.querySelectorAll(".season-no_item").forEach((tab) => tab.classList.remove("current"));
+        root.querySelectorAll(".p-top_music_content__list").forEach((list) => list.classList.remove("current"));
+        musicTab.classList.add("current");
+        const hash = musicTab.dataset.hash;
+        root
+          .querySelector(`.p-top_music_content__list[data-hash="${hash}"]`)
+          ?.classList.add("current");
+        return;
+      }
+
+      const anchor = target.closest<HTMLElement>("[data-anchor]");
+      if (anchor) {
+        event.preventDefault();
+        const value = anchor.dataset.anchor;
+        const section =
+          !value || value === "top" || value === "pagetop"
+            ? root
+            : root.querySelector<HTMLElement>(value);
+        const target = section ?? root;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(target, { duration: 1.2, force: true });
+        } else {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        closeMenu();
+        return;
+      }
+
+      const modalTrigger = target.closest<HTMLElement>("[data-modal]");
+      if (modalTrigger) {
+        event.preventDefault();
+        openModal(root, modalTrigger.dataset.modal ?? "", lenisRef.current);
+      }
+    };
+
+    root.addEventListener("click", onClick);
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        const modal = root.querySelector(".wb3-modal");
+        if (modal) {
+          modal.remove();
+          lenisRef.current?.start();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      root.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+      window.clearTimeout(closeTimer);
+      document.body.style.overflow = previousOverflow;
+      root.classList.remove(
+        ...BODY_STATES.filter((state) => state !== "is-load"),
+      );
+    };
+  }, [lenisRef]);
+
+  return (
+    <div ref={rootRef} className="wb3 is-load is-op-skip">
+      <div
+        className="wb3__page"
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: WINDBREAKER_HTML }}
+      />
+      <WindbreakerHeroVideo />
+      {landsideSlot ? createPortal(<LandsideSection />, landsideSlot) : null}
+      <Diseno3Footer variant="split" />
+    </div>
+  );
+}
+
+function openModal(root: HTMLElement, value: string, lenis: Lenis | null) {
+  root.querySelector(".wb3-modal")?.remove();
+  const [kind, source, start, duration] = value.split(":");
+  if (!source) return;
+
+  const overlay = document.createElement("div");
+  overlay.className = "wb3-modal";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("data-lenis-prevent", "");
+
+  const close = () => {
+    overlay.remove();
+    lenis?.start();
+  };
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "wb3-modal__close";
+  closeButton.setAttribute("aria-label", "Cerrar");
+  closeButton.textContent = "×";
+  closeButton.addEventListener("click", close);
+
+  const body = document.createElement("div");
+  body.className = "wb3-modal__body";
+
+  if (kind === "youtube") {
+    const iframe = document.createElement("iframe");
+    const params = new URLSearchParams({ autoplay: "1", rel: "0" });
+    const startSeconds = Number(start);
+    const durationSeconds = Number(duration);
+    if (Number.isFinite(startSeconds) && startSeconds > 0) {
+      params.set("start", String(startSeconds));
+      if (Number.isFinite(durationSeconds) && durationSeconds > 0) {
+        params.set("end", String(startSeconds + durationSeconds));
+      }
+    }
+    iframe.src = `https://www.youtube.com/embed/${source}?${params.toString()}`;
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.title = "WIND BREAKER";
+    body.append(iframe);
+  } else if (kind === "video") {
+    const video = document.createElement("video");
+    video.src = source;
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.className = "wb3-pv__modal-video";
+    body.append(video);
+  } else {
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = "WIND BREAKER";
+    body.append(image);
+  }
+
+  overlay.append(closeButton, body);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  root.append(overlay);
+  lenis?.stop();
+}

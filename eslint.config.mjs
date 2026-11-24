@@ -18,6 +18,10 @@ const eslintConfig = defineConfig([
     // macOS AppleDouble en volúmenes externos:
     "**/._*",
     "**/__MACOSX/**",
+    // Artefactos temporales de scraping/clonado:
+    ".tmp-wb/**",
+    ".playwright-cli/**",
+    "scripts/windbreaker/**",
   ]),
 ]);
 
