@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { site } from "@/config/site";
 import { productDetailHref } from "@/lib/product-detail-path";
+import { useT } from "@/lib/i18n";
 import { Design2OjosamaMenu } from "@/components/home/design-2/design-2-ojosama-menu";
 import "./kill-blue-menu.css";
 
@@ -46,6 +47,7 @@ function useMenuAssets() {
 }
 
 export function SiteNavigation() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -102,7 +104,7 @@ export function SiteNavigation() {
             </textPath>
           </text>
         </svg>
-        <span className="sr-only">Menú</span>
+        <span className="sr-only">{t("Menú")}</span>
         <span className="kb-bars" aria-hidden>
           <span />
           <span />
@@ -127,15 +129,15 @@ export function SiteNavigation() {
                   <div key={item.label}>
                     <Link href={item.href} onClick={close}>
                       <span>
-                        <p>{item.label}</p>
-                        <b>{item.sub}</b>
+                        <p>{t(item.label)}</p>
+                        <b>{t(item.sub)}</b>
                       </span>
                     </Link>
                   </div>
                 ))}
               </div>
               <div className="kb-sub">
-                <p>REDES</p>
+                <p>{t("REDES")}</p>
                 {SOCIAL.map((item) => (
                   <a
                     key={item.label}

@@ -13,6 +13,8 @@ import {
   Roboto,
 } from "next/font/google";
 import { site } from "@/config/site";
+import { LangProvider } from "@/lib/i18n";
+import { LangSwitcher } from "@/components/layout/lang-switcher";
 import "./globals.css";
 
 /* Design system Gray — Barlow Condensed (display) + Inter (cuerpo). */
@@ -146,7 +148,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${blackHanSans.variable} ${barlowCondensed.variable} ${oswald.variable} ${notoSansJp.variable} ${outfit.variable} ${bbhBogle.variable} ${changaOne.variable} ${roboto.variable} ${archivoBlack.variable} ${lexend.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <LangProvider>
+          <LangSwitcher />
+          {children}
+        </LangProvider>
+      </body>
     </html>
   );
 }

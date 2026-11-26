@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/config/site";
 import { COVER2_KILL_BLUE_MENU } from "@/content/cover-2-kill-blue-menu";
+import { useLang, useT } from "@/lib/i18n";
 import "./site-footer.css";
 
 function SocialIcon({ id }: { id: "instagram" | "x" | "tiktok" }) {
@@ -74,6 +77,8 @@ function SocialIcon({ id }: { id: "instagram" | "x" | "tiktok" }) {
  * solo cuando la página monta `.design-2-stock`.
  */
 export function SiteFooter() {
+  const t = useT();
+  const { lang } = useLang();
   const social: ReadonlyArray<{
     id: "instagram" | "x" | "tiktok";
     href: string;
@@ -92,8 +97,9 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer__classic mx-auto flex w-full max-w-site flex-col gap-6 px-6 py-12 text-small text-fg-muted sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-prose">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute
-          irure dolor in reprehenderit in voluptate velit esse cillum dolore.
+          {lang === "en"
+            ? "Books and illustration by the artist. Complete edition or by topic."
+            : "Libros e ilustración de autoría. Edición completa o por temas."}
         </p>
 
         <nav className="flex flex-wrap items-center gap-6">
@@ -114,7 +120,7 @@ export function SiteFooter() {
             href="/documentos"
             className="underline-offset-4 transition-colors duration-150 ease-out hover:text-fg hover:underline"
           >
-            Documentos
+            {t("Documentos")}
           </Link>
         </nav>
       </div>
@@ -155,11 +161,11 @@ export function SiteFooter() {
               data-d2-reveal="pop"
               data-d2-delay="0.12"
             />
-            <nav className="footer-d2__nav" aria-label="Secciones">
+            <nav className="footer-d2__nav" aria-label={lang === "en" ? "Sections" : "Secciones"}>
               <ul data-d2-reveal="stagger" data-d2-delay="0.08">
                 {footerLinks.map((item) => (
                   <li key={item.label}>
-                    <Link href={item.href}>{item.label}</Link>
+                    <Link href={item.href}>{t(item.label)}</Link>
                   </li>
                 ))}
               </ul>

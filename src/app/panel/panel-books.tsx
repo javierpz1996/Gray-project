@@ -1,0 +1,1591 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+import {
+  bookCoverRatio,
+  bookCoverSize,
+  bookCoverUrl,
+  bookDetailMax,
+  bookFeatureRatio,
+  bookFeatureSize,
+  bookMax,
+  bookMediaUrlMax,
+  bookSlideRatio,
+  bookSlideSize,
+  bookTitleMax,
+  bookTopicMax,
+  bookUrlMax,
+  type BookMediaItem,
+  type BookMediaType,
+  type BookRecord,
+} from "@/content/books";
+import { deleteBook, moveBook, saveBook } from "./actions";
+
+type Notice = { tone: "ok" | "error"; text: string } | null;
+
+type Item = BookRecord & { key: string };
+
+type SavedBookInfo = {
+  title: string;
+  slug: string;
+  hasImage: boolean;
+  cover: string;
+  topicsCount: number;
+  priceArs: string;
+  priceUsd: string;
+};
+
+type TopicDraft = {
+  title: string;
+  subtitle: string;
+  from: number;
+  to: number;
+  images: MediaDraft[];
+};
+
+type MediaDraft = {
+  key: string;
+  id: number | null;
+  type: BookMediaType;
+  url: string;
+  preview: string;
+  fallback: string;
+  file: File | null;
+  stored: boolean;
+};
+
+function toItem(book: BookRecord): Item {
+  return { ...book, key: `book-${book.id}` };
+}
+
+function mediaDraft(
+  media: BookMediaItem | null,
+  key: string,
+): MediaDraft | null {
+  if (!media) return null;
+  return {
+    key,
+    id: media.id,
+    type: media.type,
+    url: media.url,
+    preview: media.src,
+    fallback: media.src,
+    file: null,
+    stored: Boolean(media.id && !media.url),
+  };
+}
+
+function applyMediaPatch(
+  draft: MediaDraft,
+  patch: Partial<Pick<MediaDraft, "type" | "url" | "file">>,
+): MediaDraft {
+  const next: MediaDraft = { ...draft, ...patch };
+
+  if (patch.type && patch.type !== draft.type) {
+    if (next.preview.startsWith("blob:")) URL.revokeObjectURL(next.preview);
+    next.file = null;
+    next.preview = next.url || next.fallback;
+    return next;
+  }
+
+  if ("file" in patch) {
+    if (draft.preview.startsWith("blob:")) URL.revokeObjectURL(draft.preview);
+    next.preview = patch.file
+      ? URL.createObjectURL(patch.file)
+      : next.url || draft.fallback;
+    return next;
+  }
+
+  if (patch.url !== undefined && !draft.file) {
+    next.preview = patch.url || draft.fallback;
+  }
+
+  return next;
+}
+
+function MediaRow({
+  media,
+  label,
+  onUpdate,
+  onRemove,
+  imageOnly = false,
+}: {
+  media: MediaDraft;
+  label: string;
+  onUpdate: (patch: Partial<Pick<MediaDraft, "type" | "url" | "file">>) => void;
+  onRemove: () => void;
+  imageOnly?: boolean;
+}) {
+  return (
+    <li className="pnl-media__row">
+      <span className="pnl-media__thumb">
+        {media.preview ? (
+          media.type === "video" ? (
+            <video src={media.preview} muted playsInline preload="metadata" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={media.preview} alt="" />
+          )
+        ) : null}
+      </span>
+
+      <div className="pnl-media__fields">
+        <div className="pnl-media__line">
+          <span className="pnl-media__label">{label}</span>
+          {imageOnly ? null : (
+            <select
+              value={media.type}
+              onChange={(event) =>
+                onUpdate({ type: event.target.value as BookMediaType })
+              }
+              aria-label={`Tipo de ${label}`}
+            >
+              <option value="image">Imagen</option>
+              <option value="video">Vídeo</option>
+            </select>
+          )}
+          <button
+            type="button"
+            className="pnl-btn pnl-btn--ghost pnl-btn--small"
+            onClick={onRemove}
+          >
+            Quitar
+          </button>
+        </div>
+
+        {media.file || media.stored ? (
+          <p className="pnl-hint">
+            {media.file ? "Archivo nuevo, listo para guardar." : "Archivo subido."}
+            {media.file ? (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="pnl-media__link"
+                  onClick={() => onUpdate({ file: null })}
+                >
+                  Volver a URL
+                </button>
+              </>
+            ) : null}
+          </p>
+        ) : (
+          <input
+            value={media.url}
+            onChange={(event) => onUpdate({ url: event.target.value })}
+            maxLength={bookMediaUrlMax}
+            placeholder="https://… o /media/…"
+            spellCheck={false}
+            aria-label={`URL de ${label}`}
+          />
+        )}
+
+        <label className="pnl-media__file">
+          <span>{media.file ? "Cambiar archivo" : "Subir archivo"}</span>
+          <input
+            type="file"
+            accept={
+              media.type === "video"
+                ? "video/mp4,video/webm"
+                : "image/jpeg,image/png,image/webp"
+            }
+            onChange={(event) => onUpdate({ file: event.target.files?.[0] ?? null })}
+          />
+        </label>
+      </div>
+    </li>
+  );
+}
+
+function MediaAdder({
+  label,
+  onAdd,
+  imageOnly = false,
+}: {
+  label: string;
+  onAdd: (media: MediaDraft) => void;
+  imageOnly?: boolean;
+}) {
+  const [type, setType] = useState<BookMediaType>("image");
+  const [url, setUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const counter = useRef(0);
+
+  const pickFile = (next: File | undefined) => {
+    if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    setFile(next ?? null);
+    setPreview(next ? URL.createObjectURL(next) : "");
+  };
+
+  const add = () => {
+    if (!file && !bookCoverUrl(url)) return;
+    counter.current += 1;
+    onAdd({
+      key: `new-${Date.now()}-${counter.current}`,
+      id: null,
+      type: imageOnly ? "image" : type,
+      url: file ? "" : bookCoverUrl(url),
+      preview: preview || bookCoverUrl(url),
+      fallback: "",
+      file,
+      stored: false,
+    });
+    setUrl("");
+    pickFile(undefined);
+  };
+
+  return (
+    <div className="pnl-media__add">
+      <span className="pnl-media__label">{label}</span>
+      {imageOnly ? null : (
+        <select
+          value={type}
+          onChange={(event) => setType(event.target.value as BookMediaType)}
+          aria-label={`Tipo de ${label}`}
+        >
+          <option value="image">Imagen</option>
+          <option value="video">Vídeo</option>
+        </select>
+      )}
+      <input
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+        maxLength={bookMediaUrlMax}
+        placeholder="https://… o /media/…"
+        spellCheck={false}
+        aria-label={`URL de ${label}`}
+      />
+      <label className="pnl-media__file">
+        <span>{file ? file.name : "Archivo"}</span>
+        <input
+          type="file"
+          accept={
+            type === "video"
+              ? "video/mp4,video/webm"
+              : "image/jpeg,image/png,image/webp"
+          }
+          onChange={(event) => pickFile(event.target.files?.[0])}
+        />
+      </label>
+      <button
+        type="button"
+        className="pnl-btn pnl-btn--ghost pnl-btn--small"
+        onClick={add}
+        disabled={!file && !bookCoverUrl(url)}
+      >
+        Añadir
+      </button>
+    </div>
+  );
+}
+
+function BookCard({
+  item,
+  index,
+  total,
+  onSaved,
+  onRemoved,
+  onMove,
+}: {
+  item: Item;
+  index: number;
+  total: number;
+  onSaved: (
+    id: number,
+    hasImage: boolean,
+    slug: string,
+    info: SavedBookInfo,
+  ) => void;
+  onRemoved: () => Promise<void>;
+  onMove: (direction: "up" | "down") => Promise<void>;
+}) {
+  const fileId = useId();
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const [title, setTitle] = useState(item.title);
+  const [detail, setDetail] = useState(item.detail);
+  const [detailSubtitle, setDetailSubtitle] = useState(item.detailSubtitle);
+  const [slug, setSlug] = useState(item.slug);
+  const [imageUrl, setImageUrl] = useState(item.imageUrl);
+  const [hasImage, setHasImage] = useState(item.hasImage);
+  const [version, setVersion] = useState(item.updatedAt);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [step, setStep] = useState(0);
+  const [activeTopic, setActiveTopic] = useState(0);
+  const steps = ["Portada y ficha", "Slide 1", "Slide 2", "Slide 3"] as const;
+  const [topics, setTopics] = useState<TopicDraft[]>(() =>
+    item.topics.map((topic, topicIndex) => ({
+      ...topic,
+      images: (topic.images ?? [])
+        .map((media, position) =>
+          mediaDraft(media, `t-${topicIndex}-${position}-${media.id}`),
+        )
+        .filter((media): media is MediaDraft => media !== null),
+    })),
+  );
+  const [gallery, setGallery] = useState<MediaDraft[]>(
+    () =>
+      item.gallery
+        .map((media, position) =>
+          mediaDraft(media, `g-${position}-${media.id}`),
+        )
+        .filter((media): media is MediaDraft => media !== null),
+  );
+  const [feature1, setFeature1] = useState<MediaDraft | null>(
+    mediaDraft(item.feature1, "f1"),
+  );
+  const [feature2, setFeature2] = useState<MediaDraft | null>(
+    mediaDraft(item.feature2, "f2"),
+  );
+  const [endEyebrow, setEndEyebrow] = useState(item.end.eyebrow);
+  const [endTitle, setEndTitle] = useState(item.end.title);
+  const [endDescription, setEndDescription] = useState(item.end.description);
+  const [endTopics, setEndTopics] = useState<string[]>(item.end.topics);
+  const [endPriceArs, setEndPriceArs] = useState(item.end.priceArs);
+  const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
+  const [endImage, setEndImage] = useState<MediaDraft | null>(
+    mediaDraft(item.end.image, "endImage"),
+  );
+  const [notice, setNotice] = useState<Notice>(null);
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [moving, setMoving] = useState(false);
+
+  const validUrl = bookCoverUrl(imageUrl);
+  const src = preview
+    ? preview
+    : validUrl
+      ? validUrl
+      : item.id && hasImage
+        ? `/api/book/${item.id}?v=${encodeURIComponent(version)}`
+        : "";
+
+  const updateTopic = (
+    position: number,
+    patch: Partial<Omit<TopicDraft, "images">>,
+  ) => {
+    setTopics((current) =>
+      current.map((topic, currentPosition) =>
+        currentPosition === position ? { ...topic, ...patch } : topic,
+      ),
+    );
+  };
+
+  const addTopic = () => {
+    if (topics.length >= bookTopicMax) return;
+    setTopics((current) => [
+      ...current,
+      { title: "", subtitle: "", from: 0, to: 0, images: [] },
+    ]);
+  };
+
+  const addTopicImage = (position: number, media: MediaDraft) => {
+    setTopics((current) =>
+      current.map((topic, currentPosition) =>
+        currentPosition === position
+          ? { ...topic, images: [...topic.images, media] }
+          : topic,
+      ),
+    );
+  };
+
+  const removeTopicImage = (position: number, imageIndex: number) => {
+    setTopics((current) =>
+      current.map((topic, currentPosition) =>
+        currentPosition === position
+          ? {
+              ...topic,
+              images: topic.images.filter(
+                (_, currentImage) => currentImage !== imageIndex,
+              ),
+            }
+          : topic,
+      ),
+    );
+  };
+
+  const removeTopic = (position: number) => {
+    setTopics((current) =>
+      current.filter((_, currentPosition) => currentPosition !== position),
+    );
+  };
+
+  const addEndTopic = () => {
+    setEndTopics((current) =>
+      current.length >= 40 ? current : [...current, ""],
+    );
+  };
+
+  const updateEndTopic = (position: number, value: string) => {
+    setEndTopics((current) =>
+      current.map((topic, currentPosition) =>
+        currentPosition === position ? value : topic,
+      ),
+    );
+  };
+
+  const removeEndTopic = (position: number) => {
+    setEndTopics((current) =>
+      current.filter((_, currentPosition) => currentPosition !== position),
+    );
+  };
+
+  const updateGallery = (position: number, patch: Partial<MediaDraft>) => {
+    setGallery((current) =>
+      current.map((media, currentPosition) =>
+        currentPosition === position ? applyMediaPatch(media, patch) : media,
+      ),
+    );
+  };
+
+  const mediaPayload = () => {
+    const serialize = (media: MediaDraft) => ({
+      key: media.key,
+      id: media.id,
+      type: media.type,
+      url: media.file ? "" : media.url,
+    });
+    return {
+      gallery: gallery
+        .filter((media) => media.file || media.url || media.stored)
+        .map(serialize),
+      feature1: feature1 ? serialize(feature1) : null,
+      feature2: feature2 ? serialize(feature2) : null,
+      endImage: endImage ? serialize(endImage) : null,
+      topics: topics.map((topic, index) => ({
+        index,
+        items: topic.images
+          .filter((media) => media.file || media.url || media.stored)
+          .map(serialize),
+      })),
+    };
+  };
+
+  const appendMediaFiles = (formData: FormData) => {
+    const all = [
+      ...gallery,
+      ...(feature1 ? [feature1] : []),
+      ...(feature2 ? [feature2] : []),
+      ...(endImage ? [endImage] : []),
+      ...topics.flatMap((topic) => topic.images),
+    ];
+    for (const media of all) {
+      if (media.file) {
+        formData.set(`mediaFile:${media.key}`, media.file);
+      }
+    }
+    formData.set("media", JSON.stringify(mediaPayload()));
+  };
+
+  const onSave = async (formData: FormData) => {
+    setSaving(true);
+    setNotice(null);
+    formData.set("id", item.id ? String(item.id) : "");
+    formData.set("title", title);
+    formData.set("detail", detail);
+    formData.set("detailTitle", "");
+    formData.set("detailSubtitle", detailSubtitle);
+    formData.set("imageUrl", imageUrl);
+    formData.set("topics", JSON.stringify(
+      topics.map((topic) => ({
+        title: topic.title,
+        subtitle: topic.subtitle,
+        from: topic.from,
+        to: topic.to,
+      })),
+    ));
+    formData.set("endEyebrow", endEyebrow);
+    formData.set("endTitle", endTitle);
+    formData.set("endDescription", endDescription);
+    formData.set("endPriceArs", endPriceArs);
+    formData.set("endPriceUsd", endPriceUsd);
+    formData.set("endTopics", JSON.stringify(endTopics));
+    if (coverFile) formData.set("file", coverFile);
+    appendMediaFiles(formData);
+    const result = await saveBook(formData);
+    setSaving(false);
+    if (result.ok) {
+      const uploaded = Boolean(coverFile);
+      const url = bookCoverUrl(imageUrl);
+      setHasImage(uploaded);
+      if (uploaded) {
+        setImageUrl("");
+        setCoverFile(null);
+        if (fileInput.current) fileInput.current.value = "";
+      }
+      const nextVersion = String(Date.now());
+      const savedSlug = result.slug ?? slug;
+      const withImage = uploaded || Boolean(url);
+      const cover = uploaded
+        ? `/api/book/${result.id}?v=${nextVersion}`
+        : url || (hasImage ? `/api/book/${result.id}?v=${nextVersion}` : "");
+      setVersion(nextVersion);
+      setPreview(null);
+      if (result.slug) setSlug(result.slug);
+      if (result.media) {
+        setGallery(
+          result.media.gallery
+            .map((media, position) =>
+              mediaDraft(media, `g-${position}-${media.id}`),
+            )
+            .filter((media): media is MediaDraft => media !== null),
+        );
+        setFeature1(mediaDraft(result.media.feature1, "f1"));
+        setFeature2(mediaDraft(result.media.feature2, "f2"));
+        if (result.media.endImage !== undefined) {
+          setEndImage(mediaDraft(result.media.endImage, "endImage"));
+        }
+        if (result.media.topics) {
+          const topicImages = result.media.topics;
+          setTopics((current) =>
+            current.map((topic, topicIndex) => {
+              const saved = topicImages[topicIndex];
+              if (!saved) return topic;
+              return {
+                ...topic,
+                images: saved
+                  .map((media, position) =>
+                    mediaDraft(
+                      media,
+                      `t-${topicIndex}-${position}-${media.id}`,
+                    ),
+                  )
+                  .filter((media): media is MediaDraft => media !== null),
+              };
+            }),
+          );
+        }
+      }
+      onSaved(result.id, withImage, savedSlug, {
+        title,
+        slug: savedSlug,
+        hasImage: withImage,
+        cover,
+        topicsCount: topics.length,
+        priceArs: endPriceArs,
+        priceUsd: endPriceUsd,
+      });
+      setNotice({ tone: "ok", text: "Libro guardado." });
+    } else {
+      setNotice({ tone: "error", text: result.message });
+    }
+  };
+
+  const onFile = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      setNotice({ tone: "error", text: "La portada supera 8 MB." });
+      return;
+    }
+    setCoverFile(file);
+    setPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return URL.createObjectURL(file);
+    });
+    setNotice(null);
+  };
+
+  const clearFile = () => {
+    setCoverFile(null);
+    setPreview((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+    if (fileInput.current) fileInput.current.value = "";
+    setNotice(null);
+  };
+
+  const onRemove = async () => {
+    if (!window.confirm("¿Quitar este libro? Esta acción no se puede deshacer.")) {
+      return;
+    }
+    setRemoving(true);
+    await onRemoved();
+    setRemoving(false);
+  };
+
+  const onNudge = async (direction: "up" | "down") => {
+    setMoving(true);
+    await onMove(direction);
+    setMoving(false);
+  };
+
+  return (
+    <article className="pnl-books__card">
+      <div className="pnl-books__media">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" />
+        ) : (
+          <span className="pnl-news__empty">Sin portada</span>
+        )}
+        <span className="pnl-books__ratio">3:4</span>
+      </div>
+
+      <div className="pnl-news__body">
+        <div className="pnl-news__head">
+          <p className="pnl-news__num">Libro {index + 1}</p>
+          <div className="pnl-news__tools">
+            <button
+              type="button"
+              className="pnl-btn pnl-btn--ghost pnl-btn--small pnl-news__tool"
+              onClick={() => onNudge("up")}
+              disabled={index === 0 || moving}
+              aria-label="Subir libro"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="pnl-btn pnl-btn--ghost pnl-btn--small pnl-news__tool"
+              onClick={() => onNudge("down")}
+              disabled={index === total - 1 || moving}
+              aria-label="Bajar libro"
+            >
+              ↓
+            </button>
+          </div>
+        </div>
+
+        <p className="pnl-books__url">
+          Página de detalle:{" "}
+          {slug ? (
+            <a
+              href={`/details-product/${slug}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              /details-product/{slug}
+            </a>
+          ) : (
+            <span>se crea al guardar</span>
+          )}
+        </p>
+
+        <form action={onSave} className="pnl-news__form">
+          <input type="hidden" name="id" value={item.id || ""} />
+          <input
+            type="hidden"
+            name="topics"
+            value={JSON.stringify(
+              topics.map((topic) => ({
+                title: topic.title,
+                subtitle: topic.subtitle,
+                from: topic.from,
+                to: topic.to,
+              })),
+            )}
+          />
+
+          <div className="pnl-steps" role="tablist" aria-label="Pasos del libro">
+            {steps.map((label, position) => (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={step === position}
+                className="pnl-steps__item"
+                data-active={step === position ? "true" : "false"}
+                onClick={() => setStep(position)}
+              >
+                <span>{String(position + 1).padStart(2, "0")}</span>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="pnl-step-panel" hidden={step !== 0}>
+            <label className="pnl-field">
+              <span>Título del libro</span>
+              <input
+                name="title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                maxLength={bookTitleMax}
+                placeholder="Ej. Window Seat"
+              />
+            </label>
+
+            <label className="pnl-field">
+              <span>Descripción</span>
+              <textarea
+                name="detail"
+                value={detail}
+                onChange={(event) => setDetail(event.target.value)}
+                maxLength={bookDetailMax}
+                rows={4}
+                placeholder="Texto largo que aparece en la ficha del libro"
+                className="pnl-books__textarea"
+              />
+            </label>
+
+            {preview ? (
+              <p className="pnl-hint">
+                Usando la portada elegida. La URL está oculta mientras haya un
+                archivo local.
+              </p>
+            ) : (
+              <label className="pnl-field">
+                <span>Portada por URL</span>
+                <input
+                  name="imageUrl"
+                  value={imageUrl}
+                  onChange={(event) => setImageUrl(event.target.value)}
+                  maxLength={bookUrlMax}
+                  placeholder="https://… o /media/…"
+                  spellCheck={false}
+                />
+              </label>
+            )}
+
+            <label className="pnl-file" htmlFor={fileId}>
+              <span>{hasImage || preview ? "Cambiar portada" : "Añadir portada"}</span>
+              <input
+                ref={fileInput}
+                id={fileId}
+                name="file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => onFile(event.target.files?.[0])}
+              />
+            </label>
+
+            {preview ? (
+              <button
+                type="button"
+                className="pnl-btn pnl-btn--ghost pnl-btn--small"
+                onClick={clearFile}
+              >
+                Quitar portada local
+              </button>
+            ) : null}
+
+            <p className="pnl-hint">
+              Portada {bookCoverRatio} · {bookCoverSize} recomendado.
+            </p>
+
+            <div className="pnl-books__topics">
+              <div className="pnl-books__topics-head">
+                <span>Temas y páginas</span>
+                <button
+                  type="button"
+                  className="pnl-btn pnl-btn--ghost pnl-btn--small"
+                  onClick={addTopic}
+                  disabled={topics.length >= bookTopicMax}
+                >
+                  Añadir tema
+                </button>
+              </div>
+
+              {topics.length === 0 ? (
+                <p className="pnl-hint">
+                  Añade los temas del libro. Cada uno tendrá su subtítulo e
+                  imágenes en el slide 2.
+                </p>
+              ) : (
+                <ul className="pnl-books__topic-list">
+                  {topics.map((topic, position) => (
+                    <li className="pnl-books__topic" key={position}>
+                      <div className="pnl-books__topic-main">
+                        <input
+                          value={topic.title}
+                          onChange={(event) =>
+                            updateTopic(position, { title: event.target.value })
+                          }
+                          maxLength={120}
+                          placeholder={`Tema ${position + 1}`}
+                          aria-label={`Título del tema ${position + 1}`}
+                        />
+                        <label>
+                          <span>De</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={9999}
+                            value={topic.from}
+                            onChange={(event) =>
+                              updateTopic(position, {
+                                from: Number(event.target.value) || 0,
+                              })
+                            }
+                            aria-label={`Página inicial del tema ${position + 1}`}
+                          />
+                        </label>
+                        <label>
+                          <span>A</span>
+                          <input
+                            type="number"
+                            min={0}
+                            max={9999}
+                            value={topic.to}
+                            onChange={(event) =>
+                              updateTopic(position, {
+                                to: Number(event.target.value) || 0,
+                              })
+                            }
+                            aria-label={`Página final del tema ${position + 1}`}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="pnl-books__topic-remove"
+                          onClick={() => removeTopic(position)}
+                          aria-label={`Quitar tema ${position + 1}`}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="pnl-step-panel" hidden={step !== 1}>
+            <label className="pnl-field">
+              <span>Título del contenido</span>
+              <input
+                value={title || "Se usará el título del libro"}
+                readOnly
+                aria-readonly="true"
+                className="pnl-books__locked"
+              />
+            </label>
+            <p className="pnl-hint">
+              Se rellena automáticamente con el título del libro y no se puede
+              cambiar.
+            </p>
+
+            <label className="pnl-field">
+              <span>Descripción del slide 1</span>
+              <textarea
+                name="detailSubtitle"
+                value={detailSubtitle || detail}
+                onChange={(event) => setDetailSubtitle(event.target.value)}
+                maxLength={400}
+                rows={3}
+                placeholder="Se rellena con la descripción de la ficha"
+                className="pnl-books__textarea"
+              />
+            </label>
+            <p className="pnl-hint">
+              Parte de la descripción de la ficha, pero puedes cambiarla solo
+              para este slide.
+            </p>
+
+            <div className="pnl-media">
+              <div className="pnl-books__topics-head">
+                <span>Carrusel del slide 1</span>
+                <span className="pnl-hint">{gallery.length} / 8</span>
+              </div>
+              <p className="pnl-hint">
+                Imágenes o vídeos, en orden. {bookSlideRatio} ·{" "}
+                {bookSlideSize} recomendado. Si está vacío se usa la portada.
+              </p>
+              {gallery.length > 0 ? (
+                <ul className="pnl-media__list">
+                  {gallery.map((media, position) => (
+                    <MediaRow
+                      key={media.key}
+                      media={media}
+                      label={`Diapositiva ${position + 1}`}
+                      onUpdate={(patch) => updateGallery(position, patch)}
+                      onRemove={() =>
+                        setGallery((current) =>
+                          current.filter(
+                            (_, currentPosition) =>
+                              currentPosition !== position,
+                          ),
+                        )
+                      }
+                    />
+                  ))}
+                </ul>
+              ) : null}
+              {gallery.length < 8 ? (
+                <MediaAdder
+                  label="Añadir al carrusel"
+                  onAdd={(media) =>
+                    setGallery((current) => [...current, media])
+                  }
+                />
+              ) : null}
+            </div>
+
+            <div className="pnl-media">
+              <div className="pnl-books__topics-head">
+                <span>Las dos piezas del slide 1</span>
+              </div>
+              <p className="pnl-hint">
+                Cada pieza puede ser imagen o vídeo. {bookFeatureRatio} ·{" "}
+                {bookFeatureSize} recomendado.
+              </p>
+
+              {feature1 ? (
+                <ul className="pnl-media__list">
+                  <MediaRow
+                    media={feature1}
+                    label="Pieza 1"
+                    onUpdate={(patch) =>
+                      setFeature1((current) =>
+                        current ? applyMediaPatch(current, patch) : current,
+                      )
+                    }
+                    onRemove={() => setFeature1(null)}
+                  />
+                </ul>
+              ) : (
+                <MediaAdder label="Añadir pieza 1" onAdd={setFeature1} />
+              )}
+
+              {feature2 ? (
+                <ul className="pnl-media__list">
+                  <MediaRow
+                    media={feature2}
+                    label="Pieza 2"
+                    onUpdate={(patch) =>
+                      setFeature2((current) =>
+                        current ? applyMediaPatch(current, patch) : current,
+                      )
+                    }
+                    onRemove={() => setFeature2(null)}
+                  />
+                </ul>
+              ) : (
+                <MediaAdder label="Añadir pieza 2" onAdd={setFeature2} />
+              )}
+            </div>
+          </div>
+
+          <div className="pnl-step-panel" hidden={step !== 2}>
+            <div className="pnl-books__topics">
+              <div className="pnl-books__topics-head">
+                <span>Presentación de cada tema</span>
+              </div>
+              <p className="pnl-hint">
+                Elige un tema y añade las imágenes de su carrusel. Con una sola
+                imagen se muestra fija; con dos o más aparece el carrusel.
+              </p>
+
+              {topics.length === 0 ? (
+                <p className="pnl-hint">
+                  Añade temas en el paso “Portada y ficha”.
+                </p>
+              ) : (
+                <>
+                  <div
+                    className="pnl-books__topic-tabs"
+                    role="tablist"
+                    aria-label="Temas del slide 2"
+                  >
+                    {topics.map((topic, position) => (
+                      <button
+                        key={`${topic.title}-${position}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTopic === position}
+                        className="pnl-books__topic-tab"
+                        data-active={activeTopic === position ? "true" : "false"}
+                        onClick={() => setActiveTopic(position)}
+                      >
+                        <b>{String(position + 1).padStart(2, "0")}</b>
+                        <span>{topic.title || `Tema ${position + 1}`}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {topics[activeTopic] ? (
+                    <div className="pnl-books__topic-detail">
+                      <p className="pnl-books__topic-name">
+                        {topics[activeTopic]?.title ||
+                          `Tema ${activeTopic + 1}`}
+                      </p>
+
+                      <input
+                        className="pnl-books__topic-subtitle"
+                        value={topics[activeTopic]?.subtitle ?? ""}
+                        onChange={(event) =>
+                          updateTopic(activeTopic, {
+                            subtitle: event.target.value,
+                          })
+                        }
+                        maxLength={400}
+                        placeholder="Subtítulo del tema"
+                        aria-label={`Subtítulo del tema ${activeTopic + 1}`}
+                      />
+
+                      <div className="pnl-books__topic-images">
+                        <span className="pnl-media__label">
+                          Carrusel del tema (
+                          {topics[activeTopic]?.images.length ?? 0})
+                        </span>
+                        {(topics[activeTopic]?.images.length ?? 0) > 0 ? (
+                          <div className="pnl-books__topic-thumbs">
+                            {topics[activeTopic]?.images.map(
+                              (media, imageIndex) => (
+                                <span
+                                  className="pnl-books__topic-thumb"
+                                  key={media.key}
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src={media.preview} alt="" />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      removeTopicImage(
+                                        activeTopic,
+                                        imageIndex,
+                                      )
+                                    }
+                                    aria-label={`Quitar imagen ${imageIndex + 1} del tema ${activeTopic + 1}`}
+                                  >
+                                    ×
+                                  </button>
+                                </span>
+                              ),
+                            )}
+                          </div>
+                        ) : null}
+                        <MediaAdder
+                          label="Añadir imagen al tema"
+                          imageOnly
+                          onAdd={(media) => addTopicImage(activeTopic, media)}
+                        />
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="pnl-step-panel" hidden={step !== 3}>
+            <div className="pnl-media">
+              <div className="pnl-books__topics-head">
+                <span>Slide 3 · Oferta final</span>
+              </div>
+              <p className="pnl-hint">
+                Se muestra al final de la ficha. Los temas del libro se añaden
+                automáticamente; aquí puedes sumar otros.
+              </p>
+
+              <label className="pnl-field">
+                <span>Rótulo</span>
+                <input
+                  name="endEyebrow"
+                  value={endEyebrow}
+                  onChange={(event) => setEndEyebrow(event.target.value)}
+                  maxLength={90}
+                  placeholder="Todo junto"
+                />
+              </label>
+
+              <label className="pnl-field">
+                <span>Título</span>
+                <input
+                  name="endTitle"
+                  value={endTitle}
+                  onChange={(event) => setEndTitle(event.target.value)}
+                  maxLength={90}
+                  placeholder="Libro completo"
+                />
+              </label>
+
+              <label className="pnl-field">
+                <span>Descripción</span>
+                <textarea
+                  name="endDescription"
+                  value={endDescription}
+                  onChange={(event) => setEndDescription(event.target.value)}
+                  maxLength={800}
+                  rows={4}
+                  placeholder="Texto que aparece en la oferta final"
+                  className="pnl-books__textarea"
+                />
+              </label>
+
+              <div className="pnl-books__end-prices">
+                <label className="pnl-field">
+                  <span>Precio ARS</span>
+                  <input
+                    name="endPriceArs"
+                    value={endPriceArs}
+                    onChange={(event) => setEndPriceArs(event.target.value)}
+                    maxLength={40}
+                    placeholder="$24.000 ARS"
+                  />
+                </label>
+                <label className="pnl-field">
+                  <span>Precio USD</span>
+                  <input
+                    name="endPriceUsd"
+                    value={endPriceUsd}
+                    onChange={(event) => setEndPriceUsd(event.target.value)}
+                    maxLength={40}
+                    placeholder="$65 USD"
+                  />
+                </label>
+              </div>
+
+              <div className="pnl-books__end-topics">
+                <span className="pnl-media__label">Temas incluidos</span>
+                <div className="pnl-books__chips">
+                  {topics.map((topic, position) => (
+                    <span key={`${topic.title}-${position}`}>
+                      {topic.title || `Tema ${position + 1}`}
+                    </span>
+                  ))}
+                </div>
+
+                {endTopics.map((topic, position) => (
+                  <div className="pnl-books__end-topic" key={position}>
+                    <input
+                      value={topic}
+                      onChange={(event) =>
+                        updateEndTopic(position, event.target.value)
+                      }
+                      maxLength={120}
+                      placeholder="Tema extra"
+                      aria-label={`Tema extra ${position + 1}`}
+                    />
+                    <button
+                      type="button"
+                      className="pnl-books__topic-remove"
+                      onClick={() => removeEndTopic(position)}
+                      aria-label={`Quitar tema extra ${position + 1}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  className="pnl-btn pnl-btn--ghost pnl-btn--small"
+                  onClick={addEndTopic}
+                  disabled={endTopics.length >= 40}
+                >
+                  Añadir tema extra
+                </button>
+                <input
+                  type="hidden"
+                  name="endTopics"
+                  value={JSON.stringify(endTopics)}
+                />
+              </div>
+
+              <span className="pnl-media__label">
+                Imagen del libro en el slide 3
+              </span>
+              {endImage ? (
+                <ul className="pnl-media__list">
+                  <MediaRow
+                    media={endImage}
+                    label="Imagen del slide 3"
+                    imageOnly
+                    onUpdate={(patch) =>
+                      setEndImage((current) =>
+                        current ? applyMediaPatch(current, patch) : current,
+                      )
+                    }
+                    onRemove={() => setEndImage(null)}
+                  />
+                </ul>
+              ) : (
+                <MediaAdder
+                  label="Añadir imagen del slide 3"
+                  imageOnly
+                  onAdd={setEndImage}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="pnl-steps__nav">
+            <button
+              type="button"
+              className="pnl-btn pnl-btn--ghost pnl-btn--small"
+              onClick={() => setStep((current) => Math.max(0, current - 1))}
+              disabled={step === 0}
+            >
+              ← Anterior
+            </button>
+            <span className="pnl-hint">
+              Paso {step + 1} de {steps.length}
+            </span>
+            {step < steps.length - 1 ? (
+              <button
+                type="button"
+                className="pnl-btn pnl-btn--solid pnl-btn--small"
+                onClick={() =>
+                  setStep((current) => Math.min(steps.length - 1, current + 1))
+                }
+              >
+                Siguiente →
+              </button>
+            ) : null}
+          </div>
+
+          <div className="pnl-news__actions">
+            <button
+              className="pnl-btn pnl-btn--solid pnl-btn--small"
+              type="submit"
+              disabled={saving}
+            >
+              {saving ? "Guardando…" : "Guardar"}
+            </button>
+            <button
+              type="button"
+              className="pnl-btn pnl-btn--ghost pnl-btn--small"
+              onClick={onRemove}
+              disabled={removing}
+            >
+              {removing ? "Quitando…" : "Quitar"}
+            </button>
+          </div>
+        </form>
+
+        {notice ? (
+          <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+            {notice.text}
+          </p>
+        ) : null}
+      </div>
+
+      <aside className="pnl-books__preview">
+        <p className="pnl-books__preview-kicker">Vista previa de la ficha</p>
+        <h3>{title || "Título del libro"}</h3>
+        <p className="pnl-books__preview-desc">
+          {detailSubtitle ||
+            detail ||
+            "Aquí aparecerá la descripción que escribas."}
+        </p>
+        {topics.length > 0 ? (
+          <ol className="pnl-books__preview-topics">
+            {topics.map((topic, position) => (
+              <li key={position}>
+                <b>{String(position + 1).padStart(2, "0")}</b>
+                <span>{topic.title || "Tema sin título"}</span>
+                <em>
+                  Pág. {String(topic.from).padStart(2, "0")} —{" "}
+                  {String(topic.to).padStart(2, "0")}
+                </em>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </aside>
+    </article>
+  );
+}
+
+function createDraft(key: string): Item {
+  return {
+    key,
+    id: 0,
+    slug: "",
+    title: "",
+    detail: "",
+    detailTitle: "",
+    detailSubtitle: "",
+    imageUrl: "",
+    hasImage: false,
+    code: "",
+    note: "",
+    price: 0,
+    discount: null,
+    vertical: true,
+    topics: [],
+    gallery: [],
+    feature1: null,
+    feature2: null,
+    end: {
+      eyebrow: "",
+      title: "",
+      description: "",
+      topics: [],
+      priceArs: "",
+      priceUsd: "",
+      image: null,
+    },
+    updatedAt: "",
+  };
+}
+
+function summaryOf(
+  item: Item,
+  summary: SavedBookInfo | undefined,
+): SavedBookInfo {
+  return (
+    summary ?? {
+      title: item.title,
+      slug: item.slug,
+      hasImage: item.hasImage,
+      cover: item.hasImage
+        ? `/api/book/${item.id}?v=${encodeURIComponent(item.updatedAt)}`
+        : item.imageUrl,
+      topicsCount: item.topics.length,
+      priceArs: item.end.priceArs,
+      priceUsd: item.end.priceUsd,
+    }
+  );
+}
+
+export function PanelBooks({ initial }: { initial: BookRecord[] }) {
+  const counter = useRef(0);
+  const [items, setItems] = useState<Item[]>(() => initial.map(toItem));
+  const [summaries, setSummaries] = useState<Record<string, SavedBookInfo>>({});
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState<Item | null>(null);
+  const [notice, setNotice] = useState<Notice>(null);
+
+  const openAdd = () => {
+    if (items.length >= bookMax) {
+      setNotice({
+        tone: "error",
+        text: `Máximo ${bookMax} libros. Quita uno para añadir otro.`,
+      });
+      return;
+    }
+    counter.current += 1;
+    setDraft(createDraft(`new-${counter.current}`));
+    setAdding(true);
+    setNotice(null);
+  };
+
+  const closeAdd = () => {
+    setAdding(false);
+    setDraft(null);
+  };
+
+  const handleSaved = (
+    key: string,
+    id: number,
+    hasImage: boolean,
+    slug: string,
+    info: SavedBookInfo,
+  ) => {
+    setItems((current) =>
+      current.map((item) =>
+        item.key === key ? { ...item, id, hasImage, slug } : item,
+      ),
+    );
+    setSummaries((current) => ({ ...current, [key]: info }));
+  };
+
+  const handleAddSaved = (
+    id: number,
+    hasImage: boolean,
+    slug: string,
+    info: SavedBookInfo,
+  ) => {
+    if (!draft) return;
+    const key = `book-${id}`;
+    const item: Item = {
+      ...draft,
+      key,
+      id,
+      slug,
+      title: info.title,
+      hasImage,
+    };
+    setItems((current) => [...current, item]);
+    setSummaries((current) => ({ ...current, [key]: info }));
+    closeAdd();
+    setNotice({ tone: "ok", text: "Libro creado." });
+  };
+
+  const handleRemove = async (key: string, id: number) => {
+    if (id) {
+      const result = await deleteBook(id);
+      if (!result.ok) {
+        setNotice({ tone: "error", text: result.message });
+        return;
+      }
+    }
+    setItems((current) => current.filter((item) => item.key !== key));
+    setSummaries((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    if (editingKey === key) setEditingKey(null);
+    setNotice({ tone: "ok", text: "Libro eliminado." });
+  };
+
+  const handleMove = async (index: number, direction: "up" | "down") => {
+    const item = items[index];
+    if (!item) return;
+    const target = direction === "up" ? index - 1 : index + 1;
+    if (target < 0 || target >= items.length) return;
+    if (item.id) {
+      const result = await moveBook(item.id, direction);
+      if (!result.ok) {
+        setNotice({ tone: "error", text: result.message });
+        return;
+      }
+    }
+    setItems((current) => {
+      const next = [...current];
+      const [moved] = next.splice(index, 1);
+      if (moved) next.splice(target, 0, moved);
+      return next;
+    });
+  };
+
+  const selected = items.find((item) => item.key === editingKey) ?? null;
+
+  if (selected) {
+    const index = items.indexOf(selected);
+    return (
+      <>
+        <button
+          type="button"
+          className="pnl-dash__back"
+          onClick={() => setEditingKey(null)}
+        >
+          <span aria-hidden>←</span> Volver a libros
+        </button>
+
+        {notice ? (
+          <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+            {notice.text}
+          </p>
+        ) : null}
+
+        <BookCard
+          key={selected.key}
+          item={selected}
+          index={index}
+          total={items.length}
+          onSaved={(id, hasImage, slug, info) =>
+            handleSaved(selected.key, id, hasImage, slug, info)
+          }
+          onRemoved={() => handleRemove(selected.key, selected.id)}
+          onMove={(direction) => handleMove(index, direction)}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="pnl-section__head">
+        <p className="pnl-kicker">04 / Contenido</p>
+        <h2>Libros</h2>
+        <p className="pnl-lead">
+          Elige un libro para editar su portada, ficha, slides y oferta final.
+          Portada {bookCoverRatio} · {bookCoverSize}.
+        </p>
+      </div>
+
+      {notice ? (
+        <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+          {notice.text}
+        </p>
+      ) : null}
+
+      <div className="pnl-books__grid">
+        {items.map((item) => {
+          const info = summaryOf(item, summaries[item.key]);
+          return (
+            <button
+              type="button"
+              key={item.key}
+              className="pnl-books__summary"
+              onClick={() => setEditingKey(item.key)}
+            >
+              <span className="pnl-books__summary-media">
+                {info.cover ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={info.cover} alt="" />
+                ) : (
+                  <span className="pnl-news__empty">Sin portada</span>
+                )}
+              </span>
+              <span className="pnl-books__summary-body">
+                <span className="pnl-books__summary-title">
+                  {info.title || "Libro sin título"}
+                </span>
+                {info.slug ? (
+                  <span className="pnl-books__summary-slug">
+                    /details-product/{info.slug}
+                  </span>
+                ) : null}
+                <span className="pnl-books__summary-meta">
+                  <span>
+                    {info.topicsCount}{" "}
+                    {info.topicsCount === 1 ? "tema" : "temas"}
+                  </span>
+                  {info.priceArs || info.priceUsd ? (
+                    <span>
+                      {[info.priceArs, info.priceUsd]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="pnl-books__summary-cta">
+                  Editar <span aria-hidden>→</span>
+                </span>
+              </span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className="pnl-books__summary pnl-books__summary--add"
+          onClick={openAdd}
+          disabled={items.length >= bookMax}
+        >
+          <span className="pnl-books__add-plus" aria-hidden>
+            +
+          </span>
+          <span className="pnl-books__summary-title">Añadir libro</span>
+          <span className="pnl-books__summary-slug">
+            Completa la ficha y guarda
+          </span>
+        </button>
+      </div>
+
+      {adding && draft ? (
+        <div
+          className="pnl-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Añadir libro"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) closeAdd();
+          }}
+        >
+          <div className="pnl-modal">
+            <div className="pnl-modal__head">
+              <p className="pnl-kicker">Nuevo libro</p>
+              <button
+                type="button"
+                className="pnl-btn pnl-btn--ghost pnl-btn--small"
+                onClick={closeAdd}
+              >
+                Cancelar
+              </button>
+            </div>
+
+            <BookCard
+              item={draft}
+              index={items.length}
+              total={items.length + 1}
+              onSaved={handleAddSaved}
+              onRemoved={async () => closeAdd()}
+              onMove={async () => {}}
+            />
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}

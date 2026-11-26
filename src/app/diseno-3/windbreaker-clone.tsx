@@ -6,11 +6,19 @@ import type Lenis from "lenis";
 import Swiper from "swiper";
 import { EffectFade, Pagination, Thumbs } from "swiper/modules";
 import { WINDBREAKER_HTML } from "./windbreaker-markup";
+import { renderNewsBanners } from "./news-banners-render";
+import {
+  renderExclusiveVideos,
+  syncExclusiveVideoPlay,
+} from "./exclusive-videos-render";
+import type { NewsBannerPublic } from "@/content/news-banners";
+import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
 import { LandsideSection } from "./landside-section";
 import { playPressSound } from "./click-sound";
 import { useSmoothScroll } from "./use-smooth-scroll";
 import { Diseno3Footer } from "./diseno-3-footer";
 import { WindbreakerHeroVideo } from "./windbreaker-hero-video";
+import { applyMarkupTranslations, useLang } from "@/lib/i18n";
 import "./windbreaker-extra.css";
 
 /** power2.inOut: la curva del intro del héroe en denkimokuroku.jp. */
@@ -40,12 +48,86 @@ const BODY_STATES = [
 export function WindbreakerClone() {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useSmoothScroll();
+  const { lang, setLang } = useLang();
   const [landsideSlot, setLandsideSlot] = useState<HTMLElement | null>(null);
 
   /* La sección Landside es un componente React dentro del marcado del clon. */
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLandsideSlot(document.getElementById("wb3-landside-slot"));
+  }, []);
+
+  /* Novedades: el panel manda. Si hay banners propios se pintan encima del
+     marcado estático; si la lista está vacía se dejan los tres de serie. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const track = root.querySelector<HTMLElement>(".wb3-news__track");
+    if (!track) return;
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/news-banners", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          banners?: NewsBannerPublic[];
+        };
+        if (cancelled || !Array.isArray(data.banners) || data.banners.length === 0) {
+          return;
+        }
+        renderNewsBanners(track, data.banners);
+      } catch {
+        /* Sin conexión o panel sin configurar: se quedan los banners de serie. */
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
+
+  /* Videos exclusivos: mismo patrón que Novedades. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const carousel = root.querySelector<HTMLElement>(".wb3-vc");
+    if (!carousel) return;
+
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/exclusive-videos", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          videos?: ExclusiveVideoPublic[];
+        };
+        if (cancelled || !Array.isArray(data.videos) || data.videos.length === 0) {
+          return;
+        }
+        renderExclusiveVideos(carousel, data.videos);
+      } catch {
+        /* Sin conexión o panel sin configurar: se queda el carrusel estático. */
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, []);
 
   /* Fondo blanco del documento: Safari tiñe la barra superior con él. */
@@ -72,6 +154,8 @@ export function WindbreakerClone() {
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target?.closest("button, a, [role='button']")) return;
+      // Las miniaturas del héroe tienen su propio sonido en su efecto.
+      if (target.closest("[data-hero-thumb]")) return;
       playPressSound();
     };
     root.addEventListener("click", onClick);
@@ -276,6 +360,7 @@ export function WindbreakerClone() {
       if (!thumb) return;
       const next = Number(thumb.dataset.heroThumb);
       if (!Number.isInteger(next) || next >= slides.length) return;
+      playPressSound();
       show(next);
       start();
     };
@@ -289,7 +374,7 @@ export function WindbreakerClone() {
     };
   }, []);
 
-  /* Selector de idioma: solo cambia el estado activo (sin i18n por ahora). */
+  /* Selector de idioma: cambia el idioma global del sitio. */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -299,18 +384,29 @@ export function WindbreakerClone() {
         "[data-lang]",
       );
       if (!button) return;
-      const group = button.closest(".wb3-lang");
-      if (!group) return;
-      group.querySelectorAll<HTMLElement>("[data-lang]").forEach((item) => {
-        const active = item === button;
-        item.classList.toggle("is-active", active);
-        item.setAttribute("aria-pressed", String(active));
-      });
+      const next = button.dataset.lang;
+      if (next === "en" || next === "es") setLang(next);
     };
 
     root.addEventListener("click", onClick);
     return () => root.removeEventListener("click", onClick);
-  }, []);
+  }, [setLang]);
+
+  /* Traduce el marcado estático del clon y marca el botón activo. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    /* Solo el HTML estático: el footer y Landside son React y se traducen
+       con sus propios hooks. */
+    const staticMarkup = root.querySelector<HTMLElement>(".wb3__page");
+    if (staticMarkup) applyMarkupTranslations(staticMarkup, lang);
+
+    root.querySelectorAll<HTMLElement>("[data-lang]").forEach((item) => {
+      const active = item.dataset.lang === lang;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+  }, [lang]);
 
   /* Sliders del original: KV y fichas de personaje. */
   useEffect(() => {
@@ -435,6 +531,11 @@ export function WindbreakerClone() {
         const next =
           (current + (vcNext ? 1 : -1) + posters.length) % posters.length;
         carousel.dataset.index = String(next);
+
+        const modals = JSON.parse(
+          carousel.dataset.modals ?? "[]",
+        ) as string[];
+        syncExclusiveVideoPlay(carousel, modals[next]);
 
         const center = carousel.querySelector<HTMLImageElement>("[data-vc-img]");
         const previous = carousel.querySelector<HTMLImageElement>(
@@ -588,7 +689,17 @@ export function WindbreakerClone() {
 
 function openModal(root: HTMLElement, value: string, lenis: Lenis | null) {
   root.querySelector(".wb3-modal")?.remove();
-  const [kind, source, start, duration] = value.split(":");
+  const separator = value.indexOf(":");
+  const kind = separator >= 0 ? value.slice(0, separator) : value;
+  const rest = separator >= 0 ? value.slice(separator + 1) : "";
+  let source = rest;
+  let start: string | undefined;
+  let duration: string | undefined;
+  /* Solo YouTube usa el formato `youtube:ID:inicio:duración`; el resto
+     (vídeo o imagen) puede ser una URL con `https://`. */
+  if (kind === "youtube") {
+    [source = "", start, duration] = rest.split(":");
+  }
   if (!source) return;
 
   const overlay = document.createElement("div");
@@ -605,7 +716,10 @@ function openModal(root: HTMLElement, value: string, lenis: Lenis | null) {
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "wb3-modal__close";
-  closeButton.setAttribute("aria-label", "Cerrar");
+  closeButton.setAttribute(
+    "aria-label",
+    document.documentElement.lang === "en" ? "Close" : "Cerrar",
+  );
   closeButton.textContent = "×";
   closeButton.addEventListener("click", close);
 

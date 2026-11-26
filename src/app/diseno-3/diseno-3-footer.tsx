@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/config/site";
+import { pick, useLang } from "@/lib/i18n";
 import "./diseno-3-footer.css";
 
 export type Diseno3FooterVariant =
@@ -117,12 +120,13 @@ function FooterBanners({ stacked = false }: { stacked?: boolean }) {
 }
 
 function FooterLogo() {
+  const { lang } = useLang();
   return (
     <a
       className="wb3-footer__logo-link"
       href="#anc-top"
       data-anchor="top"
-      aria-label="Volver arriba"
+      aria-label={pick(lang, "Volver arriba", "Back to top")}
     >
       <Image
         src="/media/logo-alternative/logo-gris.png"
@@ -138,17 +142,21 @@ function FooterLogo() {
 }
 
 function FooterNav() {
+  const { t, lang } = useLang();
   return (
-    <nav className="wb3-footer__nav" aria-label="Secciones">
+    <nav
+      className="wb3-footer__nav"
+      aria-label={pick(lang, "Secciones", "Sections")}
+    >
       <ul>
         {FOOTER_LINKS.map((item) => (
           <li key={item.label}>
             {item.anchor ? (
               <a href={item.href} data-anchor={item.anchor}>
-                {item.label}
+                {t(item.label)}
               </a>
             ) : (
-              <Link href={item.href}>{item.label}</Link>
+              <Link href={item.href}>{t(item.label)}</Link>
             )}
           </li>
         ))}
@@ -189,12 +197,13 @@ type Diseno3FooterProps = {
  * - dark: negro con acento amarillo.
  */
 export function Diseno3Footer({ variant = "compact" }: Diseno3FooterProps) {
+  const { lang } = useLang();
   const showBanners = variant === "compact" || variant === "poster";
 
   return (
     <footer
       className={`wb3-footer wb3-footer--${variant}`}
-      aria-label="Pie de página"
+      aria-label={pick(lang, "Pie de página", "Footer")}
     >
       <div className="wb3-footer__inner">
         {variant === "split" ? (

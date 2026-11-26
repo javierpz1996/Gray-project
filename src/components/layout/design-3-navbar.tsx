@@ -19,6 +19,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 const navPrimaryLink =
   "font-display text-[0.8125rem] font-bold uppercase leading-none tracking-[0.24em] text-primary-foreground transition-colors duration-150 ease-out hover:text-[color-mix(in_srgb,var(--primary-foreground)_82%,var(--ds-yellow)_18%)] md:text-small";
@@ -28,9 +29,6 @@ const navSecondaryLink =
 
 const navSoonLabel =
   "font-display text-small font-bold uppercase tracking-[0.22em] text-primary-foreground/50 md:text-body md:tracking-[0.2em]";
-
-const navSoonBadge =
-  "relative z-[2] shrink-0 bg-ds-yellow px-1.5 py-0.5 font-display text-[0.625rem] font-bold uppercase leading-none tracking-[0.14em] text-ink -rotate-[2.5deg] motion-reduce:rotate-0 md:px-2 md:text-[0.6875rem]";
 
 function NavDiamond({ className }: { className?: string }) {
   return (
@@ -105,16 +103,14 @@ function Design3SecondaryItem({
   diseno: ReturnType<typeof parseHomeDesign>;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   if (item.kind === "soon") {
     return (
       <span
-        className="relative inline-block"
-        aria-label={`${item.label}, ${item.soonNote}`}
+        className={navSoonLabel}
+        aria-label={`${t(item.label)}, ${t(item.soonNote)}`}
       >
-        <span className={cn(navSoonBadge, "absolute bottom-full left-0 mb-1")}>
-          {item.soonNote}
-        </span>
-        <span className={navSoonLabel}>{item.label}</span>
+        {t(item.label)}
       </span>
     );
   }
@@ -128,7 +124,7 @@ function Design3SecondaryItem({
         className={navSecondaryLink}
         onClick={onNavigate}
       >
-        {item.label}
+        {t(item.label)}
       </a>
     );
   }
@@ -137,7 +133,7 @@ function Design3SecondaryItem({
 
   return (
     <Link href={href} className={navSecondaryLink} onClick={onNavigate}>
-      {item.label}
+      {t(item.label)}
     </Link>
   );
 }
@@ -154,13 +150,14 @@ function Design3NavLinks({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const diseno = parseHomeDesign(searchParams.get("diseno") ?? undefined);
+  const t = useT();
 
   const hasPrimary = design3NavPrimary.length > 0;
 
   return (
     <div className="flex w-full flex-col items-center gap-2 md:gap-2.5">
       {hasPrimary ? (
-        <nav aria-label="Principal">
+        <nav aria-label={t("Principal")}>
           <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-5 gap-y-2 p-0 md:gap-x-8 lg:gap-x-10">
             {design3NavPrimary.map((item) => (
               <Design3PrimaryItem
@@ -177,7 +174,7 @@ function Design3NavLinks({
       ) : null}
 
       {showSecondary ? (
-        <nav aria-label="Secciones">
+        <nav aria-label={t("Secciones")}>
           <ul
             className="m-0 flex list-none flex-wrap items-end justify-center gap-x-3 gap-y-2 overflow-visible p-0 pt-2 md:gap-x-4 md:pt-2.5"
           >
@@ -207,6 +204,7 @@ function Design3NavLinks({
 
 /** Barra superior diseño 3 (referencia demonslayer-anime.com). */
 export function Design3Navbar() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const homeHref = homeDesignHref(3);
@@ -218,7 +216,7 @@ export function Design3Navbar() {
       <Link
         href={homeHref}
         className="absolute top-1/2 left-4 z-10 -translate-y-1/2 sm:left-6 lg:left-8"
-        aria-label={`${site.wordmark}, inicio`}
+        aria-label={`${site.wordmark}, ${t("Inicio")}`}
       >
         <Image
           src={site.logoSecondarySrc}
@@ -246,13 +244,13 @@ export function Design3Navbar() {
           <SheetTrigger
             className="cursor-pointer font-display text-nano font-bold uppercase tracking-[0.18em] text-primary-foreground"
           >
-            Menú
+            {t("Menú")}
           </SheetTrigger>
           <SheetContent
             side="right"
             className="flex w-[min(100%,20rem)] flex-col border-l border-border bg-ink-nav p-0 text-primary-foreground"
           >
-            <SheetTitle className="sr-only">Navegación</SheetTitle>
+            <SheetTitle className="sr-only">{t("Navegación")}</SheetTitle>
             <div className="flex flex-col items-center gap-6 border-b border-[color-mix(in_srgb,var(--primary-foreground)_12%,transparent)] px-6 py-8">
               <Image
                 src={site.logoSecondarySrc}

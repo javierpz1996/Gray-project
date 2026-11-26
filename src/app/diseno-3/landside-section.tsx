@@ -1,59 +1,222 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { pick, useLang, type Lang } from "@/lib/i18n";
+import { bookPages } from "@/content/books";
 import "./landside-section.css";
 
+type BookTopic = {
+  title: string;
+  subtitle: string;
+  from: number;
+  to: number;
+};
+
 type Look = {
+  id: number;
+  slug: string;
   name: string;
   code: string;
   note: string;
   price: number;
   img: string;
   vertical: boolean;
-  discount?: number;
-  temas: number;
-  hojas: number;
+  discount?: number | null;
+  /** Texto largo de la ficha. */
+  detail: string;
+  topics: BookTopic[];
 };
 
 const IMG = (n: number) => `/media/diseno2/imagenes-diseno3/${n}.webp`;
 
-const LOOKS: Look[] = [
-  { name: "Window Seat", code: "LS 201", note: "Gate 04. Boarding soon.", price: 985, img: IMG(1), vertical: false, temas: 6, hojas: 48 },
-  { name: "Carry-On", code: "LS 203", note: "One bag. No plans.", price: 680, img: IMG(3), vertical: false, discount: 30, temas: 5, hojas: 36 },
-  { name: "Red-Eye", code: "LS 207", note: "Landed 05:40. Still dreaming.", price: 365, img: IMG(2), vertical: true, temas: 4, hojas: 32 },
-  { name: "Duty Free", code: "LS 211", note: "Last call at the gate.", price: 850, img: IMG(4), vertical: true, discount: 20, temas: 8, hojas: 64 },
-  { name: "Layover", code: "LS 214", note: "Three hours. Still waiting.", price: 395, img: IMG(5), vertical: true, temas: 3, hojas: 24 },
-  { name: "Arrivals Hall", code: "LS 218", note: "Someone is waiting.", price: 590, img: IMG(6), vertical: true, discount: 15, temas: 7, hojas: 56 },
-  { name: "Final Call", code: "LS 222", note: "Doors closing now.", price: 500, img: IMG(7), vertical: false, temas: 5, hojas: 40 },
-  { name: "Lost Luggage", code: "LS 226", note: "Left behind on belt 04.", price: 335, img: IMG(1), vertical: false, temas: 4, hojas: 28 },
-  { name: "Home Time", code: "LS 230", note: "Welcome home. Mind the gap.", price: 520, img: IMG(2), vertical: true, discount: 10, temas: 6, hojas: 44 },
+const DEFAULT_TOPICS: BookTopic[] = [
+  {
+    title: "Introducción al dibujo",
+    subtitle: "",
+    from: 4,
+    to: 9,
+  },
+  {
+    title: "Materiales y herramientas",
+    subtitle: "",
+    from: 10,
+    to: 17,
+  },
+  {
+    title: "El lenguaje de las líneas",
+    subtitle: "",
+    from: 18,
+    to: 25,
+  },
+  {
+    title: "Formas y construcción",
+    subtitle: "",
+    from: 26,
+    to: 35,
+  },
 ];
 
-const CHAPTERS = [
-  { n: "01", title: "Introducción al dibujo", pages: "Pág. 04 — 09" },
-  { n: "02", title: "Materiales y herramientas", pages: "Pág. 10 — 17" },
-  { n: "03", title: "El lenguaje de las líneas", pages: "Pág. 18 — 25" },
-  { n: "04", title: "Formas y construcción", pages: "Pág. 26 — 35" },
+const BOOK_COPY = {
+  es: {
+    title: "Fundamentos del dibujo",
+    body: "Aprende los principios esenciales del dibujo desde cero. Descubre cómo observar, construir formas, comprender las proporciones y dar volumen a tus ilustraciones. Una guía práctica para desarrollar tus habilidades y ganar confianza en cada trazo.",
+    topics: "Temas individuales",
+    details: "Ver detalles",
+  },
+  en: {
+    title: "Drawing Fundamentals",
+    body: "Learn the essential principles of drawing from scratch. Discover how to observe, build shapes, understand proportions and give volume to your illustrations. A practical guide to developing your skills and gaining confidence in every stroke.",
+    topics: "Individual topics",
+    details: "View details",
+  },
+} as const;
+
+type BookCopy = (typeof BOOK_COPY)[keyof typeof BOOK_COPY];
+
+const DEFAULT_LOOKS: Look[] = [
+  { id: 1, slug: "window-seat", name: "Window Seat", code: "LS 201", note: "Gate 04. Boarding soon.", price: 985, img: IMG(1), vertical: false, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 2, slug: "carry-on", name: "Carry-On", code: "LS 203", note: "One bag. No plans.", price: 680, img: IMG(3), vertical: false, discount: 30, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 3, slug: "red-eye", name: "Red-Eye", code: "LS 207", note: "Landed 05:40. Still dreaming.", price: 365, img: IMG(2), vertical: true, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 4, slug: "duty-free", name: "Duty Free", code: "LS 211", note: "Last call at the gate.", price: 850, img: IMG(4), vertical: true, discount: 20, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 5, slug: "layover", name: "Layover", code: "LS 214", note: "Three hours. Still waiting.", price: 395, img: IMG(5), vertical: true, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 6, slug: "arrivals-hall", name: "Arrivals Hall", code: "LS 218", note: "Someone is waiting.", price: 590, img: IMG(6), vertical: true, discount: 15, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 7, slug: "final-call", name: "Final Call", code: "LS 222", note: "Doors closing now.", price: 500, img: IMG(7), vertical: false, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 8, slug: "lost-luggage", name: "Lost Luggage", code: "LS 226", note: "Left behind on belt 04.", price: 335, img: IMG(1), vertical: false, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
+  { id: 9, slug: "home-time", name: "Home Time", code: "LS 230", note: "Welcome home. Mind the gap.", price: 520, img: IMG(2), vertical: true, discount: 10, detail: BOOK_COPY.es.body, topics: DEFAULT_TOPICS },
 ];
+
+/** Contenido de la boleta: se usa en el escritorio y en el modal móvil. */
+function BookDetails({
+  book,
+  copy,
+  lang,
+  dataOpen,
+  className,
+}: {
+  book: Look;
+  copy: BookCopy;
+  lang: Lang;
+  dataOpen?: boolean;
+  className?: string;
+}) {
+  const pageLabel = lang === "en" ? "Pg." : "Pág.";
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  return (
+    <aside
+      className={`wb3-ls__tag${className ? ` ${className}` : ""}`}
+      data-open={dataOpen}
+    >
+      <h3 className="wb3-ls__book-title">{book.name}</h3>
+      <p className="wb3-ls__book-desc">{book.detail || copy.body}</p>
+
+      <ol className="wb3-ls__book-toc">
+        {book.topics.map((topic, index) => (
+          <li key={`${topic.title}-${index}`}>
+            <b>{String(index + 1).padStart(2, "0")}</b>
+            <span>{topic.title}</span>
+            <em>
+              {pageLabel} {pad(topic.from)} — {pad(topic.to)}
+            </em>
+          </li>
+        ))}
+      </ol>
+
+      <div className="wb3-ls__book-actions">
+        <a className="wb3-ls__book-btn wb3-ls__book-btn--ghost" href="#">
+          {copy.topics}
+        </a>
+        <a
+          className="wb3-ls__book-btn wb3-ls__book-btn--solid"
+          href={`/details-product/${book.slug}`}
+        >
+          {copy.details} <span aria-hidden>→</span>
+        </a>
+      </div>
+    </aside>
+  );
+}
 
 const STEP = 0.42;
-const TOTAL = LOOKS.length;
 
 /** Réplica animada del carrusel Landside (Scrolltide). */
 export function LandsideSection() {
+  const { lang } = useLang();
   const [view, setView] = useState<"belt" | "board">("belt");
   const [gridStyle, setGridStyle] = useState<1 | 2 | 3 | 4>(1);
+  const [looks, setLooks] = useState<Look[]>(DEFAULT_LOOKS);
   const [active, setActive] = useState(1);
   const [tagOpen, setTagOpen] = useState(true);
   const [dragAngle, setDragAngle] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [beltWidth, setBeltWidth] = useState(1200);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const beltRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const dragRef = useRef({ startX: 0, active: false, dragging: false });
 
-  const look = LOOKS[active] ?? LOOKS[0]!;
+  const TOTAL = looks.length;
+  const look = looks[active] ?? looks[0]!;
+  const copy = BOOK_COPY[lang];
+
+  /* Libros del panel: sustituyen a los de serie en cuanto cargan. */
+  useEffect(() => {
+    const controller = new AbortController();
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/books", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          books?: {
+            id: number;
+            slug: string;
+            title: string;
+            detail: string;
+            imageUrl: string;
+            code: string;
+            note: string;
+            price: number;
+            discount: number | null;
+            vertical: boolean;
+            topics: BookTopic[];
+          }[];
+        };
+        if (cancelled || !Array.isArray(data.books) || data.books.length === 0) {
+          return;
+        }
+        const next: Look[] = data.books.map((book) => ({
+          id: book.id,
+          slug: book.slug,
+          name: book.title,
+          code: book.code,
+          note: book.note,
+          price: book.price,
+          img: book.imageUrl,
+          vertical: book.vertical,
+          discount: book.discount,
+          detail: book.detail,
+          topics: book.topics,
+        }));
+        setLooks(next);
+        setActive((current) => Math.min(current, next.length - 1));
+      } catch {
+        /* Sin conexión o panel sin configurar: se quedan los libros de serie. */
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -78,7 +241,7 @@ export function LandsideSection() {
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [view]);
+  }, [view, TOTAL]);
 
   useEffect(() => {
     if (view !== "belt") return;
@@ -87,7 +250,32 @@ export function LandsideSection() {
       5200,
     );
     return () => window.clearInterval(timer);
-  }, [view]);
+  }, [view, TOTAL]);
+
+  /* Modal móvil de detalles: Escape, bloqueo de scroll y cierre al pasar a
+     escritorio (donde la boleta vuelve a colgar del hero). */
+  useEffect(() => {
+    if (!detailsOpen) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDetailsOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 1101px)");
+    const onDesktop = () => {
+      if (desktop.matches) setDetailsOpen(false);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
+    };
+  }, [detailsOpen]);
 
   const goTo = (dir: number) =>
     setActive((current) => (current + dir + TOTAL) % TOTAL);
@@ -128,21 +316,43 @@ export function LandsideSection() {
   };
 
   return (
-    <section ref={sectionRef} id="libros" className="wb3-ls" aria-label="Landside — look editorial">
+    <section
+      ref={sectionRef}
+      id="libros"
+      className="wb3-ls"
+      aria-label={pick(lang, "Landside — look editorial", "Landside — editorial look")}
+    >
       <div className="wb3-ls__inner">
         <div className="wb3-ls__topbar">
           <div className="wb3-ls__intro">
-            <h2 className="wb3-ls__intro-title">Libros</h2>
+            <h2 className="wb3-ls__intro-title">{pick(lang, "Libros", "Books")}</h2>
             <p className="wb3-ls__intro-text">
-              Explora libros completos o elige títulos individuales organizados
-              por temática.{" "}
-              <span className="wb3-ls__intro-mark">
-                Encuentra inspiración, aprende nuevas técnicas
-              </span>{" "}
-              y lleva tu dibujo al siguiente nivel.
+              {lang === "en" ? (
+                <>
+                  Explore complete books or choose individual titles organised
+                  by topic.{" "}
+                  <span className="wb3-ls__intro-mark">
+                    Find inspiration, learn new techniques
+                  </span>{" "}
+                  and take your drawing to the next level.
+                </>
+              ) : (
+                <>
+                  Explora libros completos o elige títulos individuales
+                  organizados por temática.{" "}
+                  <span className="wb3-ls__intro-mark">
+                    Encuentra inspiración, aprende nuevas técnicas
+                  </span>{" "}
+                  y lleva tu dibujo al siguiente nivel.
+                </>
+              )}
             </p>
           </div>
-          <div className="wb3-ls__viewtoggle" role="group" aria-label="Vista">
+          <div
+            className="wb3-ls__viewtoggle"
+            role="group"
+            aria-label={pick(lang, "Vista", "View")}
+          >
             <button
               type="button"
               data-active={view === "belt"}
@@ -152,7 +362,7 @@ export function LandsideSection() {
                 <ellipse cx="12" cy="12" rx="9" ry="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 <ellipse cx="12" cy="12" rx="4" ry="2.2" fill="currentColor" />
               </svg>
-              Amplio
+              {pick(lang, "Amplio", "Wide")}
             </button>
             <button
               type="button"
@@ -166,7 +376,7 @@ export function LandsideSection() {
                   )),
                 )}
               </svg>
-              Grilla
+              {pick(lang, "Grilla", "Grid")}
             </button>
           </div>
         </div>
@@ -182,7 +392,7 @@ export function LandsideSection() {
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
             >
-              {LOOKS.map((item, index) => {
+              {looks.map((item, index) => {
                 const raw = index - active;
                 const offset = ((raw + TOTAL / 2 + TOTAL) % TOTAL) - TOTAL / 2;
                 const angle = offset * STEP + dragAngle;
@@ -195,7 +405,7 @@ export function LandsideSection() {
 
                 return (
                   <button
-                    key={`${item.code}-${index}`}
+                    key={`${item.id}-${index}`}
                     type="button"
                     className="wb3-ls__card"
                     data-active={index === active}
@@ -225,7 +435,7 @@ export function LandsideSection() {
                   type="button"
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => goTo(-1)}
-                  aria-label="Look anterior"
+                  aria-label={pick(lang, "Look anterior", "Previous look")}
                 >
                   ‹
                 </button>
@@ -233,7 +443,7 @@ export function LandsideSection() {
                   type="button"
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={() => goTo(1)}
-                  aria-label="Look siguiente"
+                  aria-label={pick(lang, "Look siguiente", "Next look")}
                 >
                   ›
                 </button>
@@ -242,51 +452,35 @@ export function LandsideSection() {
 
             <div
               className="wb3-ls__hang"
-              key={look.code}
+              key={`${look.id}-${active}`}
               data-open={tagOpen}
               aria-hidden={!tagOpen}
             >
               <span className="wb3-ls__thread" aria-hidden />
               <span className="wb3-ls__hook" aria-hidden />
-              <aside className="wb3-ls__tag" data-open={tagOpen}>
-                <h3 className="wb3-ls__book-title">Fundamentos del dibujo</h3>
-                <p className="wb3-ls__book-desc">
-                  Aprende los principios esenciales del dibujo desde cero.
-                  Descubre cómo observar, construir formas, comprender las
-                  proporciones y dar volumen a tus ilustraciones. Una guía
-                  práctica para desarrollar tus habilidades y ganar confianza
-                  en cada trazo.
-                </p>
-
-                <ol className="wb3-ls__book-toc">
-                  {CHAPTERS.map((chapter) => (
-                    <li key={chapter.n}>
-                      <b>{chapter.n}</b>
-                      <span>{chapter.title}</span>
-                      <em>{chapter.pages}</em>
-                    </li>
-                  ))}
-                </ol>
-
-                <div className="wb3-ls__book-actions">
-                  <a className="wb3-ls__book-btn wb3-ls__book-btn--ghost" href="#">
-                    Temas individuales
-                  </a>
-                  <a className="wb3-ls__book-btn wb3-ls__book-btn--solid" href="/details-product">
-                    Ver detalles <span aria-hidden>→</span>
-                  </a>
-                </div>
-              </aside>
+              <BookDetails book={look} copy={copy} lang={lang} dataOpen={tagOpen} />
             </div>
+
+            <button
+              type="button"
+              className="wb3-ls__mobile-details"
+              onClick={() => setDetailsOpen(true)}
+              aria-haspopup="dialog"
+            >
+              {pick(lang, "Detalles", "Details")}
+              <span aria-hidden>→</span>
+            </button>
           </div>
         ) : (
           <>
             <div
               className="wb3-ls__grid-styles"
               role="group"
-              aria-label="Estilo de las tarjetas"
+              aria-label={pick(lang, "Estilo de las tarjetas", "Card style")}
             >
-              <span className="wb3-ls__grid-styles-label">Hover</span>
+              <span className="wb3-ls__grid-styles-label">
+                {pick(lang, "Hover", "Hover")}
+              </span>
               {([1, 2, 3, 4] as const).map((style) => (
                 <button
                   key={style}
@@ -300,11 +494,11 @@ export function LandsideSection() {
             </div>
 
             <div className="wb3-ls__grid" data-style={gridStyle}>
-              {LOOKS.map((item, index) => ({ item, index }))
+              {looks.map((item, index) => ({ item, index }))
                 .filter(({ item }) => item.vertical)
                 .map(({ item, index }) => (
                   <button
-                    key={item.code}
+                    key={item.id}
                     type="button"
                     className="wb3-ls__grid-item"
                     data-active={index === active}
@@ -326,14 +520,22 @@ export function LandsideSection() {
                         <span className="wb3-ls__grid-title">{item.name}</span>
                         <span className="wb3-ls__grid-stats">
                           <span>
-                            <b>{item.temas}</b> temas
+                            <b>{item.topics.length}</b>{" "}
+                            {pick(lang, "temas", "topics")}
                           </span>
                           <span>
-                            <b>{item.hojas}</b> hojas
+                            <b>{bookPages(item.topics)}</b>{" "}
+                            {pick(lang, "hojas", "pages")}
                           </span>
                         </span>
-                        <span className="wb3-ls__grid-note">{item.note}</span>
-                        <span className="wb3-ls__grid-price">€{item.price}</span>
+                        {item.note ? (
+                          <span className="wb3-ls__grid-note">{item.note}</span>
+                        ) : null}
+                        {item.price > 0 ? (
+                          <span className="wb3-ls__grid-price">
+                            €{item.price}
+                          </span>
+                        ) : null}
                       </span>
                     </span>
                   </button>
@@ -342,6 +544,47 @@ export function LandsideSection() {
           </>
         )}
       </div>
+
+      {detailsOpen
+        ? createPortal(
+            <div
+              className="wb3 wb3-ls-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={look.name}
+              data-lenis-prevent=""
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setDetailsOpen(false);
+              }}
+            >
+              <div className="wb3-ls-modal__panel">
+                <button
+                  type="button"
+                  className="wb3-ls-modal__close"
+                  aria-label={pick(lang, "Cerrar", "Close")}
+                  onClick={() => setDetailsOpen(false)}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                    <path
+                      d="M6 6 18 18M18 6 6 18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+                <BookDetails
+                  book={look}
+                  copy={copy}
+                  lang={lang}
+                  className="wb3-ls__tag--modal"
+                />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </section>
   );
 }

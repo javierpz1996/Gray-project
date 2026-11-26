@@ -14,7 +14,8 @@ Landing page de un artista: muestra su **obra** (colección de **piezas**), sus
 Ver el vocabulario canónico en [`GLOSSARY.md`](./GLOSSARY.md) — usar esos
 términos, no sinónimos.
 
-- **Idioma:** solo español. Sin i18n.
+- **Idioma:** español por defecto + inglés. Sin i18n de rutas: el idioma es
+  estado de cliente persistido en `localStorage` (`src/lib/i18n.tsx`).
 - **Sin backend:** no hay base de datos, CMS, autenticación ni formularios
   (ADR 0002). El contacto es `mailto:` + enlaces a redes.
 - **Despliegue:** Vercel.

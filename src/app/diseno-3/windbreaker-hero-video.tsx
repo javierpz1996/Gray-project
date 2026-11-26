@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_HERO_YOUTUBE_ID } from "@/content/home-hero";
+import { useT } from "@/lib/i18n";
 
 type WindbreakerHeroVideoProps = {
   /** ID de YouTube del vídeo que se muestra en el héroe. */
@@ -12,6 +14,7 @@ const EMBED = "https://www.youtube.com/embed";
 type YTPlayer = {
   mute: () => void;
   playVideo: () => void;
+  pauseVideo: () => void;
   destroy: () => void;
 };
 
@@ -68,20 +71,98 @@ function loadYouTubeApi(): Promise<YouTubeApi> {
  * Va posicionado sobre la primera pantalla y se desplaza con la página.
  */
 export function WindbreakerHeroVideo({
-  videoId = "VbadywNSKTs",
+  videoId = DEFAULT_HERO_YOUTUBE_ID,
 }: WindbreakerHeroVideoProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [config, setConfig] = useState<{
+    youtubeId: string | null;
+    hasVideoFile: boolean;
+  } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hostRef = useRef<HTMLSpanElement>(null);
+  const playerRef = useRef<YTPlayer | null>(null);
+
+  /* El panel puede sustituir el vídeo por un archivo propio o por otra URL
+     de YouTube. */
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/home-hero/config", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { youtubeId?: unknown; hasVideoFile?: unknown } | null) => {
+        if (cancelled) return;
+        setConfig({
+          youtubeId:
+            typeof data?.youtubeId === "string" ? data.youtubeId : null,
+          hasVideoFile: Boolean(data?.hasVideoFile),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setConfig({ youtubeId: null, hasVideoFile: false });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const customVideo = Boolean(config?.hasVideoFile);
+  const activeYoutube = config?.youtubeId || videoId;
 
   /* Se queda pegado a la esquina inferior derecha de la imagen del héroe:
      mientras la imagen llena la pantalla, flota abajo; cuando su borde
-     inferior sube, el vídeo sube con él. */
+     inferior sube, el vídeo sube con él.
+
+     En mobile se evita leer/escribir layout en cada frame: el vídeo queda
+     fijo abajo mientras el hero esté en pantalla. */
   useEffect(() => {
     const button = buttonRef.current;
     const hero = document.querySelector<HTMLElement>(".p-header-kv");
     if (!button || !hero) return;
+
+    if (window.matchMedia("(max-width: 899px)").matches) {
+      /* En mobile se mantiene la misma posición que en escritorio, pero
+         moviendo con transform (compositor) en vez de `bottom` (layout).
+         Además se pausa el iframe mientras se scrollea. */
+      button.style.bottom = "12px";
+      button.style.willChange = "transform";
+
+      let frame = 0;
+      let idle = 0;
+
+      const update = () => {
+        frame = 0;
+        const rect = hero.getBoundingClientRect();
+        const shift = Math.max(0, window.innerHeight - rect.bottom);
+        button.style.transform =
+          shift > 0 ? `translate3d(0, ${-Math.round(shift)}px, 0)` : "";
+        button.style.visibility = rect.bottom <= 0 ? "hidden" : "visible";
+      };
+
+      const onScroll = () => {
+        playerRef.current?.pauseVideo();
+        window.clearTimeout(idle);
+        idle = window.setTimeout(() => {
+          playerRef.current?.playVideo();
+        }, 220);
+        if (frame) return;
+        frame = window.requestAnimationFrame(update);
+      };
+
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      return () => {
+        window.clearTimeout(idle);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+        if (frame) window.cancelAnimationFrame(frame);
+        button.style.transform = "";
+        button.style.willChange = "";
+      };
+    }
 
     let frame = 0;
     const update = () => {
@@ -110,8 +191,10 @@ export function WindbreakerHeroVideo({
      YouTube confirma que está reproduciendo: así nunca se ven su título ni
      su logo. */
   useEffect(() => {
+    if (!config || config.hasVideoFile) return;
     const host = hostRef.current;
     if (!host) return;
+    if (!activeYoutube) return;
 
     let player: YTPlayer | null = null;
     let cancelled = false;
@@ -122,12 +205,12 @@ export function WindbreakerHeroVideo({
     loadYouTubeApi().then((YT) => {
       if (cancelled) return;
       player = new YT.Player(container, {
-        videoId,
+        videoId: activeYoutube,
         playerVars: {
           autoplay: 1,
           mute: 1,
           loop: 1,
-          playlist: videoId,
+          playlist: activeYoutube,
           controls: 0,
           fs: 0,
           cc_load_policy: 0,
@@ -139,6 +222,7 @@ export function WindbreakerHeroVideo({
         },
         events: {
           onReady: (event) => {
+            playerRef.current = event.target;
             event.target.mute();
             event.target.playVideo();
           },
@@ -149,10 +233,11 @@ export function WindbreakerHeroVideo({
 
     return () => {
       cancelled = true;
+      playerRef.current = null;
       player?.destroy();
       container.remove();
     };
-  }, [videoId]);
+  }, [activeYoutube, config]);
 
   useEffect(() => {
     if (!open) return;
@@ -181,24 +266,41 @@ export function WindbreakerHeroVideo({
         ref={buttonRef}
         type="button"
         className="wb3-pv"
-        aria-label="Reproducir vídeo"
+        aria-label={t("Reproducir vídeo")}
         onClick={() => setOpen(true)}
       >
         <span className="wb3-pv__frame">
-          <span ref={hostRef} className="wb3-pv__media" aria-hidden="true" />
-          <img
-            className="wb3-pv__poster"
-            data-playing={playing}
-            src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
-            alt=""
-            onError={(event) => {
-              const img = event.currentTarget;
-              if (!img.dataset.fallback) {
-                img.dataset.fallback = "1";
-                img.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-              }
-            }}
-          />
+          {customVideo ? (
+            <video
+              className="wb3-pv__media"
+              src="/api/home-hero/video"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+          ) : (
+            <>
+              <span
+                ref={hostRef}
+                className="wb3-pv__media"
+                aria-hidden="true"
+              />
+              <img
+                className="wb3-pv__poster"
+                data-playing={playing}
+                src={`https://i.ytimg.com/vi/${activeYoutube}/maxresdefault.jpg`}
+                alt=""
+                onError={(event) => {
+                  const img = event.currentTarget;
+                  if (!img.dataset.fallback) {
+                    img.dataset.fallback = "1";
+                    img.src = `https://i.ytimg.com/vi/${activeYoutube}/hqdefault.jpg`;
+                  }
+                }}
+              />
+            </>
+          )}
           <span className="wb3-pv__play" aria-hidden>
             <svg
               className="wb3-pv__icon"
@@ -217,7 +319,7 @@ export function WindbreakerHeroVideo({
           className="wb3-modal"
           role="dialog"
           aria-modal="true"
-          aria-label="Vídeo"
+          aria-label={t("Vídeo")}
           onClick={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
@@ -225,19 +327,29 @@ export function WindbreakerHeroVideo({
           <button
             type="button"
             className="wb3-modal__close"
-            aria-label="Cerrar vídeo"
+            aria-label={t("Cerrar vídeo")}
             onClick={() => setOpen(false)}
           >
             ×
           </button>
           <div className="wb3-modal__body">
-            <iframe
-              className="wb3-pv__modal-video"
-              src={`${EMBED}/${videoId}?${modalParams.toString()}`}
-              title="Vídeo"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-            />
+            {customVideo ? (
+              <video
+                className="wb3-pv__modal-video"
+                src="/api/home-hero/video"
+                controls
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <iframe
+                className="wb3-pv__modal-video"
+                src={`${EMBED}/${activeYoutube}?${modalParams.toString()}`}
+                title={t("Vídeo")}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            )}
           </div>
         </div>
       ) : null}

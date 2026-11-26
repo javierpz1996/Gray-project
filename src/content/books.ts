@@ -1,0 +1,287 @@
+/** Tipos y utilidades de los libros de la sección LIBROS (Diseño 3). */
+
+export const bookMax = 24;
+export const bookTitleMax = 90;
+export const bookDetailMax = 1200;
+export const bookUrlMax = 1000;
+export const bookTopicTitleMax = 120;
+export const bookTopicSubtitleMax = 400;
+export const bookTopicMax = 30;
+export const bookGalleryMax = 8;
+export const bookDetailTitleMax = 90;
+export const bookDetailSubtitleMax = 400;
+export const bookMediaUrlMax = 1000;
+export const bookEndTitleMax = 90;
+export const bookEndDescriptionMax = 800;
+export const bookEndTopicMax = 120;
+export const bookEndTopicsMax = 40;
+export const bookEndPriceMax = 40;
+
+/** Las portadas del carrusel son verticales, 3:4. */
+export const bookCoverRatio = "3:4";
+export const bookCoverSize = "1200 × 1600 px";
+export const bookCoverMinSize = "900 × 1200 px";
+
+/** El carrusel del slide 1 del detalle respeta el A4 de las páginas. */
+export const bookSlideRatio = "1:1,414 (A4 vertical)";
+export const bookSlideSize = "2480 × 3508 px";
+export const bookSlideMinSize = "1240 × 1754 px";
+
+/** Las dos piezas del slide 1 son 4:3. */
+export const bookFeatureRatio = "4:3";
+export const bookFeatureSize = "1440 × 1080 px";
+export const bookFeatureMinSize = "960 × 720 px";
+
+export type BookMediaType = "image" | "video";
+
+export type BookTopic = {
+  title: string;
+  subtitle: string;
+  from: number;
+  to: number;
+  /** Imágenes propias del tema para el carrusel del slide 2. */
+  images: BookMediaItem[];
+};
+
+/** Un medio del detalle (carrusel o pieza destacada). */
+export type BookMediaItem = {
+  id: number;
+  type: BookMediaType;
+  /** URL lista para mostrar (`/api/book-media/…` o la URL manual). */
+  src: string;
+  /** URL escrita a mano ("" si el archivo se subió). */
+  url: string;
+};
+
+export type BookMediaInput = {
+  id: number | null;
+  type: BookMediaType;
+  url: string;
+};
+
+/** Configuración del slide 3 (oferta final) de la ficha. */
+export type BookEndConfig = {
+  eyebrow: string;
+  title: string;
+  description: string;
+  /** Temas extra además de los del libro. */
+  topics: string[];
+  priceArs: string;
+  priceUsd: string;
+  image: BookMediaItem | null;
+};
+
+/** Un libro tal como lo lee el panel. */
+export type BookRecord = {
+  id: number;
+  slug: string;
+  title: string;
+  detail: string;
+  detailTitle: string;
+  detailSubtitle: string;
+  imageUrl: string;
+  hasImage: boolean;
+  code: string;
+  note: string;
+  price: number;
+  discount: number | null;
+  vertical: boolean;
+  topics: BookTopic[];
+  gallery: BookMediaItem[];
+  feature1: BookMediaItem | null;
+  feature2: BookMediaItem | null;
+  end: BookEndConfig;
+  updatedAt: string;
+};
+
+/** Un libro tal como lo consume la home y el detalle. */
+export type BookPublic = {
+  id: number;
+  slug: string;
+  title: string;
+  detail: string;
+  detailTitle: string;
+  detailSubtitle: string;
+  imageUrl: string;
+  code: string;
+  note: string;
+  price: number;
+  discount: number | null;
+  vertical: boolean;
+  topics: BookTopic[];
+  gallery: BookMediaItem[];
+  feature1: BookMediaItem | null;
+  feature2: BookMediaItem | null;
+  end: BookEndConfig;
+};
+
+export function bookImageExtension(type: string): string | null {
+  if (type === "image/jpeg") return "jpg";
+  if (type === "image/png") return "png";
+  if (type === "image/webp") return "webp";
+  return null;
+}
+
+export function bookVideoExtension(type: string): string | null {
+  if (type.startsWith("video/mp4") || type === "video/quicktime") return "mp4";
+  if (type.startsWith("video/webm")) return "webm";
+  return null;
+}
+
+export function bookSlugFromTitle(value: string): string {
+  const slug = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return slug || "libro";
+}
+
+export function bookCoverUrl(value: string): string {
+  const raw = value.trim();
+  if (!raw) return "";
+  if (raw.startsWith("/")) return raw.startsWith("//") ? "" : raw;
+  try {
+    const url = new URL(raw);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+/** Límite 0–9999 y ordenado (si viene invertido, se corrige). */
+export function parseBookTopic(value: unknown): BookTopic | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const title = String(raw.title ?? "").replace(/\s+/g, " ").trim();
+  if (!title) return null;
+  const subtitle = String(raw.subtitle ?? "").trim().slice(0, bookTopicSubtitleMax);
+  const from = Math.min(9999, Math.max(0, Math.trunc(Number(raw.from) || 0)));
+  const to = Math.min(9999, Math.max(0, Math.trunc(Number(raw.to) || 0)));
+  const [start, end] = from <= to ? [from, to] : [to, from];
+  return {
+    title: title.slice(0, bookTopicTitleMax),
+    subtitle,
+    from: start,
+    to: end,
+    images: [],
+  };
+}
+
+export function parseBookTopics(value: unknown): BookTopic[] {
+  const list = Array.isArray(value) ? value : [];
+  return list
+    .map(parseBookTopic)
+    .filter((topic): topic is BookTopic => topic !== null)
+    .slice(0, bookTopicMax);
+}
+
+/** Páginas totales a partir de los rangos de los temas. */
+export function bookPages(
+  topics: readonly { from: number; to: number }[],
+): number {
+  return topics.reduce(
+    (total, topic) => total + Math.max(0, topic.to - topic.from + 1),
+    0,
+  );
+}
+
+export const bookDetailDefault =
+  "Aprende los principios esenciales del dibujo desde cero. Descubre cómo observar, construir formas, comprender las proporciones y dar volumen a tus ilustraciones. Una guía práctica para desarrollar tus habilidades y ganar confianza en cada trazo.";
+
+export const bookTopicDefaults: BookTopic[] = [
+  { title: "Introducción al dibujo", subtitle: "", from: 4, to: 9, images: [] },
+  { title: "Materiales y herramientas", subtitle: "", from: 10, to: 17, images: [] },
+  { title: "El lenguaje de las líneas", subtitle: "", from: 18, to: 25, images: [] },
+  { title: "Formas y construcción", subtitle: "", from: 26, to: 35, images: [] },
+];
+
+/** Los nueve libros que ya muestra el carrusel. */
+export const bookDefaults = [
+  {
+    title: "Window Seat",
+    code: "LS 201",
+    note: "Gate 04. Boarding soon.",
+    price: 985,
+    discount: null,
+    vertical: false,
+    imageUrl: "/media/diseno2/imagenes-diseno3/1.webp",
+  },
+  {
+    title: "Carry-On",
+    code: "LS 203",
+    note: "One bag. No plans.",
+    price: 680,
+    discount: 30,
+    vertical: false,
+    imageUrl: "/media/diseno2/imagenes-diseno3/3.webp",
+  },
+  {
+    title: "Red-Eye",
+    code: "LS 207",
+    note: "Landed 05:40. Still dreaming.",
+    price: 365,
+    discount: null,
+    vertical: true,
+    imageUrl: "/media/diseno2/imagenes-diseno3/2.webp",
+  },
+  {
+    title: "Duty Free",
+    code: "LS 211",
+    note: "Last call at the gate.",
+    price: 850,
+    discount: 20,
+    vertical: true,
+    imageUrl: "/media/diseno2/imagenes-diseno3/4.webp",
+  },
+  {
+    title: "Layover",
+    code: "LS 214",
+    note: "Three hours. Still waiting.",
+    price: 395,
+    discount: null,
+    vertical: true,
+    imageUrl: "/media/diseno2/imagenes-diseno3/5.webp",
+  },
+  {
+    title: "Arrivals Hall",
+    code: "LS 218",
+    note: "Someone is waiting.",
+    price: 590,
+    discount: 15,
+    vertical: true,
+    imageUrl: "/media/diseno2/imagenes-diseno3/6.webp",
+  },
+  {
+    title: "Final Call",
+    code: "LS 222",
+    note: "Doors closing now.",
+    price: 500,
+    discount: null,
+    vertical: false,
+    imageUrl: "/media/diseno2/imagenes-diseno3/7.webp",
+  },
+  {
+    title: "Lost Luggage",
+    code: "LS 226",
+    note: "Left behind on belt 04.",
+    price: 335,
+    discount: null,
+    vertical: false,
+    imageUrl: "/media/diseno2/imagenes-diseno3/1.webp",
+  },
+  {
+    title: "Home Time",
+    code: "LS 230",
+    note: "Welcome home. Mind the gap.",
+    price: 520,
+    discount: 10,
+    vertical: true,
+    imageUrl: "/media/diseno2/imagenes-diseno3/2.webp",
+  },
+] as const;

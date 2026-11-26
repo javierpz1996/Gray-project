@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import type { Documento } from "@/content/documentos";
+import { localizeDocumento } from "@/content/documentos-i18n";
+import { useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,12 +21,15 @@ import {
  * Siempre ambas (decisión Q14, Ronda 2).
  */
 export function DocumentoCard({ documento }: { documento: Documento }) {
+  const { lang, t } = useLang();
+  const doc = localizeDocumento(documento, lang);
+
   return (
     <article className="flex flex-col">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg border border-border bg-surface shadow-card">
         <Image
-          src={documento.portada}
-          alt={documento.alt}
+          src={doc.portada}
+          alt={doc.alt}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover"
@@ -32,19 +37,19 @@ export function DocumentoCard({ documento }: { documento: Documento }) {
       </div>
 
       <p className="eyebrow mt-5">
-        {documento.tipo} · {documento.anio} · {documento.paginas} pág.
+        {t(doc.tipo)} · {doc.anio} · {doc.paginas} {t("pág")}
       </p>
 
       <h3 className="mt-2 font-display text-h3 font-semibold leading-heading tracking-title text-fg">
-        {documento.titulo}
+        {doc.titulo}
       </h3>
 
-      <p className="mt-2 text-small text-fg-muted">{documento.resumen}</p>
+      <p className="mt-2 text-small text-fg-muted">{doc.resumen}</p>
 
       <div className="mt-5 flex flex-wrap gap-3">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Ver</Button>
+            <Button variant="outline">{t("Ver")}</Button>
           </DialogTrigger>
 
           <DialogContent
@@ -52,37 +57,36 @@ export function DocumentoCard({ documento }: { documento: Documento }) {
             className="gap-0 overflow-hidden border border-border bg-surface p-0 sm:max-w-viewer"
           >
             <DialogTitle className="sr-only">
-              {documento.titulo}
+              {doc.titulo}
             </DialogTitle>
 
             <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
               <div className="min-w-0">
                 <p className="truncate font-display text-h3 font-semibold leading-heading tracking-title text-fg">
-                  {documento.titulo}
+                  {doc.titulo}
                 </p>
                 <p className="mt-1 text-small text-fg-muted">
-                  {documento.tipo} · {documento.anio} · {documento.paginas}{" "}
-                  páginas
+                  {t(doc.tipo)} · {doc.anio} · {doc.paginas} {t("páginas")}
                 </p>
               </div>
 
               <DialogClose asChild>
                 <Button variant="ghost" className="shrink-0">
-                  Cerrar
+                  {t("Cerrar")}
                 </Button>
               </DialogClose>
             </div>
 
             <iframe
-              src={documento.archivo}
-              title={`Vista previa de ${documento.titulo}`}
+              src={doc.archivo}
+              title={`${t("Vista previa de")} ${doc.titulo}`}
               className="h-[65vh] w-full bg-surface"
             />
 
             <div className="flex justify-end border-t border-border px-6 py-4">
               <Button asChild>
-                <a href={documento.archivo} download>
-                  Descargar PDF
+                <a href={doc.archivo} download>
+                  {t("Descargar PDF")}
                 </a>
               </Button>
             </div>
@@ -90,8 +94,8 @@ export function DocumentoCard({ documento }: { documento: Documento }) {
         </Dialog>
 
         <Button variant="ghost" asChild>
-          <a href={documento.archivo} download>
-            Descargar
+          <a href={doc.archivo} download>
+            {t("Descargar")}
           </a>
         </Button>
       </div>

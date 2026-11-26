@@ -1294,3 +1294,125 @@
   background: #000;
   color: #fff;
 }
+
+/* ------------------------------------------------------------------ */
+/* Mobile: la boleta colgante se reemplaza por un botón + modal.        */
+/* ------------------------------------------------------------------ */
+
+.wb3 .wb3-ls__mobile-details {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  align-self: center;
+  order: 3;
+  min-height: 44px;
+  padding: 0 1.4rem;
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wb3 .wb3-ls__mobile-details:hover,
+.wb3 .wb3-ls__mobile-details:focus-visible {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .wb3 .wb3-ls__hang {
+    display: none;
+  }
+
+  .wb3 .wb3-ls__mobile-details {
+    display: inline-flex;
+  }
+}
+
+/* Modal de detalles (solo se monta desde el botón móvil). */
+.wb3.wb3-ls-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 20px 16px;
+  background: rgb(10 12 15 / 0.55);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.wb3 .wb3-ls-modal__panel {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: 88dvh;
+}
+
+.wb3 .wb3-ls__tag--modal {
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 22px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.35);
+}
+
+.wb3 .wb3-ls-modal__close {
+  position: absolute;
+  top: -14px;
+  right: -6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.wb3 .wb3-ls-modal__close svg {
+  display: block;
+}
+
+.wb3 .wb3-ls-modal__close:hover,
+.wb3 .wb3-ls-modal__close:focus-visible {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .wb3 .wb3-ls-modal__panel {
+    width: min(97vw, 390px);
+    max-height: 94dvh;
+  }
+
+  .wb3 .wb3-ls__tag--modal {
+    max-height: 94dvh;
+    min-height: min(73dvh, 640px);
+    padding: 30px 20px;
+  }
+}
+
+/* Mobile: portadas del carrusel un poco más grandes. */
+@media (max-width: 767px) {
+  .wb3 .wb3-ls__belt {
+    --ls-card-w: clamp(200px, 55vw, 240px);
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { site } from "@/config/site";
 import { WindbreakerClone } from "./diseno-3/windbreaker-clone";
+import { PromoPopup } from "@/components/promo-popup";
 import "./diseno-3/windbreaker.css";
 
 export const viewport: Viewport = {
@@ -28,6 +29,7 @@ export default function Page() {
         href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.0.0/dist/css/yakuhanjp.css"
       />
       <WindbreakerClone />
+      <PromoPopup />
     </>
   );
 }

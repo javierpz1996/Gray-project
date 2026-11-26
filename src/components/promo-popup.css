@@ -1,0 +1,88 @@
+/* Promoción de entrada: fondo negro y contenido centrado, como el modal de vídeo. */
+.promo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 40px);
+  background: rgb(0 0 0 / 0.94);
+}
+
+.promo-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 22px);
+  width: min(100%, 760px);
+  text-align: center;
+}
+
+.promo-title {
+  margin: 0;
+  color: #fff;
+  font-family: "Anton", "M PLUS 1p", sans-serif;
+  font-size: clamp(26px, 4vw, 54px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+}
+
+.promo-media {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.promo-media img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 58vh;
+  border: 2px solid #fff;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  object-fit: contain;
+}
+
+.promo-desc {
+  margin: 0;
+  max-width: 62ch;
+  color: rgb(255 255 255 / 0.82);
+  font-family: "M PLUS 1p", sans-serif;
+  font-size: clamp(13px, 1.1vw, 16px);
+  line-height: 1.55;
+}
+
+.promo-close {
+  position: fixed;
+  top: clamp(14px, 2.2vw, 28px);
+  right: clamp(14px, 2.2vw, 28px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.promo-close:hover {
+  background: #fff;
+  color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-close {
+    transition: none;
+  }
+}
