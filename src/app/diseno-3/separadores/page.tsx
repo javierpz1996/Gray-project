@@ -46,11 +46,6 @@ const OPTIONS = [
 export default function SeparatorOptionsPage() {
   return (
     <main className="min-h-screen bg-[#ececee] px-6 py-14 text-[#111214]">
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
-      />
-
       <header className="mx-auto w-full max-w-6xl">
         <p className="text-xs font-medium uppercase tracking-[0.24em] text-neutral-500">
           Diseño 3 · Exploración

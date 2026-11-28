@@ -6,10 +6,12 @@ import type { NewsBannerRecord } from "@/content/news-banners";
 import type { ExclusiveVideoRecord } from "@/content/exclusive-videos";
 import type { BookRecord } from "@/content/books";
 import type { PromotionRecord } from "@/content/promotion";
+import type { ResourceRecord } from "@/content/resources";
 import { PanelNews } from "./panel-news";
 import { PanelVideos } from "./panel-videos";
 import { PanelBooks } from "./panel-books";
 import { PanelPromos } from "./panel-promos";
+import { PanelResources } from "./panel-resources";
 import {
   DEFAULT_HERO_YOUTUBE_ID,
   homeHeroMediaLabels,
@@ -273,7 +275,14 @@ function VideoCard({
   );
 }
 
-type PanelView = "menu" | "portada" | "novedades" | "videos" | "libros" | "promos";
+type PanelView =
+  | "menu"
+  | "portada"
+  | "novedades"
+  | "videos"
+  | "libros"
+  | "promos"
+  | "recursos";
 
 export function PanelHome({
   revision,
@@ -283,6 +292,8 @@ export function PanelHome({
   videos,
   books,
   promos,
+  resources,
+  resourcesReady,
 }: {
   revision: string;
   youtubeUrl: string;
@@ -291,6 +302,8 @@ export function PanelHome({
   videos: ExclusiveVideoRecord[];
   books: BookRecord[];
   promos: PromotionRecord[];
+  resources: ResourceRecord[];
+  resourcesReady: boolean;
 }) {
   const [view, setView] = useState<PanelView>("menu");
 
@@ -338,6 +351,17 @@ export function PanelHome({
         const active = promos.filter((promo) => promo.enabled).length;
         if (promos.length === 0) return "Sin promociones";
         return `${active} de ${promos.length} ${promos.length === 1 ? "activa" : "activas"}`;
+      })(),
+    },
+    {
+      id: "recursos",
+      tag: "06",
+      title: "Recursos",
+      text: "Artículos públicos con portada, texto enriquecido, imágenes y PDFs descargables.",
+      count: (() => {
+        if (resources.length === 0) return "Sin recursos";
+        const live = resources.filter((item) => item.published).length;
+        return `${live} de ${resources.length} ${resources.length === 1 ? "publicado" : "publicados"}`;
       })(),
     },
   ];
@@ -443,6 +467,10 @@ export function PanelHome({
       ) : view === "libros" ? (
         <section className="pnl-section">
           <PanelBooks initial={books} />
+        </section>
+      ) : view === "recursos" ? (
+        <section className="pnl-section">
+          <PanelResources initial={resources} ready={resourcesReady} />
         </section>
       ) : (
         <section className="pnl-section">

@@ -1,0 +1,187 @@
+/* 404 — mismo lenguaje que Diseño 3 y footer del home. */
+
+.d3-404 {
+  --nf-bg: #2b2b2f;
+  --nf-ink: #ffffff;
+  --nf-muted: #b9bcc2;
+
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--nf-bg);
+  color: var(--nf-ink);
+  font-family: "M PLUS 1p", var(--font-inter), Inter, sans-serif;
+}
+
+.d3-404__main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: clamp(88px, 12vw, 140px) clamp(20px, 5vw, 80px)
+    clamp(56px, 7vw, 96px);
+  overflow: hidden;
+}
+
+.d3-404__brand {
+  position: absolute;
+  top: clamp(24px, 3.4vw, 44px);
+  left: clamp(20px, 5vw, 80px);
+  display: block;
+  width: clamp(7rem, 16vw, 13rem);
+  color: inherit;
+}
+
+.d3-404__brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.d3-404__code {
+  position: absolute;
+  right: clamp(8px, 3vw, 44px);
+  bottom: clamp(4px, 1vw, 16px);
+  z-index: 0;
+  font-family: "Anton", "M PLUS 1p", sans-serif;
+  font-size: clamp(180px, 38vw, 520px);
+  line-height: 0.7;
+  color: rgb(255 255 255 / 0.045);
+  pointer-events: none;
+  user-select: none;
+}
+
+.d3-404__eyebrow,
+.d3-404__title,
+.d3-404__text,
+.d3-404__actions {
+  position: relative;
+  z-index: 1;
+}
+
+.d3-404__eyebrow {
+  margin: 0 0 14px;
+  color: var(--nf-muted);
+  font-size: clamp(10px, 0.8vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+}
+
+.d3-404__title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: "Anton", "M PLUS 1p", sans-serif;
+  font-size: clamp(46px, 8.4vw, 124px);
+  font-weight: 400;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  transform: skewX(-10deg);
+  transform-origin: left bottom;
+}
+
+.d3-404__text {
+  max-width: 48ch;
+  margin: 24px 0 0;
+  color: var(--nf-muted);
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.75;
+}
+
+.d3-404__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.d3-404__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 24px;
+  border: 2px solid #fff;
+  background: #fff;
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.d3-404__btn:hover {
+  background: transparent;
+  color: #fff;
+}
+
+.d3-404__btn--ghost {
+  background: transparent;
+  color: #fff;
+}
+
+.d3-404__btn--ghost:hover {
+  background: #fff;
+  color: #000;
+}
+
+/* El layout del sitio no debe mostrar su navbar ni su footer clásico. */
+body:has(.not-found-page) .site-header-top,
+body:has(.not-found-page) .site-footer {
+  display: none;
+}
+
+/* Footer del home adaptado a tablet y mobile. */
+@media (max-width: 900px) {
+  .d3-404 .wb3-footer--split .wb3-footer__inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 2rem 1.25rem;
+    text-align: center;
+  }
+
+  .d3-404 .wb3-footer--split .wb3-footer__brand {
+    justify-content: center;
+  }
+
+  .d3-404 .wb3-footer--split .wb3-footer__side {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .d3-404__title {
+    font-size: clamp(40px, 13vw, 64px);
+  }
+
+  .d3-404__actions {
+    width: 100%;
+  }
+
+  .d3-404__btn {
+    flex: 1 1 auto;
+  }
+}
+/* Desktop: más aire entre el logo y el bloque de contenido. */
+@media (min-width: 1024px) {
+  .d3-404__eyebrow,
+  .d3-404__title,
+  .d3-404__text,
+  .d3-404__actions {
+    translate: 0 48px;
+  }
+}

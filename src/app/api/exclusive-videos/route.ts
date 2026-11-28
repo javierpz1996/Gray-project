@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readExclusiveVideos } from "@/lib/exclusive-videos";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
+import { PUBLIC_CACHE } from "@/lib/api-cache";
 
 /** Lista viva de VIDEOS EXCLUSIVOS para la home. */
 export async function GET() {
@@ -29,6 +30,6 @@ export async function GET() {
 
   return NextResponse.json(
     { videos: payload },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": PUBLIC_CACHE } },
   );
 }

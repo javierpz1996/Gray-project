@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pickRandomPromotion } from "@/lib/promotion";
 import { promotionImageUrl } from "@/content/promotion";
 import type { PromotionPublic } from "@/content/promotion";
+import { PUBLIC_CACHE } from "@/lib/api-cache";
 
 /** Promoción activa al azar para el aviso de entrada de la home. */
 export async function GET() {
@@ -23,6 +24,6 @@ export async function GET() {
   };
 
   return NextResponse.json(payload, {
-    headers: { "Cache-Control": "no-store" },
+    headers: { "Cache-Control": PUBLIC_CACHE },
   });
 }

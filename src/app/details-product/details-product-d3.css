@@ -99,7 +99,7 @@
   border-right: 2px solid rgb(255 255 255 / 0.22);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .d3p .d3p-panel {
     height: 100%;
     min-height: 0;
@@ -335,7 +335,7 @@
   background: #000;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .d3p .d3p-panel--intro {
     padding-top: 104px;
   }
@@ -912,7 +912,7 @@
   color: #111214;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .d3p-chapter-topics {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -1090,7 +1090,7 @@
   color: #eed85f;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
   .d3p-offer {
     grid-template-columns: 1fr;
   }
@@ -1219,4 +1219,276 @@
 /* Esta ruta usa el footer de Diseño 3 en lugar del footer del sitio. */
 body:has(.d3p) .site-footer {
   display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile: los paneles del detalle se apilan y la página solo hace scroll
+   vertical (sin carril horizontal). El desktop queda intacto.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .d3p .d3p-hscroll .horizontal-scroll__pin {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+
+  .d3p .d3p-hscroll .horizontal-scroll__track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    will-change: auto;
+  }
+
+  .d3p .d3p-hscroll .d3p-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .d3p .d3p-hscroll .d3p-panel:not(:last-child) {
+    border-right: 0;
+    border-bottom: 2px solid rgb(255 255 255 / 0.22);
+  }
+}
+
+/* Mobile: en el slide 1 (intro) el título y el detalle van centrados. */
+@media (max-width: 1023px) {
+  .d3p .d3p-intro__copy {
+    text-align: center;
+  }
+
+  .d3p .d3p-intro .d3p-title {
+    transform-origin: center bottom;
+  }
+
+  .d3p .d3p-intro .d3p-lead {
+    margin-inline: auto;
+  }
+}
+
+/* Mobile: slide 1 un poco más grande (galería y tarjetas de técnicas). */
+@media (max-width: 1023px) {
+  .d3p .d3p-panel--intro {
+    padding-inline: 8px;
+  }
+
+  .d3p .d3p-gallery {
+    width: min(100%, 380px);
+  }
+
+  .d3p .d3p-videos {
+    gap: 56px;
+  }
+
+  .d3p .d3p-video {
+    width: min(calc(50% - 28px), 180px);
+  }
+}
+
+/* Mobile: el carrusel del slide 2 (temas) mide lo mismo que el del slide 1. */
+@media (max-width: 1023px) {
+  .d3p .d3p-panel--topics {
+    padding-inline: 8px;
+  }
+
+  .d3p .d3p-panel--topics .d3p-topic-gallery__frame {
+    width: min(100%, 380px);
+  }
+}
+
+/* La línea de páginas duplicada solo se usa en mobile (debajo del carrusel). */
+.d3p-topics__pages--mobile {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .d3p .d3p-book-topics__col .d3p-topics__pages {
+    display: none;
+  }
+
+  .d3p .d3p-topics__pages--mobile {
+    display: block;
+    margin: 20px 0 0;
+    text-align: center;
+  }
+}
+
+/* Mobile: el texto del slide final (oferta) va centrado. */
+@media (max-width: 1023px) {
+  .d3p .d3p-offer__copy {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .d3p .d3p-end-title {
+    transform-origin: center bottom;
+  }
+
+  .d3p .d3p-end-text,
+  .d3p .d3p-offer__includes {
+    margin-inline: auto;
+  }
+
+  .d3p .d3p-offer__includes li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-left: 0;
+  }
+
+  .d3p .d3p-offer__includes li::before {
+    position: static;
+    flex: 0 0 auto;
+  }
+
+  .d3p .d3p-offer__row,
+  .d3p .d3p-offer__saving {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .d3p .d3p-offer__notes {
+    margin-inline: auto;
+    text-align: left;
+  }
+}
+
+/* Tablet: el slide 1 mantiene carrusel y contenido lado a lado (como desktop),
+   aunque los paneles sigan apilados en vertical. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .d3p .d3p-panel--intro {
+    padding-inline: clamp(16px, 3vw, 32px);
+  }
+
+  .d3p .d3p-intro {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .d3p .d3p-gallery {
+    width: min(100%, 380px);
+    transform: translateY(-12px);
+  }
+
+  .d3p .d3p-intro__copy {
+    justify-content: center;
+    text-align: center;
+    transform: translateY(-52px);
+  }
+
+  .d3p .d3p-intro .d3p-title {
+    transform-origin: center bottom;
+  }
+
+  .d3p .d3p-intro .d3p-lead {
+    margin-inline: auto;
+  }
+
+  .d3p .d3p-intro__foot {
+    margin-top: 0;
+    padding-top: 24px;
+    padding-bottom: 0;
+  }
+
+  .d3p .d3p-techniques {
+    margin: 0 0 24px;
+  }
+
+  .d3p .d3p-videos {
+    transform: translateY(32px);
+  }
+}
+
+/* Tablet: slide 2 con los temas a la izquierda y el carrusel a la derecha. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .d3p .d3p-panel--topics {
+    padding-inline: clamp(16px, 3vw, 32px);
+  }
+
+  .d3p .d3p-book-topics {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+    overflow: visible;
+  }
+
+  .d3p .d3p-book-topics__col {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding-top: 0;
+  }
+
+  .d3p .d3p-book-topics__media {
+    flex: 0 0 380px;
+    width: 380px;
+    max-width: 380px;
+    height: auto;
+  }
+
+  .d3p .d3p-panel--topics .d3p-topic-gallery__frame {
+    width: 100%;
+  }
+
+  /* La línea de páginas vuelve a la columna de temas. */
+  .d3p .d3p-book-topics__col .d3p-topics__pages {
+    display: block;
+  }
+
+  .d3p .d3p-topics__pages--mobile {
+    display: none;
+  }
+}
+
+/* Tablet: slide 3 (oferta) con la portada a la izquierda y el texto a la
+   derecha, en fila. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .d3p .d3p-offer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+  }
+
+  .d3p .d3p-offer__cover {
+    flex: 0 0 280px;
+    width: 280px;
+    max-width: 280px;
+  }
+
+  .d3p .d3p-offer__copy {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+/* Notas legales duplicadas: ocultas por defecto; en tablet van debajo de las
+   dos columnas de la oferta, centradas como bloque. */
+.d3p-offer__notes--outside {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .d3p .d3p-offer {
+    flex-wrap: wrap;
+  }
+
+  .d3p .d3p-offer__copy .d3p-offer__notes {
+    display: none;
+  }
+
+  .d3p .d3p-offer__notes--outside {
+    display: grid;
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 580px;
+    margin: 8px auto 0;
+    text-align: left;
+  }
 }

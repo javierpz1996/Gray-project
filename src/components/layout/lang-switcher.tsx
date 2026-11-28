@@ -11,11 +11,7 @@ export function LangSwitcher() {
   const pathname = usePathname();
   const { lang, setLang } = useLang();
 
-  if (
-    pathname === "/" ||
-    pathname.startsWith("/panel") ||
-    pathname.startsWith("/panel-admin")
-  ) {
+  if (pathname === "/" || pathname.startsWith("/panel")) {
     return null;
   }
 

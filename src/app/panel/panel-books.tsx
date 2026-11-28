@@ -15,6 +15,7 @@ import {
   bookTitleMax,
   bookTopicMax,
   bookUrlMax,
+  type BookEndConfig,
   type BookMediaItem,
   type BookMediaType,
   type BookRecord,
@@ -33,6 +34,7 @@ type SavedBookInfo = {
   topicsCount: number;
   priceArs: string;
   priceUsd: string;
+  end: Omit<BookEndConfig, "image">;
 };
 
 type TopicDraft = {
@@ -345,6 +347,9 @@ function BookCard({
   const [endTopics, setEndTopics] = useState<string[]>(item.end.topics);
   const [endPriceArs, setEndPriceArs] = useState(item.end.priceArs);
   const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
+  const [endCheckoutUrl, setEndCheckoutUrl] = useState(
+    item.end.checkoutUrl,
+  );
   const [endImage, setEndImage] = useState<MediaDraft | null>(
     mediaDraft(item.end.image, "endImage"),
   );
@@ -501,6 +506,7 @@ function BookCard({
     formData.set("endDescription", endDescription);
     formData.set("endPriceArs", endPriceArs);
     formData.set("endPriceUsd", endPriceUsd);
+    formData.set("endCheckoutUrl", endCheckoutUrl);
     formData.set("endTopics", JSON.stringify(endTopics));
     if (coverFile) formData.set("file", coverFile);
     appendMediaFiles(formData);
@@ -566,6 +572,15 @@ function BookCard({
         topicsCount: topics.length,
         priceArs: endPriceArs,
         priceUsd: endPriceUsd,
+        end: {
+          eyebrow: endEyebrow,
+          title: endTitle,
+          description: endDescription,
+          topics: endTopics,
+          priceArs: endPriceArs,
+          priceUsd: endPriceUsd,
+          checkoutUrl: endCheckoutUrl,
+        },
       });
       setNotice({ tone: "ok", text: "Libro guardado." });
     } else {
@@ -1130,6 +1145,23 @@ function BookCard({
                 </label>
               </div>
 
+              <label className="pnl-field">
+                <span>Link de pago (Dodo)</span>
+                <input
+                  name="endCheckoutUrl"
+                  value={endCheckoutUrl}
+                  onChange={(event) => setEndCheckoutUrl(event.target.value)}
+                  maxLength={1000}
+                  placeholder="https://checkout.dodopayments.com/…"
+                  spellCheck={false}
+                />
+              </label>
+              <p className="pnl-hint">
+                Pegá el link de pago de este libro. En Dodo, configurá el
+                success URL como https://tudominio.com/gracias?libro=SLUG y el
+                cancel URL de vuelta a la ficha.
+              </p>
+
               <div className="pnl-books__end-topics">
                 <span className="pnl-media__label">Temas incluidos</span>
                 <div className="pnl-books__chips">
@@ -1309,6 +1341,7 @@ function createDraft(key: string): Item {
       topics: [],
       priceArs: "",
       priceUsd: "",
+      checkoutUrl: "",
       image: null,
     },
     updatedAt: "",
@@ -1330,6 +1363,7 @@ function summaryOf(
       topicsCount: item.topics.length,
       priceArs: item.end.priceArs,
       priceUsd: item.end.priceUsd,
+      end: item.end,
     }
   );
 }
@@ -1371,7 +1405,9 @@ export function PanelBooks({ initial }: { initial: BookRecord[] }) {
   ) => {
     setItems((current) =>
       current.map((item) =>
-        item.key === key ? { ...item, id, hasImage, slug } : item,
+        item.key === key
+          ? { ...item, id, hasImage, slug, end: { ...item.end, ...info.end } }
+          : item,
       ),
     );
     setSummaries((current) => ({ ...current, [key]: info }));
@@ -1392,6 +1428,7 @@ export function PanelBooks({ initial }: { initial: BookRecord[] }) {
       slug,
       title: info.title,
       hasImage,
+      end: { ...draft.end, ...info.end },
     };
     setItems((current) => [...current, item]);
     setSummaries((current) => ({ ...current, [key]: info }));

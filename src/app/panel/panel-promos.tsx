@@ -94,7 +94,7 @@ function PromoEditor({
         updatedAt: String(Date.now()),
       });
       setNotice({ tone: "ok", text: "Promoción guardada." });
-      celebrate();
+      void celebrate();
     } else {
       setNotice({ tone: "error", text: result.message });
     }

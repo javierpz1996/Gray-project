@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { site } from "@/config/site";
+import { getHomeData } from "@/lib/home-data";
 import { WindbreakerClone } from "./diseno-3/windbreaker-clone";
 import { PromoPopup } from "@/components/promo-popup";
 import "./diseno-3/windbreaker.css";
@@ -11,25 +12,51 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: site.name,
   description: site.description,
+  alternates: { canonical: "/" },
 };
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=M+PLUS+1p:wght@300;400;500;700;800;900&family=Noto+Sans+JP:wght@100;200;300;400;500;600;700;800;900&display=swap";
-
 /** Home del proyecto: Diseño 3. */
-export default function Page() {
+export default async function Page() {
+  const { news, videos, books, hero, promos } = await getHomeData();
+
   return (
     <>
       <style>{`html, body { background-color: #ffffff !important; color-scheme: light; }`}</style>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={FONTS} />
+      {/* Fuentes autoalojadas: solo el subconjunto latino que usa la home. */}
+      <link
+        rel="preload"
+        href="/fonts/home/anton-400.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin=""
+      />
+      <link
+        rel="preload"
+        href="/fonts/home/m-plus-1p-400.woff2"
+        as="font"
+        type="font/woff2"
+        crossOrigin=""
+      />
+      <link
+        rel="preload"
+        href="/api/home-hero/slide-1"
+        as="image"
+        fetchPriority="high"
+      />
       <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/yakuhanjp@4.0.0/dist/css/yakuhanjp.css"
       />
-      <WindbreakerClone />
-      <PromoPopup />
+      <h1 className="sr-only">
+        {site.wordmark} — {site.description}
+      </h1>
+      <WindbreakerClone
+        news={news}
+        videos={videos}
+        books={books}
+        hero={hero}
+      />
+      <PromoPopup promos={promos} />
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { track } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { useLayoutEffect } from "react";
 import {
@@ -338,6 +339,11 @@ function BookTopics({
           resetKey={active}
         />
       </div>
+
+      {/* En mobile las páginas van debajo del carrusel, centradas. */}
+      <p className="d3p-topics__pages d3p-topics__pages--mobile">
+        {pick(lang, "Páginas", "Pages")} {pad(topic.from)} — {pad(topic.to)}
+      </p>
     </div>
   );
 }
@@ -366,6 +372,7 @@ export type BookDetailData = {
     topics: string[];
     priceArs: string;
     priceUsd: string;
+    checkoutUrl: string;
     image: { type: "image" | "video"; src: string } | null;
   };
 };
@@ -490,7 +497,6 @@ export function DetailsProductView({
   const galleryAlt = libro?.alt ?? initialBook?.title ?? "";
 
   const end = initialBook?.end;
-  const staticEndLibro = slug ? getLibroBySlug(slug) : undefined;
   const endEyebrow = end?.eyebrow || t("Todo junto");
   const endTitle = end?.title || t("Libro completo");
   const endText =
@@ -518,7 +524,7 @@ export function DetailsProductView({
     ? end?.priceUsd ?? ""
     : completo.precio?.usd ?? "";
   const endBuyHref = initialBook
-    ? staticEndLibro?.comprarHref ?? ""
+    ? end?.checkoutUrl ?? ""
     : completo.comprarHref;
 
   return (
@@ -543,6 +549,8 @@ export function DetailsProductView({
       </button>
 
       <HorizontalScroll
+        className="d3p-hscroll"
+        desktopMinWidth={1024}
         panelCount={panelCount}
         smoothScroll
         pinAtDocumentStart
@@ -671,7 +679,15 @@ export function DetailsProductView({
                 </p>
               ) : null}
               {endBuyHref ? (
-                <a className="d3p-btn" href={endBuyHref}>
+                <a
+                  className="d3p-btn"
+                  href={endBuyHref}
+                  onClick={() =>
+                    track("begin_checkout", {
+                      book: initialBook?.slug ?? libro?.slug ?? "",
+                    })
+                  }
+                >
                   {t("Comprar libro completo")}
                   <span aria-hidden>→</span>
                 </a>
@@ -702,6 +718,21 @@ export function DetailsProductView({
               </li>
             </ul>
           </div>
+
+          {/* En tablet estas notas salen de la columna y van centradas debajo. */}
+          <ul className="d3p-offer__notes d3p-offer__notes--outside">
+            <li>
+              {t(
+                "Si tenés algún problema con la descarga del archivo después de la compra, contactame por redes sociales lo antes posible.",
+              )}
+            </li>
+            <li>{t("Revisá la descripción del producto antes de comprar.")}</li>
+            <li>
+              {t(
+                "Al ser un producto digital no se realizan reintegros ni devoluciones por ningún medio o plataforma de pago.",
+              )}
+            </li>
+          </ul>
         </div>
       </section>
 

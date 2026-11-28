@@ -1,0 +1,26 @@
+/* Gracias — reutiliza la base visual del 404. */
+
+.d3-thanks__check {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 6vw, 72px);
+  aspect-ratio: 1;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1;
+}
+
+/* En gracias no queremos el desplazamiento de desktop del 404. */
+@media (min-width: 1024px) {
+  .d3-thanks .d3-404__eyebrow,
+  .d3-thanks .d3-404__title,
+  .d3-thanks .d3-404__text,
+  .d3-thanks .d3-404__actions {
+    translate: 0 0;
+  }
+}

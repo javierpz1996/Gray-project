@@ -14,6 +14,7 @@ import {
 } from "@/lib/exclusive-videos";
 import { booksReady, readBooks } from "@/lib/books";
 import { promotionsReady, readPromotions } from "@/lib/promotion";
+import { readResources, resourcesReady as resourcesTableReady } from "@/lib/resources";
 import { isPanelAdmin } from "@/lib/panel-admin-session";
 import { enterPanel, leavePanel } from "./actions";
 import { PanelHome } from "./panel-home";
@@ -101,6 +102,8 @@ async function PanelScreen({
     booksStorageReady,
     promos,
     promosReady,
+    resources,
+    resourcesReady,
   ] = await Promise.all([
     homeHeroMediaRevision(),
     readHomeHeroYoutube(true),
@@ -114,6 +117,8 @@ async function PanelScreen({
     booksReady(),
     readPromotions(),
     promotionsReady(),
+    readResources(true),
+    resourcesTableReady(),
   ]);
 
   return (
@@ -184,6 +189,8 @@ async function PanelScreen({
           videos={videos}
           books={books}
           promos={promos}
+          resources={resources}
+          resourcesReady={resourcesReady}
         />
       </main>
     </div>

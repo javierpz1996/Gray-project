@@ -119,13 +119,13 @@ function FooterBanners({ stacked = false }: { stacked?: boolean }) {
   );
 }
 
-function FooterLogo() {
+function FooterLogo({ basePath = "" }: { basePath?: string }) {
   const { lang } = useLang();
   return (
     <a
       className="wb3-footer__logo-link"
-      href="#anc-top"
-      data-anchor="top"
+      href={`${basePath}#anc-top`}
+      data-anchor={basePath ? undefined : "top"}
       aria-label={pick(lang, "Volver arriba", "Back to top")}
     >
       <Image
@@ -141,7 +141,7 @@ function FooterLogo() {
   );
 }
 
-function FooterNav() {
+function FooterNav({ basePath = "" }: { basePath?: string }) {
   const { t, lang } = useLang();
   return (
     <nav
@@ -151,12 +151,14 @@ function FooterNav() {
       <ul>
         {FOOTER_LINKS.map((item) => (
           <li key={item.label}>
-            {item.anchor ? (
+            {item.anchor && !basePath ? (
               <a href={item.href} data-anchor={item.anchor}>
                 {t(item.label)}
               </a>
             ) : (
-              <Link href={item.href}>{t(item.label)}</Link>
+              <Link href={item.anchor ? `${basePath}${item.href}` : item.href}>
+                {t(item.label)}
+              </Link>
             )}
           </li>
         ))}
@@ -186,6 +188,8 @@ function FooterSocial() {
 
 type Diseno3FooterProps = {
   variant?: Diseno3FooterVariant;
+  /** Prefijo para los enlaces internos (p. ej. "/" fuera del home). */
+  basePath?: string;
 };
 
 /**
@@ -196,7 +200,10 @@ type Diseno3FooterProps = {
  * - split: logo a la izquierda, navegación y redes a la derecha.
  * - dark: negro con acento amarillo.
  */
-export function Diseno3Footer({ variant = "compact" }: Diseno3FooterProps) {
+export function Diseno3Footer({
+  variant = "compact",
+  basePath = "",
+}: Diseno3FooterProps) {
   const { lang } = useLang();
   const showBanners = variant === "compact" || variant === "poster";
 
@@ -209,14 +216,14 @@ export function Diseno3Footer({ variant = "compact" }: Diseno3FooterProps) {
         {variant === "split" ? (
           <>
             <div className="wb3-footer__brand">
-              <FooterLogo />
+              <FooterLogo basePath={basePath} />
             </div>
             <div className="wb3-footer__side">
               <div className="wb3-footer__gallery">
                 <FooterBanners stacked />
               </div>
               <div className="wb3-footer__info">
-                <FooterNav />
+                <FooterNav basePath={basePath} />
                 <FooterSocial />
               </div>
             </div>
@@ -224,8 +231,8 @@ export function Diseno3Footer({ variant = "compact" }: Diseno3FooterProps) {
         ) : (
           <>
             {showBanners ? <FooterBanners /> : null}
-            <FooterLogo />
-            <FooterNav />
+            <FooterLogo basePath={basePath} />
+            <FooterNav basePath={basePath} />
             <FooterSocial />
           </>
         )}

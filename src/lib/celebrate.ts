@@ -1,12 +1,13 @@
-import confetti from "canvas-confetti";
-
 /**
  * Ráfaga de confeti con los tokens del design system.
+ * La librería se carga solo cuando hace falta, para no pesar en la home.
  * No hace nada si el usuario pide movimiento reducido.
  */
-export function celebrate() {
+export async function celebrate() {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const { default: confetti } = await import("canvas-confetti");
 
   const styles = window.getComputedStyle(document.documentElement);
   const colors = ["--ds-yellow", "--canvas", "--ink"]

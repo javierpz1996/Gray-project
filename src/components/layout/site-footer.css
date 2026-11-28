@@ -212,3 +212,9 @@ body:has(.design-2-stock) .site-footer .footer-d2__social-link:focus-visible {
   border-radius: 3px;
   box-shadow: none;
 }
+
+
+/* 404: se oculta el navbar del sitio; la página mantiene su footer. */
+body:has(.not-found-page) .site-header-top {
+  display: none;
+}

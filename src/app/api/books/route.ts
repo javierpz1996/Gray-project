@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readBooks } from "@/lib/books";
 import type { BookPublic } from "@/content/books";
+import { PUBLIC_CACHE } from "@/lib/api-cache";
 
 /** Lista viva de los libros del carrusel LIBROS para la home. */
 export async function GET() {
@@ -34,6 +35,6 @@ export async function GET() {
 
   return NextResponse.json(
     { books: payload },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": PUBLIC_CACHE } },
   );
 }

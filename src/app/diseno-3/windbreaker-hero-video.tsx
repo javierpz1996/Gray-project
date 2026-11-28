@@ -7,6 +7,8 @@ import { useT } from "@/lib/i18n";
 type WindbreakerHeroVideoProps = {
   /** ID de YouTube del vídeo que se muestra en el héroe. */
   videoId?: string;
+  /** Configuración leída en el servidor (panel). */
+  config?: { youtubeId: string | null; hasVideoFile: boolean } | null;
 };
 
 const EMBED = "https://www.youtube.com/embed";
@@ -72,41 +74,14 @@ function loadYouTubeApi(): Promise<YouTubeApi> {
  */
 export function WindbreakerHeroVideo({
   videoId = DEFAULT_HERO_YOUTUBE_ID,
+  config = null,
 }: WindbreakerHeroVideoProps) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [config, setConfig] = useState<{
-    youtubeId: string | null;
-    hasVideoFile: boolean;
-  } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hostRef = useRef<HTMLSpanElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
-
-  /* El panel puede sustituir el vídeo por un archivo propio o por otra URL
-     de YouTube. */
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/home-hero/config", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: { youtubeId?: unknown; hasVideoFile?: unknown } | null) => {
-        if (cancelled) return;
-        setConfig({
-          youtubeId:
-            typeof data?.youtubeId === "string" ? data.youtubeId : null,
-          hasVideoFile: Boolean(data?.hasVideoFile),
-        });
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setConfig({ youtubeId: null, hasVideoFile: false });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const customVideo = Boolean(config?.hasVideoFile);
   const activeYoutube = config?.youtubeId || videoId;
@@ -191,7 +166,7 @@ export function WindbreakerHeroVideo({
      YouTube confirma que está reproduciendo: así nunca se ven su título ni
      su logo. */
   useEffect(() => {
-    if (!config || config.hasVideoFile) return;
+    if (customVideo) return;
     const host = hostRef.current;
     if (!host) return;
     if (!activeYoutube) return;
@@ -237,7 +212,7 @@ export function WindbreakerHeroVideo({
       player?.destroy();
       container.remove();
     };
-  }, [activeYoutube, config]);
+  }, [activeYoutube, customVideo]);
 
   useEffect(() => {
     if (!open) return;

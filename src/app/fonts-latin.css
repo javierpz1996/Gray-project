@@ -1,0 +1,81 @@
+/* Fuentes de la home, autoalojadas (subconjunto latino). */
+
+@font-face {
+  font-family: 'Anton';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/home/anton-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/home/instrument-serif-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/home/instrument-serif-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-300.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-800.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1p';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/home/m-plus-1p-900.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans JP';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/home/noto-sans-jp-var.woff2') format('woff2');
+}

@@ -443,6 +443,65 @@ html.lenis body {
   text-transform: uppercase;
 }
 
+/* Reveal de NOVEDADES al entrar en viewport, como Videos exclusivos. */
+.wb3 .wb3-news__title.js-animation .wb3-news__title-letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-1.875rem);
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s,
+    transform 0.3s cubic-bezier(0, 0.55, 0.45, 1);
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(1) {
+  transition-delay: 0.06s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(2) {
+  transition-delay: 0.11s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(4) {
+  transition-delay: 0.21s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(5) {
+  transition-delay: 0.26s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(6) {
+  transition-delay: 0.31s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(7) {
+  transition-delay: 0.36s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(8) {
+  transition-delay: 0.41s;
+}
+
+.wb3 .wb3-news__title.js-animation.is-active .wb3-news__title-letter:nth-child(9) {
+  transition-delay: 0.46s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb3 .wb3-news__title.js-animation .wb3-news__title-letter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .wb3 .wb3-news__nav {
   display: flex;
   gap: 10px;
@@ -562,6 +621,11 @@ html.lenis body {
   font-size: clamp(11px, 0.95vw, 14px);
   font-weight: 500;
   line-height: 1.35;
+}
+
+.wb3 .wb3-news__banner:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
 }
 
 .wb3 .wb3-news__banner:hover .wb3-news__media img,
@@ -826,10 +890,14 @@ html.lenis body {
   }
 }
 
-/* Botones de redes en negro. */
+/* Botones de redes (Instagram, TikTok y Libros): fondo negro y letra blanca. */
 .wb3 .p-header-bnr--type_01 .p-header-bnr__link {
   background-color: #000 !important;
   border-color: #000 !important;
+}
+
+.wb3 .p-header-bnr--type_01 .p-header-bnr__text {
+  color: #fff !important;
 }
 
 /* Etiquetas OFICIAL INSTAGRAM / OFICIAL TIK TOK / LIBROS: letra más pequeña. */
@@ -1175,5 +1243,134 @@ html.lenis body {
   .wb3 .wb3-pv__media,
   .wb3 .wb3-pv__poster {
     filter: none;
+  }
+}
+
+/* Con el menú abierto, el PV del hero y sus miniaturas quedan ocultos.
+   Al cerrar el menú vuelven con un fundido largo y un pequeño deslizamiento
+   hacia arriba; al abrirlo se ocultan rápido. */
+.wb3 .wb3-pv,
+.wb3 .p-kv__image-pagination {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    visibility 0s linear 0.1s;
+}
+
+.wb3.is-menu-show .wb3-pv,
+.wb3.is-menu-show .p-kv__image-pagination {
+  opacity: 0;
+  translate: 0 12px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.4s ease-out,
+    translate 0.4s ease-out,
+    visibility 0s linear 0.4s;
+}
+
+/* Mobile y tablet: el texto de los banners de Novedades va más grande. */
+@media (max-width: 1023px) {
+  .wb3 .wb3-news__caption-title {
+    font-size: clamp(24px, 4vw, 32px);
+  }
+
+  .wb3 .wb3-news__caption-sub {
+    font-size: clamp(14px, 1.6vw, 17px);
+  }
+}
+
+/* Reveal de YOSHITAKA AMANO al entrar en viewport, como Videos exclusivos. */
+.wb3 .wb3-movie-head.js-animation .wb3-movie-title__char,
+.wb3 .wb3-movie-head.js-animation .wb3-movie-subtitle {
+  opacity: 0;
+  transform: translateX(-1.875rem);
+}
+
+.wb3 .wb3-movie-title__char {
+  display: inline-block;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char,
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-subtitle {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s,
+    transform 0.3s cubic-bezier(0, 0.55, 0.45, 1);
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(1) {
+  transition-delay: 0.05s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(2) {
+  transition-delay: 0.10s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(3) {
+  transition-delay: 0.15s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(4) {
+  transition-delay: 0.20s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(5) {
+  transition-delay: 0.25s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(6) {
+  transition-delay: 0.30s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(7) {
+  transition-delay: 0.35s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(8) {
+  transition-delay: 0.40s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(9) {
+  transition-delay: 0.45s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(10) {
+  transition-delay: 0.50s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(11) {
+  transition-delay: 0.55s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(12) {
+  transition-delay: 0.60s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(13) {
+  transition-delay: 0.65s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(14) {
+  transition-delay: 0.70s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-title__char:nth-child(15) {
+  transition-delay: 0.75s;
+}
+
+.wb3 .wb3-movie-head.js-animation.is-active .wb3-movie-subtitle {
+  transition-delay: 0.78s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb3 .wb3-movie-head.js-animation .wb3-movie-title__char,
+  .wb3 .wb3-movie-head.js-animation .wb3-movie-subtitle {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

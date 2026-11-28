@@ -1,16 +1,28 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { site } from "@/config/site";
 import { DetailsProductView } from "./details-product-d3";
 
 export const metadata: Metadata = {
-  title: "Detalle de producto",
+  title: "Libros",
   description:
-    "Recorrido con scroll vertical convertido en desplazamiento horizontal.",
-  robots: { index: false, follow: false },
+    "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
+  alternates: { canonical: "/details-product" },
+  openGraph: {
+    title: "Libros",
+    description:
+      "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
+    url: `${site.url}/details-product`,
+    images: [{ url: `${site.url}/og.png`, alt: site.wordmark }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Libros",
+    description:
+      "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
+    images: [`${site.url}/og.png`],
+  },
 };
-
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Anton&family=M+PLUS+1p:wght@400;500;700;900&display=swap";
 
 function DetailsProductFallback() {
   return <div className="min-h-[50dvh] bg-canvas" aria-hidden="true" />;
@@ -19,9 +31,6 @@ function DetailsProductFallback() {
 export default function DetailsProductPage() {
   return (
     <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={FONTS} />
       <Suspense fallback={<DetailsProductFallback />}>
         <DetailsProductView />
       </Suspense>

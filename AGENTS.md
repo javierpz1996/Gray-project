@@ -7,6 +7,16 @@ Complementa: [`DESIGN.md`](./DESIGN.md) (legado) · [`GLOSSARY.md`](./GLOSSARY.m
 
 ---
 
+## Estado actual (2026)
+
+El sitio público que se usa hoy es el **Diseño 3**. La fuente de verdad visual
+para las pantallas nuevas es la home actual (`windbreaker.css`, footer de
+Diseño 3 y ficha `details-product`), no el design system Gray histórico.
+Gray, Diseño 2 y `/diseno-3` se conservan como referencias internas.
+
+Ver [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) para el mapa de rutas,
+datos, compra y reglas de convivencia entre el sitio actual y el legado.
+
 ## Qué es esto
 
 Landing page de un artista: muestra su **obra** (colección de **piezas**), sus

@@ -5,6 +5,22 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // Código heredado de las referencias de diseño: se mantiene tal cual para
+    // no alterar el comportamiento visual actual. Refactor pendiente.
+    files: [
+      "src/components/home/design-2/**",
+      "src/components/horizontal-scroll/**",
+      "src/app/details-product/**",
+      "src/components/layout/site-navigation.tsx",
+      "src/lib/use-home-design-1-hero-run.ts",
+    ],
+    rules: {
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/immutability": "warn",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -68,6 +68,8 @@ export type BookEndConfig = {
   topics: string[];
   priceArs: string;
   priceUsd: string;
+  /** Link de pago de Dodo para el botón Comprar. */
+  checkoutUrl: string;
   image: BookMediaItem | null;
 };
 

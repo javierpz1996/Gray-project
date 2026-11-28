@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pick, useLang, type Lang } from "@/lib/i18n";
-import { bookPages } from "@/content/books";
+import { bookPages, type BookPublic } from "@/content/books";
 import "./landside-section.css";
 
 type BookTopic = {
@@ -140,12 +140,33 @@ function BookDetails({
 
 const STEP = 0.42;
 
+function lookFromBook(book: BookPublic): Look {
+  return {
+    id: book.id,
+    slug: book.slug,
+    name: book.title,
+    code: book.code,
+    note: book.note,
+    price: book.price,
+    img: book.imageUrl,
+    vertical: book.vertical,
+    discount: book.discount,
+    detail: book.detail,
+    topics: book.topics,
+  };
+}
+
 /** Réplica animada del carrusel Landside (Scrolltide). */
-export function LandsideSection() {
+export function LandsideSection({
+  initialBooks = [],
+}: {
+  initialBooks?: BookPublic[];
+}) {
   const { lang } = useLang();
   const [view, setView] = useState<"belt" | "board">("belt");
   const [gridStyle, setGridStyle] = useState<1 | 2 | 3 | 4>(1);
-  const [looks, setLooks] = useState<Look[]>(DEFAULT_LOOKS);
+  const looks =
+    initialBooks.length > 0 ? initialBooks.map(lookFromBook) : DEFAULT_LOOKS;
   const [active, setActive] = useState(1);
   const [tagOpen, setTagOpen] = useState(true);
   const [dragAngle, setDragAngle] = useState(0);
@@ -155,67 +176,34 @@ export function LandsideSection() {
 
   const beltRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const [introActive, setIntroActive] = useState(false);
   const dragRef = useRef({ startX: 0, active: false, dragging: false });
 
   const TOTAL = looks.length;
   const look = looks[active] ?? looks[0]!;
   const copy = BOOK_COPY[lang];
+  const introTitle = pick(lang, "Libros", "Books");
 
-  /* Libros del panel: sustituyen a los de serie en cuanto cargan. */
+  /* Reveal del encabezado al llegar a la sección. */
   useEffect(() => {
-    const controller = new AbortController();
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/books", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const data = (await response.json()) as {
-          books?: {
-            id: number;
-            slug: string;
-            title: string;
-            detail: string;
-            imageUrl: string;
-            code: string;
-            note: string;
-            price: number;
-            discount: number | null;
-            vertical: boolean;
-            topics: BookTopic[];
-          }[];
-        };
-        if (cancelled || !Array.isArray(data.books) || data.books.length === 0) {
-          return;
-        }
-        const next: Look[] = data.books.map((book) => ({
-          id: book.id,
-          slug: book.slug,
-          name: book.title,
-          code: book.code,
-          note: book.note,
-          price: book.price,
-          img: book.imageUrl,
-          vertical: book.vertical,
-          discount: book.discount,
-          detail: book.detail,
-          topics: book.topics,
-        }));
-        setLooks(next);
-        setActive((current) => Math.min(current, next.length - 1));
-      } catch {
-        /* Sin conexión o panel sin configurar: se quedan los libros de serie. */
-      }
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
+    const el = introRef.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- fallback sin observer
+      setIntroActive(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setIntroActive(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -18% 0px", threshold: 0 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   useLayoutEffect(() => {
@@ -324,8 +312,21 @@ export function LandsideSection() {
     >
       <div className="wb3-ls__inner">
         <div className="wb3-ls__topbar">
-          <div className="wb3-ls__intro">
-            <h2 className="wb3-ls__intro-title">{pick(lang, "Libros", "Books")}</h2>
+          <div
+            ref={introRef}
+            className={`wb3-ls__intro js-reveal${introActive ? " is-active" : ""}`}
+          >
+            <h2 className="wb3-ls__intro-title" aria-label={introTitle}>
+              {Array.from(introTitle).map((char, index) => (
+                <span
+                  key={`${char}-${index}`}
+                  className="wb3-ls__intro-letter"
+                  aria-hidden="true"
+                >
+                  {char === " " ? "\u00a0" : char}
+                </span>
+              ))}
+            </h2>
             <p className="wb3-ls__intro-text">
               {lang === "en" ? (
                 <>

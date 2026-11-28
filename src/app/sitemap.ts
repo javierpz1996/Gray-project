@@ -1,30 +1,70 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
+import { readBooks } from "@/lib/books";
+import { readResources } from "@/lib/resources";
 import { site } from "@/config/site";
-import { piezas } from "@/content/piezas";
 
 /**
  * sitemap.xml
- * Sin `new Date()`: cacheComponents prohíbe valores no deterministas en el
- * shell (Next 16). El "última modificación" real lo aporta el contenido.
+ * Dinámico: incluye los libros publicados en Supabase, así los que se crean
+ * desde el panel aparecen sin tocar código.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
+
+  let books: Awaited<ReturnType<typeof readBooks>> = [];
+  try {
+    books = await readBooks();
+  } catch {
+    books = [];
+  }
+
+  let resources: Awaited<ReturnType<typeof readResources>> = [];
+  try {
+    resources = await readResources();
+  } catch {
+    resources = [];
+  }
+
+  const bookPages = books.map((book) => ({
+    url: `${site.url}/details-product/${book.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
+  const resourcePages = resources.map((item) => ({
+    url: `${site.url}/recursos/${item.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
   return [
     {
-      url: `${site.url}/`,
+      url: site.url,
       changeFrequency: "monthly",
       priority: 1,
-      images: piezas.map((pieza) => `${site.url}${pieza.imagen}`),
     },
+    {
+      url: `${site.url}/details-product`,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...bookPages,
     {
       url: `${site.url}/documentos`,
       changeFrequency: "yearly",
-      priority: 0.8,
-    },
-    ...piezas.map((pieza) => ({
-      url: `${site.url}/portafolio/${pieza.slug}`,
-      changeFrequency: "yearly" as const,
       priority: 0.6,
-      images: [`${site.url}${pieza.imagen}`],
-    })),
+    },
+    {
+      url: `${site.url}/cookies`,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${site.url}/recursos`,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...resourcePages,
   ];
 }

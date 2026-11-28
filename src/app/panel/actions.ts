@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   homeHeroExtension,
@@ -65,6 +65,25 @@ import {
 } from "@/lib/books";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import {
+  deleteResource as deleteResourceRecord,
+  saveResource as saveResourceRecord,
+  saveResourceAsset,
+} from "@/lib/resources";
+import {
+  normalizeResourceSlug,
+  normalizeResourceUrl,
+  parseResourceAttachments,
+  resourceBodyMax,
+  resourceCoverUrlMax,
+  resourceExcerptMax,
+  resourceImageExtension,
+  resourceImageMaxBytes,
+  resourceFileMaxBytes,
+  resourceSlugMax,
+  resourceTitleMax,
+  type ResourceAttachment,
+} from "@/content/resources";
+import {
   closePanelAdminSession,
   isPanelAdmin,
   openPanelAdminSession,
@@ -75,6 +94,20 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
 
 export type PanelResult = { ok: true } | { ok: false; message: string };
+
+/**
+ * Invalida el contenido cacheado de la home. Se usa en todas las actions que
+ * guardan contenido para que el panel y la home queden al día al instante.
+ */
+function revalidateHome() {
+  updateTag("home:news");
+  updateTag("home:videos");
+  updateTag("home:books");
+  updateTag("home:hero");
+  updateTag("home:promos");
+  revalidatePath("/");
+  revalidatePath("/panel");
+}
 
 export async function enterPanel(formData: FormData) {
   const password = String(formData.get("password") ?? "");
@@ -147,8 +180,7 @@ export async function saveHeroMedia(formData: FormData): Promise<PanelResult> {
     return { ok: false, message: storageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -163,8 +195,7 @@ export async function removeHeroVideo(): Promise<PanelResult> {
     return { ok: false, message: storageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -187,8 +218,7 @@ export async function saveHeroYoutube(formData: FormData): Promise<PanelResult> 
     return { ok: false, message: storageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -299,8 +329,7 @@ export async function saveNewsBanner(
       imageUrl: rawImageUrl,
       image,
     });
-    revalidatePath("/");
-    revalidatePath("/panel");
+    revalidateHome();
     return { ok: true, id: savedId };
   } catch (error) {
     return { ok: false, message: newsStorageMessage(error) };
@@ -321,8 +350,7 @@ export async function deleteNewsBanner(id: number): Promise<PanelResult> {
     return { ok: false, message: newsStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -343,8 +371,7 @@ export async function moveNewsBanner(
     return { ok: false, message: newsStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -446,8 +473,7 @@ export async function saveExclusiveVideo(
       videoUrl: rawVideoUrl,
       video,
     });
-    revalidatePath("/");
-    revalidatePath("/panel");
+    revalidateHome();
     return { ok: true, id: savedId };
   } catch (error) {
     return { ok: false, message: videoStorageMessage(error) };
@@ -468,8 +494,7 @@ export async function deleteExclusiveVideo(id: number): Promise<PanelResult> {
     return { ok: false, message: videoStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -490,8 +515,7 @@ export async function moveExclusiveVideo(
     return { ok: false, message: videoStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -527,6 +551,7 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   const endDescription = String(formData.get("endDescription") ?? "").trim();
   const endPriceArs = String(formData.get("endPriceArs") ?? "").trim();
   const endPriceUsd = String(formData.get("endPriceUsd") ?? "").trim();
+  const endCheckoutUrl = String(formData.get("endCheckoutUrl") ?? "").trim();
 
   if (title.length > bookTitleMax) {
     return {
@@ -554,6 +579,15 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   }
   if (endPriceArs.length > 40 || endPriceUsd.length > 40) {
     return { ok: false, message: "El precio del slide 3 es demasiado largo." };
+  }
+  if (endCheckoutUrl.length > bookUrlMax) {
+    return { ok: false, message: "El link de pago es demasiado largo." };
+  }
+  if (endCheckoutUrl && !/^https:\/\//i.test(endCheckoutUrl)) {
+    return {
+      ok: false,
+      message: "El link de pago de Dodo debe empezar por https://",
+    };
   }
 
   let rawEndTopics: unknown = [];
@@ -740,11 +774,11 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endTopics,
       endPriceArs,
       endPriceUsd,
+      endCheckoutUrl,
       endImage,
       image,
     });
-    revalidatePath("/");
-    revalidatePath("/panel");
+    revalidateHome();
     const savedBook = await readBookBySlug(saved.slug);
     return {
       ok: true,
@@ -779,8 +813,7 @@ export async function deleteBook(id: number): Promise<PanelResult> {
     return { ok: false, message: bookStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -801,8 +834,7 @@ export async function moveBook(
     return { ok: false, message: bookStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -896,8 +928,7 @@ export async function savePromotion(
       imageUrl: rawImageUrl,
       image,
     });
-    revalidatePath("/");
-    revalidatePath("/panel");
+    revalidateHome();
     return { ok: true, id: savedId };
   } catch (error) {
     return { ok: false, message: promotionStorageMessage(error) };
@@ -918,8 +949,7 @@ export async function removePromotionImage(id: number): Promise<PanelResult> {
     return { ok: false, message: promotionStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
 }
 
@@ -937,7 +967,198 @@ export async function deletePromotion(id: number): Promise<PanelResult> {
     return { ok: false, message: promotionStorageMessage(error) };
   }
 
-  revalidatePath("/");
-  revalidatePath("/panel");
+  revalidateHome();
   return { ok: true };
+}
+
+function resourcesStorageMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/SUPABASE_SECRET_KEY/i.test(message)) {
+    return "Falta SUPABASE_SECRET_KEY en el entorno del servidor.";
+  }
+  if (/resources|resource_assets|schema cache|PGRST/i.test(message)) {
+    return "Falta la tabla. Ejecuta supabase/resources.sql en el SQL Editor de Supabase.";
+  }
+  return message || "No se pudo guardar. Intenta de nuevo.";
+}
+
+export type ResourceSaveResult =
+  | { ok: true; id: number; slug: string }
+  | { ok: false; message: string };
+
+export type ResourceAssetResult =
+  | {
+      ok: true;
+      asset: ResourceAttachment & { kind: "image" | "file" };
+    }
+  | { ok: false; message: string };
+
+function revalidateResources(slug?: string) {
+  revalidatePath("/recursos");
+  if (slug) revalidatePath(`/recursos/${slug}`);
+  revalidatePath("/panel");
+}
+
+export async function saveResource(
+  formData: FormData,
+): Promise<ResourceSaveResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const rawId = String(formData.get("id") ?? "").trim();
+  const id = rawId ? Number(rawId) : null;
+  if (rawId && (!Number.isInteger(id) || Number(id) <= 0)) {
+    return { ok: false, message: "Recurso desconocido." };
+  }
+
+  const title = String(formData.get("title") ?? "").trim();
+  const slug = normalizeResourceSlug(formData.get("slug"));
+  const excerpt = String(formData.get("excerpt") ?? "").trim();
+  const body = String(formData.get("body") ?? "");
+  const coverUrl = String(formData.get("coverUrl") ?? "").trim();
+  const published = String(formData.get("published") ?? "") !== "0";
+  const keepCover = String(formData.get("keepCover") ?? "") === "1";
+
+  if (title.length < 2) {
+    return { ok: false, message: "Escribe un título." };
+  }
+  if (title.length > resourceTitleMax) {
+    return {
+      ok: false,
+      message: `El título admite como máximo ${resourceTitleMax} caracteres.`,
+    };
+  }
+  if (slug.length > resourceSlugMax) {
+    return { ok: false, message: "El enlace es demasiado largo." };
+  }
+  if (excerpt.length > resourceExcerptMax) {
+    return {
+      ok: false,
+      message: `El resumen admite como máximo ${resourceExcerptMax} caracteres.`,
+    };
+  }
+  if (body.length > resourceBodyMax) {
+    return { ok: false, message: "El texto del recurso es demasiado largo." };
+  }
+  if (coverUrl.length > resourceCoverUrlMax) {
+    return { ok: false, message: "La URL de portada es demasiado larga." };
+  }
+  if (coverUrl && !normalizeResourceUrl(coverUrl)) {
+    return {
+      ok: false,
+      message: "La portada debe ser una URL https:// o una ruta que empiece por /.",
+    };
+  }
+
+  let attachments: ResourceAttachment[] = [];
+  try {
+    attachments = parseResourceAttachments(
+      JSON.parse(String(formData.get("attachments") ?? "[]")),
+    );
+  } catch {
+    attachments = [];
+  }
+
+  const file = formData.get("cover");
+  let cover: { bytes: Buffer; extension: string } | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > resourceImageMaxBytes) {
+      return { ok: false, message: "La portada supera 8 MB." };
+    }
+    const extension = resourceImageExtension(file.type);
+    if (!extension) {
+      return { ok: false, message: "Usa JPG, PNG o WebP para la portada." };
+    }
+    cover = { bytes: Buffer.from(await file.arrayBuffer()), extension };
+  }
+
+  try {
+    const saved = await saveResourceRecord({
+      id,
+      title,
+      slug,
+      excerpt,
+      body,
+      coverUrl,
+      keepCover,
+      published,
+      attachments,
+      cover,
+    });
+    revalidateResources(saved.slug);
+    return { ok: true, id: saved.id, slug: saved.slug };
+  } catch (error) {
+    return { ok: false, message: resourcesStorageMessage(error) };
+  }
+}
+
+export async function deleteResource(id: number): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+  if (!Number.isInteger(id) || id <= 0) {
+    return { ok: false, message: "Recurso desconocido." };
+  }
+
+  try {
+    await deleteResourceRecord(id);
+  } catch (error) {
+    return { ok: false, message: resourcesStorageMessage(error) };
+  }
+
+  revalidateResources();
+  return { ok: true };
+}
+
+/** Sube una imagen del cuerpo o un adjunto (PDF, ZIP, cualquier archivo). */
+export async function uploadResourceAsset(
+  formData: FormData,
+): Promise<ResourceAssetResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, message: "Elige un archivo." };
+  }
+
+  const imageExtension = resourceImageExtension(file.type);
+  const isImage = Boolean(imageExtension);
+
+  if (isImage) {
+    if (file.size > resourceImageMaxBytes) {
+      return { ok: false, message: "La imagen supera 8 MB." };
+    }
+  } else if (file.size > resourceFileMaxBytes) {
+    return { ok: false, message: "El archivo supera 30 MB." };
+  }
+
+  const contentType = file.type || "application/octet-stream";
+  const filename =
+    file.name.trim().slice(0, 140) ||
+    (isImage ? "imagen" : "archivo");
+
+  try {
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const assetId = await saveResourceAsset({
+      bytes,
+      contentType,
+      filename,
+      kind: isImage ? "image" : "file",
+    });
+    return {
+      ok: true,
+      asset: {
+        assetId,
+        filename,
+        contentType,
+        size: bytes.byteLength,
+        kind: isImage ? "image" : "file",
+      },
+    };
+  } catch (error) {
+    return { ok: false, message: resourcesStorageMessage(error) };
+  }
 }

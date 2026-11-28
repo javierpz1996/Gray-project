@@ -56,3 +56,8 @@ __MACOSX
 
 # archivo de diseños descartados (no se compila)
 /.archive/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "../../node_modules/tw-animate-css/dist/tw-animate.css";
-@import "shadcn/tailwind.css";
+@import "../../node_modules/shadcn/dist/tailwind.css";
 @import "./gray-tokens.css";
 @import "lenis/dist/lenis.css";
 
@@ -1263,4 +1263,13 @@ body[data-home-design="10"] .site-main {
   .home-inspo-switcher__card {
     transition: none;
   }
+}
+
+/*
+ * Noto Sans JP autoalojada (ver fonts-latin.css). Antes venía de next/font y
+ * generaba 249 @font-face (~65 KB gzip) en todas las rutas; solo la usa el
+ * diseño 2. La familia literal se resuelve con el archivo local.
+ */
+:root {
+  --font-noto-sans-jp: "Noto Sans JP", "M PLUS 1p", sans-serif;
 }

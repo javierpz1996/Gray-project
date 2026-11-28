@@ -1,49 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PromotionPublic } from "@/content/promotion";
 import { celebrate } from "@/lib/celebrate";
 import "./promo-popup.css";
 
-export function PromoPopup() {
+export function PromoPopup({ promos = [] }: { promos?: PromotionPublic[] }) {
   const [promo, setPromo] = useState<PromotionPublic | null>(null);
   const [open, setOpen] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
-    let cancelled = false;
+    if (promos.length === 0) return;
 
-    const load = async () => {
-      try {
-        const response = await fetch("/api/promotion", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const data = (await response.json()) as PromotionPublic;
-        if (cancelled || !data?.enabled || !data.imageUrl) return;
+    let seen: string | null = null;
+    try {
+      seen = sessionStorage.getItem("promo-seen");
+    } catch {
+      seen = null;
+    }
+    if (seen) return;
 
-        let seen: string | null = null;
-        try {
-          seen = sessionStorage.getItem("promo-seen");
-        } catch {
-          seen = null;
-        }
-        if (seen) return;
+    const pick = promos[Math.floor(Math.random() * promos.length)];
+    if (!pick?.imageUrl) return;
 
-        setPromo(data);
-        setOpen(true);
-      } catch {
-        /* Sin promoción o sin conexión: no se muestra nada. */
-      }
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- abrir el aviso al entrar
+    setPromo(pick);
+    setOpen(true);
+  }, [promos]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -59,23 +44,54 @@ export function PromoPopup() {
   useEffect(() => {
     if (!open) return;
 
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const dialog = overlayRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
+    overlayRef.current?.focus();
 
     return () => {
       document.body.style.overflow = previous;
       document.removeEventListener("keydown", onKey);
+      previousFocus?.focus();
     };
   }, [open, close]);
 
   /* Confeti al ver la promoción, si la promoción lo tiene activado. */
   useEffect(() => {
     if (!open || !promo?.confetti) return;
-    const timer = window.setTimeout(() => celebrate(), 250);
+    const timer = window.setTimeout(() => void celebrate(), 250);
     return () => window.clearTimeout(timer);
   }, [open, promo]);
 
@@ -83,16 +99,19 @@ export function PromoPopup() {
 
   return (
     <div
+      ref={overlayRef}
       className="promo-overlay"
       role="dialog"
       aria-modal="true"
       aria-label={promo.title || "Promoción"}
+      tabIndex={-1}
       data-lenis-prevent=""
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
     >
       <button
+        ref={closeRef}
         type="button"
         className="promo-close"
         onClick={close}

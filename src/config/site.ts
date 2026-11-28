@@ -62,7 +62,7 @@ export const site = {
     "Libros e ilustración de autoría. Edición completa o por temas.",
 
   /** URL de producción. Usada por metadataBase, sitemap y robots. */
-  url: "https://example.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://example.com",
 
   /** Año fijado a mano: no usar new Date() en el shell (cacheComponents). */
   year: 2026,
@@ -162,11 +162,6 @@ export const site = {
       ],
     },
     { kind: "link", href: "/#portafolio", label: "Obra" },
-    {
-      kind: "link",
-      href: "/desing-system",
-      label: "Sistema de diseño",
-    },
   ] as SiteNavItem[],
 } as const;
 

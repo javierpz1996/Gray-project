@@ -4,6 +4,7 @@ import {
   isHomeHeroMediaSlot,
 } from "@/content/home-hero";
 import { readHomeHeroMedia } from "@/lib/home-hero-store";
+import { HERO_IMAGE_CACHE } from "@/lib/api-cache";
 
 /**
  * Sirve las imágenes y el vídeo del hero.
@@ -26,7 +27,7 @@ export async function GET(
       if (!fallback) return new Response("Sin vídeo", { status: 404 });
       return NextResponse.redirect(new URL(fallback, request.url), {
         status: 307,
-        headers: { "Cache-Control": "no-store" },
+        headers: { "Cache-Control": HERO_IMAGE_CACHE },
       });
     }
 
@@ -35,7 +36,7 @@ export async function GET(
     const tag = `"${file.bytes.length.toString(16)}-${file.bytes[0] ?? 0}${file.bytes[file.bytes.length - 1] ?? 0}"`;
     const headers = {
       "Content-Type": file.contentType,
-      "Cache-Control": "no-store",
+      "Cache-Control": HERO_IMAGE_CACHE,
       ETag: tag,
       "Accept-Ranges": "bytes",
     };
@@ -74,7 +75,7 @@ export async function GET(
     if (fallback) {
       return NextResponse.redirect(new URL(fallback, request.url), {
         status: 307,
-        headers: { "Cache-Control": "no-store" },
+        headers: { "Cache-Control": HERO_IMAGE_CACHE },
       });
     }
     return new Response("Medio no disponible", { status: 404 });

@@ -3,18 +3,21 @@ import {
   Archivo_Black,
   Barlow_Condensed,
   BBH_Bogle,
-  Black_Han_Sans,
   Changa_One,
   Inter,
   Lexend,
-  Noto_Sans_JP,
   Oswald,
   Outfit,
-  Roboto,
 } from "next/font/google";
 import { site } from "@/config/site";
 import { LangProvider } from "@/lib/i18n";
 import { LangSwitcher } from "@/components/layout/lang-switcher";
+import {
+  ConsentAnalytics,
+  CookieConsentProvider,
+} from "@/components/cookie-consent";
+import { JsonLd, siteJsonLd } from "@/components/seo/json-ld";
+import "./fonts-latin.css";
 import "./globals.css";
 
 /* Design system Gray — Barlow Condensed (display) + Inter (cuerpo). */
@@ -31,14 +34,6 @@ const lexend = Lexend({
   weight: ["400", "500", "700"],
   display: "swap",
   variable: "--font-lexend",
-});
-
-/** Prueba: Black Han Sans (Google Fonts) para los ítems del menú diseño 2. */
-const blackHanSans = Black_Han_Sans({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-  variable: "--font-black-han-sans",
 });
 
 const barlowCondensed = Barlow_Condensed({
@@ -64,14 +59,6 @@ const oswald = Oswald({
   variable: "--font-oswald",
 });
 
-/** greatpretender.jp — Noto Sans JP 400/900 (cuerpo). */
-const notoSansJp = Noto_Sans_JP({
-  subsets: ["latin"],
-  weight: ["400", "900"],
-  display: "swap",
-  variable: "--font-noto-sans-jp",
-});
-
 /** GRAYBY del hero: Changa One (Google Fonts). */
 const changaOne = Changa_One({
   subsets: ["latin"],
@@ -85,15 +72,6 @@ const outfit = Outfit({
   weight: ["800"],
   display: "swap",
   variable: "--font-outfit",
-});
-
-/** Cinta de Video exclusivos (diseño 2): BBH Bogle. */
-/** Menú del rail kill-blue (diseño 2). */
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  display: "swap",
-  variable: "--font-roboto",
 });
 
 const bbhBogle = BBH_Bogle({
@@ -146,12 +124,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${blackHanSans.variable} ${barlowCondensed.variable} ${oswald.variable} ${notoSansJp.variable} ${outfit.variable} ${bbhBogle.variable} ${changaOne.variable} ${roboto.variable} ${archivoBlack.variable} ${lexend.variable} h-full antialiased`}
+      className={`${inter.variable} ${barlowCondensed.variable} ${oswald.variable} ${outfit.variable} ${bbhBogle.variable} ${changaOne.variable} ${archivoBlack.variable} ${lexend.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <JsonLd data={siteJsonLd()} />
         <LangProvider>
-          <LangSwitcher />
-          {children}
+          <CookieConsentProvider>
+            <LangSwitcher />
+            {children}
+            <ConsentAnalytics />
+          </CookieConsentProvider>
         </LangProvider>
       </body>
     </html>

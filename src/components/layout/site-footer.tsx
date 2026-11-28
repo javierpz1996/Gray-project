@@ -122,6 +122,18 @@ export function SiteFooter() {
           >
             {t("Documentos")}
           </Link>
+          <Link
+            href="/recursos"
+            className="underline-offset-4 transition-colors duration-150 ease-out hover:text-fg hover:underline"
+          >
+            {t("Recursos")}
+          </Link>
+          <Link
+            href="/cookies"
+            className="underline-offset-4 transition-colors duration-150 ease-out hover:text-fg hover:underline"
+          >
+            Cookies
+          </Link>
         </nav>
       </div>
 

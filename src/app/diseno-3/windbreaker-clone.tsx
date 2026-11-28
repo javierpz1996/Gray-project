@@ -11,6 +11,7 @@ import {
   renderExclusiveVideos,
   syncExclusiveVideoPlay,
 } from "./exclusive-videos-render";
+import type { BookPublic } from "@/content/books";
 import type { NewsBannerPublic } from "@/content/news-banners";
 import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
 import { LandsideSection } from "./landside-section";
@@ -45,7 +46,22 @@ const BODY_STATES = [
  * Réplica estática de windbreaker-anime.com.
  * El marcado y los estilos se extraen del sitio original y se aíslan bajo `.wb3`.
  */
-export function WindbreakerClone() {
+type HomeHeroConfig = {
+  youtubeId: string | null;
+  hasVideoFile: boolean;
+};
+
+export function WindbreakerClone({
+  news = [],
+  videos = [],
+  books = [],
+  hero = { youtubeId: null, hasVideoFile: false },
+}: {
+  news?: NewsBannerPublic[];
+  videos?: ExclusiveVideoPublic[];
+  books?: BookPublic[];
+  hero?: HomeHeroConfig;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useSmoothScroll();
   const { lang, setLang } = useLang();
@@ -57,78 +73,24 @@ export function WindbreakerClone() {
     setLandsideSlot(document.getElementById("wb3-landside-slot"));
   }, []);
 
-  /* Novedades: el panel manda. Si hay banners propios se pintan encima del
-     marcado estático; si la lista está vacía se dejan los tres de serie. */
+  /* Novedades: llegan del servidor. Si la lista está vacía se dejan las de
+     serie que ya vienen en el marcado estático. */
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || news.length === 0) return;
     const track = root.querySelector<HTMLElement>(".wb3-news__track");
     if (!track) return;
-
-    const controller = new AbortController();
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/news-banners", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const data = (await response.json()) as {
-          banners?: NewsBannerPublic[];
-        };
-        if (cancelled || !Array.isArray(data.banners) || data.banners.length === 0) {
-          return;
-        }
-        renderNewsBanners(track, data.banners);
-      } catch {
-        /* Sin conexión o panel sin configurar: se quedan los banners de serie. */
-      }
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, []);
+    renderNewsBanners(track, news);
+  }, [news]);
 
   /* Videos exclusivos: mismo patrón que Novedades. */
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    if (!root || videos.length === 0) return;
     const carousel = root.querySelector<HTMLElement>(".wb3-vc");
     if (!carousel) return;
-
-    const controller = new AbortController();
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/exclusive-videos", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        if (!response.ok) return;
-        const data = (await response.json()) as {
-          videos?: ExclusiveVideoPublic[];
-        };
-        if (cancelled || !Array.isArray(data.videos) || data.videos.length === 0) {
-          return;
-        }
-        renderExclusiveVideos(carousel, data.videos);
-      } catch {
-        /* Sin conexión o panel sin configurar: se queda el carrusel estático. */
-      }
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, []);
+    renderExclusiveVideos(carousel, videos);
+  }, [videos]);
 
   /* Fondo blanco del documento: Safari tiñe la barra superior con él. */
   useLayoutEffect(() => {
@@ -488,37 +450,63 @@ export function WindbreakerClone() {
     if (!root) return;
     let closeTimer = 0;
     let previousOverflow = "";
+    let previousFocus: HTMLElement | null = null;
+
+    const menuButton = root.querySelector<HTMLElement>(".js-menu");
+    const nav = root.querySelector<HTMLElement>(".l-nav");
+    if (nav) nav.id = nav.id || "wb3-menu";
+    if (menuButton) {
+      menuButton.setAttribute("aria-controls", "wb3-menu");
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Abrir menú");
+    }
 
     const openMenu = () => {
       window.clearTimeout(closeTimer);
+      previousFocus =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
       const chara = root.querySelector(".l-nav__bg-chara");
       chara?.setAttribute("data-chara", String(1 + Math.floor(Math.random() * 6)));
       root.classList.add("is-menu-show");
-      window.requestAnimationFrame(() => root.classList.add("is-menu-open"));
+      menuButton?.setAttribute("aria-expanded", "true");
+      menuButton?.setAttribute("aria-label", "Cerrar menú");
+      window.requestAnimationFrame(() => {
+        root.classList.add("is-menu-open");
+        window.requestAnimationFrame(() => {
+          nav?.querySelector<HTMLElement>(".l-nav_page__link")?.focus();
+        });
+      });
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       lenisRef.current?.stop();
     };
 
-    const closeMenu = () => {
+    const closeMenu = (restoreFocus = false) => {
       root.classList.remove("is-menu-open");
+      menuButton?.setAttribute("aria-expanded", "false");
+      menuButton?.setAttribute("aria-label", "Abrir menú");
       closeTimer = window.setTimeout(() => {
         root.classList.remove("is-menu-show");
         document.body.style.overflow = previousOverflow;
         lenisRef.current?.start();
+        if (restoreFocus) {
+          (previousFocus ?? menuButton)?.focus({ preventScroll: true });
+        }
       }, 850);
     };
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      const menuButton = target.closest(".js-menu");
-      if (menuButton) {
-        if (root.classList.contains("is-menu-open")) closeMenu();
+      const clickedMenuButton = target.closest(".js-menu");
+      if (clickedMenuButton) {
+        if (root.classList.contains("is-menu-open")) closeMenu(true);
         else openMenu();
         return;
       }
 
-      if (target.closest(".js-menu-close")) closeMenu();
+      if (target.closest(".js-menu-close")) closeMenu(true);
 
       const vcNext = target.closest<HTMLElement>("[data-vc-next]");
       const vcPrev = target.closest<HTMLElement>("[data-vc-prev]");
@@ -637,7 +625,7 @@ export function WindbreakerClone() {
         } else {
           target.scrollIntoView({ behavior: "smooth", block: "start" });
         }
-        closeMenu();
+        closeMenu(true);
         return;
       }
 
@@ -652,12 +640,35 @@ export function WindbreakerClone() {
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeMenu();
+        closeMenu(true);
         const modal = root.querySelector(".wb3-modal");
         if (modal) {
           modal.remove();
           lenisRef.current?.start();
         }
+      }
+
+      if (event.key !== "Tab" || !root.classList.contains("is-menu-open")) {
+        return;
+      }
+
+      const focusables = nav
+        ? Array.from(
+            nav.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((element) => element.offsetParent !== null)
+        : [];
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -680,8 +691,10 @@ export function WindbreakerClone() {
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: WINDBREAKER_HTML }}
       />
-      <WindbreakerHeroVideo />
-      {landsideSlot ? createPortal(<LandsideSection />, landsideSlot) : null}
+      <WindbreakerHeroVideo config={hero} />
+      {landsideSlot ? (
+        createPortal(<LandsideSection initialBooks={books} />, landsideSlot)
+      ) : null}
       <Diseno3Footer variant="split" />
     </div>
   );

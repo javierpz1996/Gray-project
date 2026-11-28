@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readNewsBanners } from "@/lib/news-banners";
 import type { NewsBannerPublic } from "@/content/news-banners";
+import { PUBLIC_CACHE } from "@/lib/api-cache";
 
 /** Lista viva de los banners de Novedades para la home. */
 export async function GET() {
@@ -19,6 +20,6 @@ export async function GET() {
 
   return NextResponse.json(
     { banners: payload },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": PUBLIC_CACHE } },
   );
 }

@@ -1416,3 +1416,95 @@
     --ls-card-w: clamp(200px, 55vw, 240px);
   }
 }
+
+/* Sección Libros: fondo oscuro con texto claro. La boleta del libro sigue
+   siendo blanca con letras negras. */
+.wb3 .wb3-ls {
+  background: #1e1e22;
+  color: #fff;
+}
+
+.wb3 .wb3-ls__intro-title,
+.wb3 .wb3-ls__title {
+  color: #fff;
+}
+
+.wb3 .wb3-ls__intro-text {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.wb3 .wb3-ls__intro-mark {
+  background: #fff;
+  color: #000;
+}
+
+.wb3 .wb3-ls__route,
+.wb3 .wb3-ls__kicker,
+.wb3 .wb3-ls__note,
+.wb3 .wb3-ls__hint,
+.wb3 .wb3-ls__grid-styles-label {
+  color: rgb(255 255 255 / 0.6);
+}
+
+/* La ficha blanca no hereda el texto claro de la sección. */
+.wb3 .wb3-ls .wb3-ls__tag {
+  background: #fff;
+  color: #000;
+}
+
+/* Reveal de LIBROS al entrar en viewport, como Videos exclusivos. */
+.wb3 .wb3-ls__intro.js-reveal .wb3-ls__intro-letter,
+.wb3 .wb3-ls__intro.js-reveal .wb3-ls__intro-text {
+  opacity: 0;
+  transform: translateX(-1.875rem);
+}
+
+.wb3 .wb3-ls__intro-letter {
+  display: inline-block;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter,
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-text {
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.3s,
+    transform 0.3s cubic-bezier(0, 0.55, 0.45, 1);
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(1) {
+  transition-delay: 0.05s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(2) {
+  transition-delay: 0.10s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(3) {
+  transition-delay: 0.15s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(4) {
+  transition-delay: 0.20s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(5) {
+  transition-delay: 0.25s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-letter:nth-child(6) {
+  transition-delay: 0.30s;
+}
+
+.wb3 .wb3-ls__intro.js-reveal.is-active .wb3-ls__intro-text {
+  transition-delay: 0.36s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb3 .wb3-ls__intro.js-reveal .wb3-ls__intro-letter,
+  .wb3 .wb3-ls__intro.js-reveal .wb3-ls__intro-text {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
