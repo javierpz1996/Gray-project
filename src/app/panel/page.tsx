@@ -15,7 +15,7 @@ import {
 import { booksReady, readBooks } from "@/lib/books";
 import { promotionsReady, readPromotions } from "@/lib/promotion";
 import { readResources, resourcesReady as resourcesTableReady } from "@/lib/resources";
-import { isPanelAdmin } from "@/lib/panel-admin-session";
+import { isPanelAdmin, panelPasswordEnabled } from "@/lib/panel-admin-session";
 import { enterPanel, leavePanel } from "./actions";
 import { PanelHome } from "./panel-home";
 import "./panel.css";
@@ -59,24 +59,29 @@ async function PanelScreen({
         </div>
 
         <form action={enterPanel} className="pnl-login__form">
-          <p className="pnl-kicker">Acceso privado</p>
+          <p className="pnl-kicker">
+            {panelPasswordEnabled ? "Acceso privado" : "Acceso al panel"}
+          </p>
           <h1>Entrar al panel</h1>
           <p className="pnl-login__lead">
-            Cambia las imágenes y el vídeo del hero de la página principal.
+            Editá el contenido del sitio: portada, novedades, libros,
+            promociones y recursos.
           </p>
 
-          <label className="pnl-field">
-            <span>Contraseña</span>
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              required
-            />
-          </label>
+          {panelPasswordEnabled ? (
+            <label className="pnl-field">
+              <span>Contraseña</span>
+              <input
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+              />
+            </label>
+          ) : null}
 
           {error ? (
             <p className="pnl-notice pnl-notice--error" role="alert">
