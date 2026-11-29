@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 const COOKIE = "panel_admin";
 
@@ -7,6 +7,16 @@ function expectedToken(): string | null {
   const password = process.env.ADMIN_PASSWORD;
   if (!password) return null;
   return createHmac("sha256", password).update("panel-admin").digest("hex");
+}
+
+/**
+ * La cookie debe ser `secure` solo cuando la petición llega por HTTPS.
+ * Atarla a NODE_ENV rompía el acceso al probar el build por IP local (http).
+ */
+async function isHttps(): Promise<boolean> {
+  const store = await headers();
+  const proto = store.get("x-forwarded-proto");
+  return proto === "https";
 }
 
 export async function isPanelAdmin(): Promise<boolean> {
@@ -27,7 +37,7 @@ export async function openPanelAdminSession(): Promise<void> {
   jar.set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: await isHttps(),
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });

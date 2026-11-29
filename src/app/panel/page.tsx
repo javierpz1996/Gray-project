@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 const errors: Record<string, string> = {
-  clave: "La contraseña no coincide.",
+  clave: "La contraseña no coincide. Revisá mayúsculas/minúsculas.",
   config: "Falta ADMIN_PASSWORD en el entorno.",
 };
 
@@ -71,6 +71,9 @@ async function PanelScreen({
               name="password"
               type="password"
               autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
             />
           </label>

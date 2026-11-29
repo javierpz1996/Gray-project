@@ -110,7 +110,9 @@ function revalidateHome() {
 }
 
 export async function enterPanel(formData: FormData) {
-  const password = String(formData.get("password") ?? "");
+  // Los teclados móviles y los gestores de contraseñas suelen añadir
+  // espacios al final; no deben invalidar el acceso.
+  const password = String(formData.get("password") ?? "").trim();
   if (!process.env.ADMIN_PASSWORD) redirect("/panel?error=config");
   if (!passwordMatches(password)) redirect("/panel?error=clave");
   await openPanelAdminSession();
