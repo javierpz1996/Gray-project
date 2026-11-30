@@ -108,6 +108,37 @@ caliente, ~2.3 s en frío) en vez de PPR estático.
 
 ---
 
+## CI/CD — Workers Builds
+
+Estado: **repo listo, conexión pendiente en el dashboard** (requiere OAuth de
+GitHub, solo la puede hacer el dueño de la cuenta).
+
+Pasos:
+
+1. Workers & Pages → Worker `grayby` → **Settings** → **Builds** → **Connect**.
+2. Autorizar GitHub y elegir `javierpz1996/Gray-project`, rama `main`.
+3. Build settings:
+   - Build command: `pnpm exec opennextjs-cloudflare build`
+   - Deploy command: `OPEN_NEXT_DEPLOY=true pnpm exec wrangler deploy`
+   - Preview command: `OPEN_NEXT_DEPLOY=true pnpm exec wrangler versions upload`
+   - Root directory: `/`
+4. Build variables:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NODE_VERSION=24`
+5. Save and Deploy.
+
+Notas:
+
+- El `name` de `wrangler.jsonc` (`grayby`) debe coincidir con el Worker del
+  dashboard o el build falla.
+- `OPEN_NEXT_DEPLOY=true` evita el pre-poblado de R2 que falla en local; en CI
+  probablemente funcionaría sin él, pero es más determinista.
+- Los secretos de runtime (`SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`) ya están en
+  el Worker y no se tocan desde Builds.
+
+---
+
 ## Decisiones tomadas
 
 | Tema | Decisión |
