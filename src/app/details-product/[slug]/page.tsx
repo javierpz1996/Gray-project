@@ -6,9 +6,6 @@ import { site } from "@/config/site";
 import { JsonLd, bookJsonLd } from "@/components/seo/json-ld";
 import { DetailsProductView } from "../details-product-d3";
 
-/** La ficha lee el libro de Supabase: puede bloquear la navegación. */
-export const instant = false;
-
 function DetailFallback() {
   return <div className="min-h-[50dvh] bg-canvas" aria-hidden="true" />;
 }
@@ -50,6 +47,8 @@ export async function generateMetadata({
     },
   };
 }
+
+export const revalidate = 60;
 
 export default async function BookDetailPage({
   params,

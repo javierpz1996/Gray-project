@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
   images: {
+    // Cloudflare no tiene `sharp`; se sirven los originales.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -17,7 +19,6 @@ const nextConfig: NextConfig = {
     },
     proxyClientMaxBodySize: "34mb",
   },
-  partialPrefetching: true,
   async headers() {
     return [
       {
@@ -57,3 +58,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+initOpenNextCloudflareForDev();

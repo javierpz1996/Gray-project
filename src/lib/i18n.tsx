@@ -219,16 +219,8 @@ export const EN_UI: Record<string, string> = {
   Idioma: "Language",
   "Pago único": "One-time payment",
   "Comprar ahora": "Buy now",
-  "El checkout todavía no está configurado para este libro.":
-    "Checkout is not configured for this book yet.",
-  "Pago seguro procesado por Dodo Payments. Los impuestos se calculan según tu país.":
-    "Secure payment processed by Dodo Payments. Taxes are calculated for your country.",
-  "Al terminar recibirás el PDF en el email que uses al pagar. Si lo perdés, podés volver a descargarlo desde el portal de clientes de Dodo.":
-    "When you finish, you’ll receive the PDF at the email you use to pay. If you lose it, you can download it again from the Dodo customer portal.",
   "Pago completado": "Payment complete",
   "Gracias por tu compra": "Thanks for your purchase",
-  "Te enviamos el PDF al email que usaste en el checkout. Si no lo ves en tu bandeja de entrada, revisá spam o abrí el portal de clientes de Dodo Payments para volver a descargarlo.":
-    "We sent the PDF to the email you used at checkout. If you don’t see it in your inbox, check spam or open the Dodo Payments customer portal to download it again.",
   "Volver al inicio": "Back to home",
   "Ver los libros": "See the books",
   Checkout: "Checkout",

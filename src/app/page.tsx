@@ -16,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 /** Home del proyecto: Diseño 3. */
+export const revalidate = 60;
+
 export default async function Page() {
   const { news, videos, books, hero, promos } = await getHomeData();
 

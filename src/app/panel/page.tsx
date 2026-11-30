@@ -25,9 +25,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** El panel depende de la sesión: puede bloquear la navegación. */
-export const instant = false;
-
 const errors: Record<string, string> = {
   clave: "La contraseña no coincide. Revisá mayúsculas/minúsculas.",
   config: "Falta ADMIN_PASSWORD en el entorno.",

@@ -5,9 +5,6 @@ import { resourceCoverSrc } from "@/content/resources";
 import { readResourceBySlug } from "@/lib/resources";
 import { RecursoView } from "./recurso-view";
 
-/** El recurso vive en Supabase: puede bloquear la navegación. */
-export const instant = false;
-
 export async function generateMetadata({
   params,
 }: {
@@ -43,6 +40,8 @@ export async function generateMetadata({
     },
   };
 }
+
+export const revalidate = 60;
 
 export default async function RecursoPage({
   params,

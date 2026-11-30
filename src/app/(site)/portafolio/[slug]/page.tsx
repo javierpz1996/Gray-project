@@ -12,9 +12,6 @@ export function generateStaticParams() {
   return piezas.map((pieza) => ({ slug: pieza.slug }));
 }
 
-/** La ficha depende del slug: puede bloquearse la navegación. */
-export const instant = false;
-
 type Props = PageProps<"/portafolio/[slug]">;
 
 export async function generateMetadata({

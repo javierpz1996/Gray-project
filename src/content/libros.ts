@@ -39,7 +39,6 @@ export type Libro = {
   readonly consultaIndiceHref?: string;
   readonly precio?: LibroPrecio;
   readonly galeria: readonly LibroGaleriaImagen[];
-  readonly comprarHref: string;
 };
 
 export const librosSection = {
@@ -79,11 +78,6 @@ function comprarMailto(titulo: string): string {
   return `mailto:${site.email}?subject=${subject}`;
 }
 
-/** Página de revisión y pago de un libro. */
-export function checkoutHref(slug: string): string {
-  return `/checkout/${slug}`;
-}
-
 const PRECIO_APUNTE: LibroPrecio = {
   ars: "$6.500 ARS",
   usd: "$17,55 USD",
@@ -109,7 +103,6 @@ function fichaApuntePdf(
   titulo: string,
   paginas: number,
   contenido: readonly string[],
-  slug: string,
   precio: LibroPrecio = PRECIO_APUNTE,
 ): Pick<
   Libro,
@@ -123,7 +116,6 @@ function fichaApuntePdf(
   | "consultaIndice"
   | "consultaIndiceHref"
   | "precio"
-  | "comprarHref"
 > {
   return {
     eyebrow: `PDF Nº${numero}`,
@@ -136,7 +128,6 @@ function fichaApuntePdf(
     consultaIndice: CONSULTA_INDICE,
     consultaIndiceHref: comprarMailto(`PDF Nº${numero} — Índice de contenido: ${titulo}`),
     precio,
-    comprarHref: checkoutHref(slug),
   };
 }
 
@@ -176,7 +167,6 @@ export const libroEdicionCompleta: Libro = {
     "Edición completa — Índice de contenido: Fundamentos del dibujo",
   ),
   precio: PRECIO_COMPLETO,
-  comprarHref: checkoutHref("fundamentos-dibujo"),
   galeria: galeriaDesdePortada(
     "/media/libros/completo.jpg",
     "Portada — Fundamentos del dibujo",
@@ -199,7 +189,7 @@ export const librosTemas: readonly Libro[] = [
       "Esfera, cubo y cilindro",
       "Luz sobre formas simples",
       "Del boceto geométrico a la ilustración",
-    ], "formas-espacio-3d"),
+    ]),
     galeria: galeriaDesdePortada(
       "/media/libros/tema-1.jpg",
       "Portada — Las formas en el espacio 3D",
@@ -220,7 +210,7 @@ export const librosTemas: readonly Libro[] = [
       "Tórax y caja pélvica",
       "Extremidades simplificadas",
       "Figura en movimiento",
-    ], "anatomia-constructiva"),
+    ]),
     galeria: galeriaDesdePortada(
       "/media/libros/tema-2.jpg",
       "Portada — Anatomía constructiva",
@@ -241,7 +231,7 @@ export const librosTemas: readonly Libro[] = [
       "Boceto rápido y repaso",
       "Referencia y memoria visual",
       "Ejercicios diarios sugeridos",
-    ], "apunte-dibujo"),
+    ]),
     galeria: galeriaDesdePortada(
       "/media/libros/tema-3.jpg",
       "Portada — Apunte de dibujo",
@@ -262,7 +252,7 @@ export const librosTemas: readonly Libro[] = [
       "Construcción frente, perfil, 3/4",
       "Los planos del rostro",
       "Volumetría, esquemas constructivos",
-    ], "rostro-proporciones"),
+    ]),
     indiceDetallado: indiceRostroProporciones,
     galeria: galeriaDesdePortada(
       "/media/libros/tema-4.jpg",

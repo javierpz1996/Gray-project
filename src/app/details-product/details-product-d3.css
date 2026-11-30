@@ -1146,6 +1146,14 @@
   color: #fff;
 }
 
+.d3p-btn:disabled,
+.d3p-btn:disabled:hover {
+  background: #fff;
+  color: #000;
+  opacity: 0.45;
+  cursor: default;
+}
+
 .d3p__empty {
   display: grid;
   place-items: center;

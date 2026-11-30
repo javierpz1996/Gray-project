@@ -1,7 +1,6 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { track } from "@vercel/analytics";
 import { useEffect, useState } from "react";
 import { useLayoutEffect } from "react";
 import {
@@ -145,7 +144,6 @@ type TemaVista = {
   descripcion: string;
   imagen: string;
   precio?: { readonly ars: string; readonly usd: string };
-  comprarHref: string;
 };
 
 /** Lista de temas a la izquierda y ficha del tema elegido a la derecha. */
@@ -372,7 +370,6 @@ export type BookDetailData = {
     topics: string[];
     priceArs: string;
     priceUsd: string;
-    checkoutUrl: string;
     image: { type: "image" | "video"; src: string } | null;
   };
 };
@@ -397,7 +394,6 @@ export function DetailsProductView({
     descripcion: tema.descripcion,
     imagen: tema.imagen,
     precio: tema.precio,
-    comprarHref: tema.comprarHref,
   }));
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
@@ -523,9 +519,6 @@ export function DetailsProductView({
   const endPriceUsd = initialBook
     ? end?.priceUsd ?? ""
     : completo.precio?.usd ?? "";
-  const endBuyHref = initialBook
-    ? end?.checkoutUrl ?? ""
-    : completo.comprarHref;
 
   return (
     <div className="d3p">
@@ -678,20 +671,10 @@ export function DetailsProductView({
                   <span>{endPriceUsd}</span>
                 </p>
               ) : null}
-              {endBuyHref ? (
-                <a
-                  className="d3p-btn"
-                  href={endBuyHref}
-                  onClick={() =>
-                    track("begin_checkout", {
-                      book: initialBook?.slug ?? libro?.slug ?? "",
-                    })
-                  }
-                >
-                  {t("Comprar libro completo")}
-                  <span aria-hidden>→</span>
-                </a>
-              ) : null}
+              <button type="button" className="d3p-btn" disabled>
+                {t("Comprar libro completo")}
+                <span aria-hidden>→</span>
+              </button>
             </div>
 
             {!initialBook ? (

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   homeHeroExtension,
@@ -101,11 +101,6 @@ export type PanelResult = { ok: true } | { ok: false; message: string };
  * guardan contenido para que el panel y la home queden al día al instante.
  */
 function revalidateHome() {
-  updateTag("home:news");
-  updateTag("home:videos");
-  updateTag("home:books");
-  updateTag("home:hero");
-  updateTag("home:promos");
   revalidatePath("/");
   revalidatePath("/panel");
 }
@@ -556,7 +551,6 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   const endDescription = String(formData.get("endDescription") ?? "").trim();
   const endPriceArs = String(formData.get("endPriceArs") ?? "").trim();
   const endPriceUsd = String(formData.get("endPriceUsd") ?? "").trim();
-  const endCheckoutUrl = String(formData.get("endCheckoutUrl") ?? "").trim();
 
   if (title.length > bookTitleMax) {
     return {
@@ -584,15 +578,6 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   }
   if (endPriceArs.length > 40 || endPriceUsd.length > 40) {
     return { ok: false, message: "El precio del slide 3 es demasiado largo." };
-  }
-  if (endCheckoutUrl.length > bookUrlMax) {
-    return { ok: false, message: "El link de pago es demasiado largo." };
-  }
-  if (endCheckoutUrl && !/^https:\/\//i.test(endCheckoutUrl)) {
-    return {
-      ok: false,
-      message: "El link de pago de Dodo debe empezar por https://",
-    };
   }
 
   let rawEndTopics: unknown = [];
@@ -779,7 +764,6 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endTopics,
       endPriceArs,
       endPriceUsd,
-      endCheckoutUrl,
       endImage,
       image,
     });

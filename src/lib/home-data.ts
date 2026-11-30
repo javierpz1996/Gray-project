@@ -1,4 +1,3 @@
-import { cacheLife, cacheTag } from "next/cache";
 import { readBooks } from "@/lib/books";
 import {
   readExclusiveVideos,
@@ -12,13 +11,7 @@ import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
 import type { NewsBannerPublic } from "@/content/news-banners";
 import { promotionImageUrl, type PromotionPublic } from "@/content/promotion";
 
-const LIFE = "minutes";
-
 export async function getHomeNews(): Promise<NewsBannerPublic[]> {
-  "use cache";
-  cacheLife(LIFE);
-  cacheTag("home:news");
-
   const banners = await readNewsBanners();
   return banners.map((banner) => ({
     id: banner.id,
@@ -34,10 +27,6 @@ export async function getHomeNews(): Promise<NewsBannerPublic[]> {
 }
 
 export async function getHomeVideos(): Promise<ExclusiveVideoPublic[]> {
-  "use cache";
-  cacheLife(LIFE);
-  cacheTag("home:videos");
-
   const videos = await readExclusiveVideos();
   const payload: ExclusiveVideoPublic[] = [];
 
@@ -64,10 +53,6 @@ export async function getHomeVideos(): Promise<ExclusiveVideoPublic[]> {
 }
 
 export async function getHomeBooks(): Promise<BookPublic[]> {
-  "use cache";
-  cacheLife(LIFE);
-  cacheTag("home:books");
-
   const books = await readBooks();
   return books
     .map((book) => {
@@ -101,10 +86,6 @@ export async function getHomeHeroConfig(): Promise<{
   youtubeId: string | null;
   hasVideoFile: boolean;
 }> {
-  "use cache";
-  cacheLife(LIFE);
-  cacheTag("home:hero");
-
   const [youtube, hasVideoFile] = await Promise.all([
     readHomeHeroYoutube(),
     homeHeroMediaExists("video"),
@@ -117,10 +98,6 @@ export async function getHomeHeroConfig(): Promise<{
 }
 
 export async function getHomePromos(): Promise<PromotionPublic[]> {
-  "use cache";
-  cacheLife(LIFE);
-  cacheTag("home:promos");
-
   const promos = await readPromotions();
   return promos
     .filter(

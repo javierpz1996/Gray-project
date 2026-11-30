@@ -14,10 +14,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Depende de `searchParams`: puede bloquear la navegación. */
-export const instant = false;
-
-/** Pantalla posterior al pago (success URL de los links de Dodo). */
+/** Pantalla posterior al pago (success URL del checkout). */
 export default async function GraciasPage({
   searchParams,
 }: PageProps<"/gracias">) {
@@ -53,8 +50,8 @@ export default async function GraciasPage({
           {bookTitle
             ? `Te enviamos “${bookTitle}” al email que usaste en el checkout.`
             : "Te enviamos el libro al email que usaste en el checkout."}{" "}
-          Si no lo ves en tu bandeja de entrada, revisá spam o abrí el portal de
-          clientes de Dodo Payments para volver a descargarlo.
+          Si no lo ves en tu bandeja de entrada, revisá spam o escribime por
+          redes sociales.
         </p>
 
         <div className="d3-404__actions">

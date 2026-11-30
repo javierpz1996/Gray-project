@@ -79,7 +79,6 @@ type BookRow = {
   end_topics: unknown;
   end_price_ars: string | null;
   end_price_usd: string | null;
-  end_checkout_url: string | null;
   updated_at: string;
 };
 
@@ -120,7 +119,6 @@ export type BookSaveInput = {
   endTopics: string[];
   endPriceArs: string;
   endPriceUsd: string;
-  endCheckoutUrl: string;
   endImage: BookMediaSaveInput | null;
   image?: { bytes: Buffer; extension: string } | null;
 };
@@ -198,7 +196,6 @@ function toRecord(
         : [],
       priceArs: String(row.end_price_ars ?? ""),
       priceUsd: String(row.end_price_usd ?? ""),
-      checkoutUrl: String(row.end_checkout_url ?? ""),
       image: endImage ? toMedia(endImage) : null,
     },
     updatedAt: String(row.updated_at ?? ""),
@@ -209,7 +206,7 @@ async function fetchBooks(): Promise<BookRecord[]> {
   if (!process.env.SUPABASE_SECRET_KEY) return [];
   const supabase = createSupabaseAdmin();
   const fullSelect =
-    "id, slug, title, detail, detail_title, detail_subtitle, image_url, content_type, code, note, price, discount, vertical, topics, end_eyebrow, end_title, end_description, end_topics, end_price_ars, end_price_usd, end_checkout_url, updated_at";
+    "id, slug, title, detail, detail_title, detail_subtitle, image_url, content_type, code, note, price, discount, vertical, topics, end_eyebrow, end_title, end_description, end_topics, end_price_ars, end_price_usd, updated_at";
   let response = await supabase
     .from(BOOKS)
     .select(fullSelect)
@@ -475,7 +472,6 @@ export async function saveBook(
     end_topics: endTopics,
     end_price_ars: String(input.endPriceArs ?? "").trim().slice(0, 40),
     end_price_usd: String(input.endPriceUsd ?? "").trim().slice(0, 40),
-    end_checkout_url: bookCoverUrl(String(input.endCheckoutUrl ?? "")),
     updated_at: new Date().toISOString(),
   };
 

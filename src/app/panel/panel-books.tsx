@@ -347,9 +347,6 @@ function BookCard({
   const [endTopics, setEndTopics] = useState<string[]>(item.end.topics);
   const [endPriceArs, setEndPriceArs] = useState(item.end.priceArs);
   const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
-  const [endCheckoutUrl, setEndCheckoutUrl] = useState(
-    item.end.checkoutUrl,
-  );
   const [endImage, setEndImage] = useState<MediaDraft | null>(
     mediaDraft(item.end.image, "endImage"),
   );
@@ -506,7 +503,6 @@ function BookCard({
     formData.set("endDescription", endDescription);
     formData.set("endPriceArs", endPriceArs);
     formData.set("endPriceUsd", endPriceUsd);
-    formData.set("endCheckoutUrl", endCheckoutUrl);
     formData.set("endTopics", JSON.stringify(endTopics));
     if (coverFile) formData.set("file", coverFile);
     appendMediaFiles(formData);
@@ -579,7 +575,6 @@ function BookCard({
           topics: endTopics,
           priceArs: endPriceArs,
           priceUsd: endPriceUsd,
-          checkoutUrl: endCheckoutUrl,
         },
       });
       setNotice({ tone: "ok", text: "Libro guardado." });
@@ -1145,23 +1140,6 @@ function BookCard({
                 </label>
               </div>
 
-              <label className="pnl-field">
-                <span>Link de pago (Dodo)</span>
-                <input
-                  name="endCheckoutUrl"
-                  value={endCheckoutUrl}
-                  onChange={(event) => setEndCheckoutUrl(event.target.value)}
-                  maxLength={1000}
-                  placeholder="https://checkout.dodopayments.com/…"
-                  spellCheck={false}
-                />
-              </label>
-              <p className="pnl-hint">
-                Pegá el link de pago de este libro. En Dodo, configurá el
-                success URL como https://tudominio.com/gracias?libro=SLUG y el
-                cancel URL de vuelta a la ficha.
-              </p>
-
               <div className="pnl-books__end-topics">
                 <span className="pnl-media__label">Temas incluidos</span>
                 <div className="pnl-books__chips">
@@ -1341,7 +1319,6 @@ function createDraft(key: string): Item {
       topics: [],
       priceArs: "",
       priceUsd: "",
-      checkoutUrl: "",
       image: null,
     },
     updatedAt: "",

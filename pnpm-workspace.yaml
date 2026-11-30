@@ -1,5 +1,7 @@
 allowBuilds:
+  esbuild: true
   sharp: false
   unrs-resolver: false
+  workerd: true
 minimumReleaseAgeExclude:
   - firecrawl-cli@1.28.0
