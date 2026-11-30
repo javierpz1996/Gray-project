@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Home del proyecto: Diseño 3. */
-export const revalidate = 60;
+/** Home del proyecto: Diseño 3. Se renderiza por petición: los datos viven en Supabase. */
+export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const { news, videos, books, hero, promos } = await getHomeData();
