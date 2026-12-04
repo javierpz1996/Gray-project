@@ -337,6 +337,7 @@ export function ResourceEditor({ initial, onSaved, onCancel }: Props) {
     setSaved({ id: result.id, slug: result.slug });
     setSlug(result.slug);
     setSlugTouched(true);
+    if (coverFile && coverInput.current) coverInput.current.value = "";
     setCoverFile(null);
     setKeepCover(keepCover || Boolean(coverFile));
     if (coverPreview) {

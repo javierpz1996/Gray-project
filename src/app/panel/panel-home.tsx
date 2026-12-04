@@ -1,17 +1,22 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import type { NewsBannerRecord } from "@/content/news-banners";
 import type { ExclusiveVideoRecord } from "@/content/exclusive-videos";
 import type { BookRecord } from "@/content/books";
 import type { PromotionRecord } from "@/content/promotion";
 import type { ResourceRecord } from "@/content/resources";
+import type {
+  SiteMediaVersions,
+  SiteSettings,
+} from "@/content/site-settings";
 import { PanelNews } from "./panel-news";
 import { PanelVideos } from "./panel-videos";
 import { PanelBooks } from "./panel-books";
 import { PanelPromos } from "./panel-promos";
 import { PanelResources } from "./panel-resources";
+import { PanelSettings } from "./panel-settings";
 import {
   DEFAULT_HERO_YOUTUBE_ID,
   homeHeroMediaLabels,
@@ -35,6 +40,7 @@ function MediaCard({
   note?: string;
 }) {
   const inputId = useId();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(revision);
   const [notice, setNotice] = useState<Notice>(null);
   const [pending, setPending] = useState(false);
@@ -48,6 +54,7 @@ function MediaCard({
     if (result.ok) {
       setVersion(String(Date.now()));
       setNotice({ tone: "ok", text: "Guardado." });
+      if (fileRef.current) fileRef.current.value = "";
     } else {
       setNotice({ tone: "error", text: result.message });
     }
@@ -72,6 +79,7 @@ function MediaCard({
             <span>Cambiar imagen</span>
             <input
               id={inputId}
+              ref={fileRef}
               name="file"
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -111,6 +119,7 @@ function VideoCard({
 }) {
   const fileInputId = useId();
   const youtubeInputId = useId();
+  const videoFileRef = useRef<HTMLInputElement>(null);
   const [hasVideo, setHasVideo] = useState(hasVideoFile);
   const [youtube, setYoutube] = useState(
     youtubeUrl || `https://youtu.be/${DEFAULT_HERO_YOUTUBE_ID}`,
@@ -140,6 +149,7 @@ function VideoCard({
       setHasVideo(true);
       setVersion(String(Date.now()));
       setNotice({ tone: "ok", text: "Vídeo guardado." });
+      if (videoFileRef.current) videoFileRef.current.value = "";
     } else {
       setNotice({ tone: "error", text: result.message });
     }
@@ -224,6 +234,7 @@ function VideoCard({
               <span>Subir vídeo</span>
               <input
                 id={fileInputId}
+                ref={videoFileRef}
                 name="file"
                 type="file"
                 accept="video/mp4,video/webm"
@@ -282,7 +293,8 @@ type PanelView =
   | "videos"
   | "libros"
   | "promos"
-  | "recursos";
+  | "recursos"
+  | "config";
 
 export function PanelHome({
   revision,
@@ -294,6 +306,10 @@ export function PanelHome({
   promos,
   resources,
   resourcesReady,
+  settings,
+  mediaVersions,
+  settingsReady,
+  mediaReady,
 }: {
   revision: string;
   youtubeUrl: string;
@@ -304,6 +320,10 @@ export function PanelHome({
   promos: PromotionRecord[];
   resources: ResourceRecord[];
   resourcesReady: boolean;
+  settings: SiteSettings;
+  mediaVersions: SiteMediaVersions;
+  settingsReady: boolean;
+  mediaReady: boolean;
 }) {
   const [view, setView] = useState<PanelView>("menu");
 
@@ -363,6 +383,13 @@ export function PanelHome({
         const live = resources.filter((item) => item.published).length;
         return `${live} de ${resources.length} ${resources.length === 1 ? "publicado" : "publicados"}`;
       })(),
+    },
+    {
+      id: "config",
+      tag: "07",
+      title: "Configuraciones",
+      text: "Títulos, fondos, imágenes del menú, Sobre mí y banners del footer.",
+      count: "Textos + imágenes",
     },
   ];
 
@@ -471,6 +498,15 @@ export function PanelHome({
       ) : view === "recursos" ? (
         <section className="pnl-section">
           <PanelResources initial={resources} ready={resourcesReady} />
+        </section>
+      ) : view === "config" ? (
+        <section className="pnl-section">
+          <PanelSettings
+            initial={settings}
+            mediaVersions={mediaVersions}
+            settingsReady={settingsReady}
+            mediaReady={mediaReady}
+          />
         </section>
       ) : (
         <section className="pnl-section">

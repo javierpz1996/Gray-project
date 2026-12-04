@@ -5,6 +5,7 @@ import {
 import { homeHeroMediaExists, readHomeHeroYoutube } from "@/lib/home-hero-store";
 import { readNewsBanners } from "@/lib/news-banners";
 import { readPromotions } from "@/lib/promotion";
+import { readSiteMediaVersions, readSiteSettings } from "@/lib/site-settings";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import type { BookPublic } from "@/content/books";
 import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
@@ -117,13 +118,16 @@ export async function getHomePromos(): Promise<PromotionPublic[]> {
 }
 
 export async function getHomeData() {
-  const [news, videos, books, hero, promos] = await Promise.all([
-    getHomeNews(),
-    getHomeVideos(),
-    getHomeBooks(),
-    getHomeHeroConfig(),
-    getHomePromos(),
-  ]);
+  const [news, videos, books, hero, promos, settings, mediaVersions] =
+    await Promise.all([
+      getHomeNews(),
+      getHomeVideos(),
+      getHomeBooks(),
+      getHomeHeroConfig(),
+      getHomePromos(),
+      readSiteSettings(),
+      readSiteMediaVersions(),
+    ]);
 
-  return { news, videos, books, hero, promos };
+  return { news, videos, books, hero, promos, settings, mediaVersions };
 }

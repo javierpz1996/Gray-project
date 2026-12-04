@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type Lenis from "lenis";
 import Swiper from "swiper";
@@ -14,7 +14,15 @@ import {
 import type { BookPublic } from "@/content/books";
 import type { NewsBannerPublic } from "@/content/news-banners";
 import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
+import {
+  siteMediaKeys,
+  siteSettingsDefaults,
+  type SiteMediaKey,
+  type SiteMediaVersions,
+  type SiteSettings,
+} from "@/content/site-settings";
 import { LandsideSection } from "./landside-section";
+import { AboutSection } from "./about-section";
 import { playPressSound } from "./click-sound";
 import { useSmoothScroll } from "./use-smooth-scroll";
 import { Diseno3Footer } from "./diseno-3-footer";
@@ -51,26 +59,98 @@ type HomeHeroConfig = {
   hasVideoFile: boolean;
 };
 
+function siteMediaUrl(key: SiteMediaKey, version?: string): string {
+  return `/api/site-media/${key}${
+    version ? `?v=${encodeURIComponent(version)}` : ""
+  }`;
+}
+
+/** Reemplaza un título animado por letras sin inyectar HTML. */
+function setLetterTitle(
+  element: Element | null,
+  title: string,
+  letterClass: string,
+) {
+  if (!element) return;
+  element.setAttribute("aria-label", title);
+  const nodes = Array.from(title).map((char) => {
+    const span = document.createElement("span");
+    span.className = letterClass;
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = char === " " ? "\u00a0" : char;
+    return span;
+  });
+  element.replaceChildren(...nodes);
+}
+
+function applySectionBackground(
+  element: Element | null,
+  color: string,
+  image: string | null,
+) {
+  if (!(element instanceof HTMLElement)) return;
+  element.style.backgroundColor = color || "";
+  element.style.backgroundImage = image ? `url("${image}")` : "";
+  element.style.backgroundSize = image ? "cover" : "";
+  element.style.backgroundPosition = image ? "center" : "";
+  element.style.backgroundRepeat = image ? "no-repeat" : "";
+}
+
 export function WindbreakerClone({
   news = [],
   videos = [],
   books = [],
   hero = { youtubeId: null, hasVideoFile: false },
+  settings = siteSettingsDefaults,
+  mediaVersions = {},
 }: {
   news?: NewsBannerPublic[];
   videos?: ExclusiveVideoPublic[];
   books?: BookPublic[];
   hero?: HomeHeroConfig;
+  settings?: SiteSettings;
+  mediaVersions?: SiteMediaVersions;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useSmoothScroll();
   const { lang, setLang } = useLang();
   const [landsideSlot, setLandsideSlot] = useState<HTMLElement | null>(null);
+  const [aboutSlot, setAboutSlot] = useState<HTMLElement | null>(null);
+
+  const menuImages = useMemo(
+    () => siteMediaKeys.menu.map((key) => siteMediaUrl(key, mediaVersions[key])),
+    [mediaVersions],
+  );
+  const aboutImages = useMemo(
+    () =>
+      siteMediaKeys.about
+        .filter((key) => Boolean(mediaVersions[key]))
+        .map((key) => siteMediaUrl(key, mediaVersions[key])),
+    [mediaVersions],
+  );
+  const aboutBackground = mediaVersions["bg-about"]
+    ? siteMediaUrl("bg-about", mediaVersions["bg-about"])
+    : null;
+  const backgrounds = useMemo(
+    () => ({
+      novedades: mediaVersions["bg-novedades"]
+        ? siteMediaUrl("bg-novedades", mediaVersions["bg-novedades"])
+        : null,
+      videos: mediaVersions["bg-videos"]
+        ? siteMediaUrl("bg-videos", mediaVersions["bg-videos"])
+        : null,
+      libros: mediaVersions["bg-libros"]
+        ? siteMediaUrl("bg-libros", mediaVersions["bg-libros"])
+        : null,
+    }),
+    [mediaVersions],
+  );
 
   /* La sección Landside es un componente React dentro del marcado del clon. */
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLandsideSlot(document.getElementById("wb3-landside-slot"));
+    setAboutSlot(document.getElementById("wb3-about-slot"));
   }, []);
 
   /* Novedades: llegan del servidor. Si la lista está vacía se dejan las de
@@ -91,6 +171,7 @@ export function WindbreakerClone({
     if (!carousel) return;
     renderExclusiveVideos(carousel, videos);
   }, [videos]);
+
 
   /* Fondo blanco del documento: Safari tiñe la barra superior con él. */
   useLayoutEffect(() => {
@@ -370,6 +451,79 @@ export function WindbreakerClone({
     });
   }, [lang]);
 
+  /* Configuraciones: barra del menú, títulos y fondos de sección. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const menuButton = root.querySelector<HTMLElement>(".js-menu");
+    if (menuButton) menuButton.style.backgroundColor = settings.menuBarColor;
+
+    const isEn = lang === "en";
+    const videosTitle = isEn
+      ? settings.videos.titleEn
+      : settings.videos.title;
+    const videosSubtitle = isEn
+      ? settings.videos.subtitleEn
+      : settings.videos.subtitle;
+    const videosHighlight = isEn
+      ? settings.videos.highlightEn
+      : settings.videos.highlight;
+    const videosCtaLabel = isEn
+      ? settings.videos.ctaLabelEn
+      : settings.videos.ctaLabel;
+
+    setLetterTitle(
+      root.querySelector(".wb3-news__title"),
+      isEn ? settings.novedades.titleEn : settings.novedades.title,
+      "wb3-news__title-letter",
+    );
+    setLetterTitle(
+      root.querySelector(".p-top_staff-title__inner"),
+      videosTitle,
+      "p-top_staff-title__item",
+    );
+
+    const subtitle = root.querySelector(".wb3-videos__subtitle");
+    if (subtitle) {
+      const nodes: Node[] = [];
+      if (videosSubtitle) {
+        nodes.push(document.createTextNode(`${videosSubtitle} `));
+      }
+      if (videosHighlight) {
+        const highlight = document.createElement("span");
+        highlight.className = "wb3-videos__highlight";
+        highlight.textContent = videosHighlight;
+        nodes.push(highlight);
+      }
+      subtitle.replaceChildren(...nodes);
+    }
+
+    const cta = root.querySelector<HTMLAnchorElement>(".wb3-videos__more");
+    if (cta) {
+      const label = cta.querySelector("span");
+      if (label) label.textContent = videosCtaLabel;
+      if (settings.videos.ctaHref) cta.href = settings.videos.ctaHref;
+      cta.style.display = settings.videos.ctaHref ? "" : "none";
+    }
+
+    applySectionBackground(
+      root.querySelector(".wb3-news"),
+      settings.novedades.background,
+      backgrounds.novedades,
+    );
+    applySectionBackground(
+      root.querySelector(".wb3-videos"),
+      settings.videos.background,
+      backgrounds.videos,
+    );
+    applySectionBackground(
+      root.querySelector(".wb3-ls"),
+      settings.libros.background,
+      backgrounds.libros,
+    );
+  }, [settings, backgrounds, landsideSlot, lang]);
+
   /* Sliders del original: KV y fichas de personaje. */
   useEffect(() => {
     const root = rootRef.current;
@@ -469,6 +623,13 @@ export function WindbreakerClone({
           : null;
       const chara = root.querySelector(".l-nav__bg-chara");
       chara?.setAttribute("data-chara", String(1 + Math.floor(Math.random() * 6)));
+      if (chara instanceof HTMLElement) {
+        const image =
+          menuImages.length > 0
+            ? menuImages[Math.floor(Math.random() * menuImages.length)]
+            : "";
+        chara.style.backgroundImage = image ? `url("${image}")` : "";
+      }
       root.classList.add("is-menu-show");
       menuButton?.setAttribute("aria-expanded", "true");
       menuButton?.setAttribute("aria-label", "Cerrar menú");
@@ -682,7 +843,7 @@ export function WindbreakerClone({
         ...BODY_STATES.filter((state) => state !== "is-load"),
       );
     };
-  }, [lenisRef]);
+  }, [lenisRef, menuImages]);
 
   return (
     <div ref={rootRef} className="wb3 is-load is-op-skip">
@@ -693,7 +854,26 @@ export function WindbreakerClone({
       />
       <WindbreakerHeroVideo config={hero} />
       {landsideSlot ? (
-        createPortal(<LandsideSection initialBooks={books} />, landsideSlot)
+        createPortal(
+          <LandsideSection
+            initialBooks={books}
+            introTitle={
+              lang === "en" ? settings.libros.titleEn : settings.libros.title
+            }
+          />,
+          landsideSlot,
+        )
+      ) : null}
+      {aboutSlot ? (
+        createPortal(
+          <AboutSection
+            key={lang}
+            settings={settings.about}
+            images={aboutImages}
+            backgroundImage={aboutBackground}
+          />,
+          aboutSlot,
+        )
       ) : null}
       <Diseno3Footer variant="split" />
     </div>

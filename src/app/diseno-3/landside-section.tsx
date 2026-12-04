@@ -159,8 +159,10 @@ function lookFromBook(book: BookPublic): Look {
 /** Réplica animada del carrusel Landside (Scrolltide). */
 export function LandsideSection({
   initialBooks = [],
+  introTitle: customIntroTitle,
 }: {
   initialBooks?: BookPublic[];
+  introTitle?: string;
 }) {
   const { lang } = useLang();
   const [view, setView] = useState<"belt" | "board">("belt");
@@ -183,7 +185,7 @@ export function LandsideSection({
   const TOTAL = looks.length;
   const look = looks[active] ?? looks[0]!;
   const copy = BOOK_COPY[lang];
-  const introTitle = pick(lang, "Libros", "Books");
+  const introTitle = customIntroTitle || pick(lang, "Libros", "Books");
 
   /* Reveal del encabezado al llegar a la sección. */
   useEffect(() => {

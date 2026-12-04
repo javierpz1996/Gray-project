@@ -70,7 +70,10 @@ function NewsCard({
       const uploaded = fileField instanceof File && fileField.size > 0;
       const url = normalizeNewsImageUrl(String(formData.get("imageUrl") ?? ""));
       setHasImage(uploaded);
-      if (uploaded) setImageUrl("");
+      if (uploaded) {
+        setImageUrl("");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
       setVersion(String(Date.now()));
       setPreview(null);
       onSaved(result.id, uploaded || Boolean(url));

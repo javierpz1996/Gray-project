@@ -88,31 +88,30 @@ function SocialIcon({ id }: { id: (typeof SOCIAL_LINKS)[number]["id"] }) {
   );
 }
 
-const BANNER_SRC =
-  "https://lds-img.finalfantasyxiv.com/h/m/3n6GaWJzqSFh4SknUACjViTxTo.jpg";
-
 function FooterBanners({ stacked = false }: { stacked?: boolean }) {
   return (
     <div
       className={`wb3-footer__banners${stacked ? " wb3-footer__banners--stacked" : ""}`}
       aria-hidden="true"
     >
-      <Image
-        src={BANNER_SRC}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/api/site-media/footer-1"
         alt=""
         width={554}
         height={185}
-        sizes="(max-width: 800px) 46vw, 27rem"
-        unoptimized
+        loading="lazy"
+        decoding="async"
         className="wb3-footer__banner"
       />
-      <Image
-        src={BANNER_SRC}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/api/site-media/footer-2"
         alt=""
         width={554}
         height={185}
-        sizes="(max-width: 800px) 46vw, 27rem"
-        unoptimized
+        loading="lazy"
+        decoding="async"
         className="wb3-footer__banner"
       />
     </div>

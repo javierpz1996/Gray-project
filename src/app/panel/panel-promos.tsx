@@ -68,6 +68,10 @@ function PromoEditor({
     setSaving(true);
     setNotice(null);
     formData.set("id", item.id ? String(item.id) : "");
+    /* React 19 resetea el formulario tras la action; el estado de los toggles
+       se manda explícitamente para no depender del DOM reseteado. */
+    formData.set("enabled", enabled ? "on" : "");
+    formData.set("confetti", fireConfetti ? "on" : "");
     formData.set("title", title);
     formData.set("description", description);
     formData.set("imageUrl", imageUrl);
@@ -182,6 +186,7 @@ function PromoEditor({
       <form action={onSave} className="pnl-promo">
         <label className="pnl-promo__toggle">
           <input
+            key={`enabled-${version}`}
             type="checkbox"
             name="enabled"
             checked={enabled}
@@ -192,6 +197,7 @@ function PromoEditor({
 
         <label className="pnl-promo__toggle">
           <input
+            key={`confetti-${version}`}
             type="checkbox"
             name="confetti"
             checked={fireConfetti}

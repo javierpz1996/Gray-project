@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLayoutEffect } from "react";
@@ -17,6 +18,7 @@ import {
 } from "@/content/libros";
 import { localizeLibro, localizeLibros } from "@/content/libros-i18n";
 import { pick, useLang } from "@/lib/i18n";
+import { whatsappUrl } from "@/config/site";
 import { playSelectSound } from "./select-sound";
 import "./details-product-d3.css";
 
@@ -716,6 +718,39 @@ export function DetailsProductView({
               )}
             </li>
           </ul>
+
+          <nav className="d3p-menu" aria-label={t("Menú del sitio")}>
+            <p className="d3p-menu__kicker">{t("Menú")}</p>
+            <ul>
+              <li>
+                <Link href="/">{t("Inicio")}</Link>
+              </li>
+              <li>
+                <Link href="/#novedades">{t("Novedades")}</Link>
+              </li>
+              <li>
+                <Link href="/#videos">{t("Videos")}</Link>
+              </li>
+              <li>
+                <Link href="/#libros">{t("Libros")}</Link>
+              </li>
+              <li>
+                <Link href="/#sobre-mi">{t("Sobre mí")}</Link>
+              </li>
+              <li>
+                <Link href="/recursos">{t("Recursos")}</Link>
+              </li>
+              <li>
+                <a
+                  href={whatsappUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+              </li>
+            </ul>
+          </nav>
         </div>
       </section>
 

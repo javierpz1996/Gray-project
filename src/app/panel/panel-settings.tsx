@@ -1,0 +1,507 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  siteMediaKeys,
+  siteMediaLabels,
+  type SiteMediaKey,
+  type SiteMediaVersions,
+  type SiteSettings,
+} from "@/content/site-settings";
+import { removeSiteMedia, saveSiteMedia, saveSiteSettings } from "./actions";
+import "./panel-settings.css";
+
+type Notice = { tone: "ok" | "error"; text: string } | null;
+
+function MediaSlot({
+  mediaKey,
+  label,
+  hint,
+  version,
+  wide = false,
+  hasFallback = false,
+}: {
+  mediaKey: SiteMediaKey;
+  label: string;
+  hint?: string;
+  version?: string;
+  wide?: boolean;
+  hasFallback?: boolean;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [bust, setBust] = useState(version ?? "");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [pending, setPending] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const src = preview
+    ? preview
+    : hasFallback || version
+      ? `/api/site-media/${mediaKey}${bust ? `?v=${encodeURIComponent(bust)}` : ""}`
+      : "";
+
+  const onUpload = async (formData: FormData) => {
+    setPending(true);
+    setNotice(null);
+    const file = formData.get("file");
+    const result = await saveSiteMedia(formData);
+    setPending(false);
+    if (result.ok) {
+      if (file instanceof File && file.size > 0) {
+        setPreview(URL.createObjectURL(file));
+      }
+      setBust(String(Date.now()));
+      setFailed(false);
+      setNotice({ tone: "ok", text: "Imagen guardada." });
+      if (fileRef.current) fileRef.current.value = "";
+    } else {
+      setNotice({ tone: "error", text: result.message });
+    }
+  };
+
+  const onRemove = async () => {
+    setRemoving(true);
+    setNotice(null);
+    const result = await removeSiteMedia(mediaKey);
+    setRemoving(false);
+    if (result.ok) {
+      setPreview(null);
+      setBust(String(Date.now()));
+      setFailed(false);
+      setNotice({ tone: "ok", text: "Imagen eliminada." });
+    } else {
+      setNotice({ tone: "error", text: result.message });
+    }
+  };
+
+  return (
+    <article className={`pnl-media-slot${wide ? " pnl-media-slot--wide" : ""}`}>
+      <div className="pnl-media-slot__preview">
+        {src && !failed ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" onError={() => setFailed(true)} />
+        ) : (
+          <span className="pnl-media-slot__empty">Sin imagen</span>
+        )}
+      </div>
+      <p className="pnl-media-slot__label">{label}</p>
+      {hint ? <p className="pnl-hint">{hint}</p> : null}
+
+      <form action={onUpload} className="pnl-media-slot__form">
+        <input type="hidden" name="key" value={mediaKey} />
+        <label className="pnl-file">
+          <span>Elegir imagen</span>
+          <input
+            ref={fileRef}
+            name="file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            required
+          />
+        </label>
+        <div className="pnl-media-slot__actions">
+          <button
+            type="submit"
+            className="pnl-btn pnl-btn--solid pnl-btn--small"
+            disabled={pending}
+          >
+            {pending ? "Subiendo…" : "Subir"}
+          </button>
+          <button
+            type="button"
+            className="pnl-btn pnl-btn--ghost pnl-btn--small"
+            onClick={onRemove}
+            disabled={removing}
+          >
+            {removing ? "Quitando…" : "Quitar"}
+          </button>
+        </div>
+      </form>
+
+      {notice ? (
+        <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+          {notice.text}
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
+export function PanelSettings({
+  initial,
+  mediaVersions,
+  settingsReady,
+  mediaReady,
+}: {
+  initial: SiteSettings;
+  mediaVersions: SiteMediaVersions;
+  settingsReady: boolean;
+  mediaReady: boolean;
+}) {
+  const [notice, setNotice] = useState<Notice>(null);
+  const [saving, setSaving] = useState(false);
+
+  const onSave = async (formData: FormData) => {
+    setSaving(true);
+    setNotice(null);
+    const result = await saveSiteSettings(formData);
+    setSaving(false);
+    setNotice(
+      result.ok
+        ? { tone: "ok", text: "Configuración guardada." }
+        : { tone: "error", text: result.message },
+    );
+  };
+
+  return (
+    <>
+      <div className="pnl-section__head">
+        <p className="pnl-kicker">07 / Configuración</p>
+        <h2>Configuraciones</h2>
+        <p className="pnl-lead">
+          Títulos, fondos, imágenes del menú, sección Sobre mí y banners del
+          footer. Los cambios se aplican a la home y a las páginas públicas.
+        </p>
+      </div>
+
+      {!settingsReady ? (
+        <p className="pnl-alert" role="status">
+          Para guardar las configuraciones, ejecutá una vez{" "}
+          <code>supabase/site_settings.sql</code> en el SQL Editor de Supabase.
+        </p>
+      ) : null}
+      {!mediaReady ? (
+        <p className="pnl-alert" role="status">
+          Para subir imágenes, ejecutá una vez la tabla{" "}
+          <code>site_media</code> del archivo{" "}
+          <code>supabase/site_settings.sql</code>.
+        </p>
+      ) : null}
+
+      <form action={onSave} className="pnl-settings__form">
+        <h3 className="pnl-subtitle">Barra del menú</h3>
+        <div className="pnl-settings__row">
+          <label className="pnl-field pnl-settings__color">
+            <span>Color de la barra</span>
+            <input
+              type="color"
+              name="menuBarColor"
+              defaultValue={initial.menuBarColor}
+            />
+          </label>
+          <p className="pnl-hint">
+            Es la lengüeta vertical del borde derecho. Elegí un color oscuro
+            para que el icono blanco se lea bien.
+          </p>
+        </div>
+
+        <h3 className="pnl-subtitle">Títulos de sección</h3>
+        <div className="pnl-settings__grid">
+          <label className="pnl-field">
+            <span>Novedades</span>
+            <input name="novedadesTitle" defaultValue={initial.novedades.title} />
+          </label>
+          <label className="pnl-field">
+            <span>Libros</span>
+            <input name="librosTitle" defaultValue={initial.libros.title} />
+          </label>
+          <label className="pnl-field">
+            <span>Videos exclusivos</span>
+            <input name="videosTitle" defaultValue={initial.videos.title} />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · subtítulo</span>
+            <input
+              name="videosSubtitle"
+              defaultValue={initial.videos.subtitle}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · texto destacado</span>
+            <input
+              name="videosHighlight"
+              defaultValue={initial.videos.highlight}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · botón</span>
+            <input name="videosCtaLabel" defaultValue={initial.videos.ctaLabel} />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · enlace del botón</span>
+            <input
+              name="videosCtaHref"
+              defaultValue={initial.videos.ctaHref}
+              spellCheck={false}
+            />
+          </label>
+        </div>
+
+        <h3 className="pnl-subtitle">Títulos en inglés</h3>
+        <p className="pnl-hint">
+          Completá también la versión en inglés de cada texto. Si no, el sitio
+          usa el valor por defecto en inglés.
+        </p>
+        <div className="pnl-settings__grid">
+          <label className="pnl-field">
+            <span>Novedades (EN)</span>
+            <input
+              name="novedadesTitleEn"
+              defaultValue={initial.novedades.titleEn}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Libros (EN)</span>
+            <input name="librosTitleEn" defaultValue={initial.libros.titleEn} />
+          </label>
+          <label className="pnl-field">
+            <span>Videos (EN)</span>
+            <input name="videosTitleEn" defaultValue={initial.videos.titleEn} />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · subtítulo (EN)</span>
+            <input
+              name="videosSubtitleEn"
+              defaultValue={initial.videos.subtitleEn}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · texto destacado (EN)</span>
+            <input
+              name="videosHighlightEn"
+              defaultValue={initial.videos.highlightEn}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Videos · botón (EN)</span>
+            <input
+              name="videosCtaLabelEn"
+              defaultValue={initial.videos.ctaLabelEn}
+            />
+          </label>
+        </div>
+
+        <h3 className="pnl-subtitle">Fondos de sección</h3>
+        <div className="pnl-settings__grid">
+          <label className="pnl-field pnl-settings__color">
+            <span>Color de Novedades</span>
+            <input
+              type="color"
+              name="novedadesBackground"
+              defaultValue={initial.novedades.background || "#ffffff"}
+            />
+          </label>
+          <label className="pnl-field pnl-settings__color">
+            <span>Color de Videos</span>
+            <input
+              type="color"
+              name="videosBackground"
+              defaultValue={initial.videos.background || "#000000"}
+            />
+          </label>
+          <label className="pnl-field pnl-settings__color">
+            <span>Color de Libros</span>
+            <input
+              type="color"
+              name="librosBackground"
+              defaultValue={initial.libros.background || "#000000"}
+            />
+          </label>
+          <label className="pnl-field pnl-settings__color">
+            <span>Color de Sobre mí</span>
+            <input
+              type="color"
+              name="aboutBackground"
+              defaultValue={initial.about.background || "#000000"}
+            />
+          </label>
+        </div>
+        <p className="pnl-hint">
+          El color se aplica si no hay una imagen de fondo cargada abajo.
+        </p>
+
+        <h3 className="pnl-subtitle">Sobre mí / sección final</h3>
+        <div className="pnl-settings__grid">
+          <label className="pnl-field">
+            <span>Tipo de contenido</span>
+            <select name="aboutMode" defaultValue={initial.about.mode}>
+              <option value="video">Video a todo el ancho</option>
+              <option value="carousel">Carrusel de imágenes</option>
+            </select>
+          </label>
+          <label className="pnl-field">
+            <span>Rótulo</span>
+            <input name="aboutEyebrow" defaultValue={initial.about.eyebrow} />
+          </label>
+          <label className="pnl-field">
+            <span>Título</span>
+            <input name="aboutTitle" defaultValue={initial.about.title} />
+          </label>
+          <label className="pnl-field">
+            <span>Subtítulo</span>
+            <input name="aboutSubtitle" defaultValue={initial.about.subtitle} />
+          </label>
+          <label className="pnl-field">
+            <span>Botón</span>
+            <input name="aboutCtaLabel" defaultValue={initial.about.ctaLabel} />
+          </label>
+          <label className="pnl-field">
+            <span>Enlace del botón</span>
+            <input
+              name="aboutCtaHref"
+              defaultValue={initial.about.ctaHref}
+              spellCheck={false}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Video (YouTube o MP4/WebM)</span>
+            <input
+              name="aboutVideoUrl"
+              defaultValue={initial.about.videoUrl}
+              spellCheck={false}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Imagen de portada del video (opcional)</span>
+            <input
+              name="aboutPosterUrl"
+              defaultValue={initial.about.posterUrl}
+              spellCheck={false}
+            />
+          </label>
+        </div>
+
+        <h3 className="pnl-subtitle">Sobre mí en inglés</h3>
+        <div className="pnl-settings__grid">
+          <label className="pnl-field">
+            <span>Rótulo (EN)</span>
+            <input name="aboutEyebrowEn" defaultValue={initial.about.eyebrowEn} />
+          </label>
+          <label className="pnl-field">
+            <span>Título (EN)</span>
+            <input name="aboutTitleEn" defaultValue={initial.about.titleEn} />
+          </label>
+          <label className="pnl-field">
+            <span>Subtítulo (EN)</span>
+            <input
+              name="aboutSubtitleEn"
+              defaultValue={initial.about.subtitleEn}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Botón (EN)</span>
+            <input
+              name="aboutCtaLabelEn"
+              defaultValue={initial.about.ctaLabelEn}
+            />
+          </label>
+        </div>
+
+        <label className="pnl-field">
+          <span>Texto pequeño (ES)</span>
+          <textarea
+            name="aboutText"
+            defaultValue={initial.about.text}
+            rows={4}
+            className="pnl-books__textarea"
+          />
+        </label>
+        <label className="pnl-field">
+          <span>Texto pequeño (EN)</span>
+          <textarea
+            name="aboutTextEn"
+            defaultValue={initial.about.textEn}
+            rows={4}
+            className="pnl-books__textarea"
+          />
+        </label>
+
+        <div className="pnl-settings__actions">
+          <button
+            type="submit"
+            className="pnl-btn pnl-btn--solid"
+            disabled={saving}
+          >
+            {saving ? "Guardando…" : "Guardar textos y colores"}
+          </button>
+          {notice ? (
+            <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+              {notice.text}
+            </p>
+          ) : null}
+        </div>
+      </form>
+
+      <h3 className="pnl-subtitle">Imágenes del menú</h3>
+      <p className="pnl-hint">
+        Se elige una al azar cada vez que se abre el menú. Recomendado: PNG
+        transparente de 1000 × 1500 px (2:3).
+      </p>
+      <div className="pnl-settings__media-grid">
+        {siteMediaKeys.menu.map((key) => (
+          <MediaSlot
+            key={key}
+            mediaKey={key}
+            label={siteMediaLabels[key]}
+            version={mediaVersions[key]}
+            hasFallback
+          />
+        ))}
+      </div>
+
+      <h3 className="pnl-subtitle">Fondos de las secciones</h3>
+      <p className="pnl-hint">
+        Si subís una imagen, reemplaza el color de la sección. Recomendado:
+        1920 × 1080 px (16:9), WebP o JPG.
+      </p>
+      <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
+        {Object.values(siteMediaKeys.background).map((key) => (
+          <MediaSlot
+            key={key}
+            mediaKey={key}
+            label={siteMediaLabels[key]}
+            version={mediaVersions[key]}
+            wide
+          />
+        ))}
+      </div>
+
+      <h3 className="pnl-subtitle">Carrusel de Sobre mí</h3>
+      <p className="pnl-hint">
+        Solo se usa cuando elegís “Carrusel de imágenes”. Recomendado:
+        1600 × 1000 px (16:10), WebP o JPG.
+      </p>
+      <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
+        {siteMediaKeys.about.map((key) => (
+          <MediaSlot
+            key={key}
+            mediaKey={key}
+            label={siteMediaLabels[key]}
+            version={mediaVersions[key]}
+            wide
+          />
+        ))}
+      </div>
+
+      <h3 className="pnl-subtitle">Banners del footer</h3>
+      <p className="pnl-hint">
+        Recomendado: 1200 × 400 px (3:1), WebP o JPG. Se muestran como imágenes
+        decorativas, sin enlace.
+      </p>
+      <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
+        {siteMediaKeys.footer.map((key) => (
+          <MediaSlot
+            key={key}
+            mediaKey={key}
+            label={siteMediaLabels[key]}
+            version={mediaVersions[key]}
+            wide
+            hasFallback
+          />
+        ))}
+      </div>
+    </>
+  );
+}

@@ -90,6 +90,17 @@ import {
   panelPasswordEnabled,
   passwordMatches,
 } from "@/lib/panel-admin-session";
+import {
+  normalizeSiteSettings,
+  siteMediaKeys,
+  type SiteMediaKey,
+} from "@/content/site-settings";
+import {
+  deleteSiteMedia as deleteSiteMediaRecord,
+  saveSiteMedia as saveSiteMediaRecord,
+  saveSiteSettings as saveSiteSettingsRecord,
+  siteMediaExtension,
+} from "@/lib/site-settings";
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
@@ -1149,5 +1160,145 @@ export async function uploadResourceAsset(
     };
   } catch (error) {
     return { ok: false, message: resourcesStorageMessage(error) };
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Configuraciones del sitio                                                  */
+/* -------------------------------------------------------------------------- */
+
+const SITE_MEDIA_KEYS = new Set<string>([
+  ...siteMediaKeys.menu,
+  ...Object.values(siteMediaKeys.background),
+  ...siteMediaKeys.about,
+  ...siteMediaKeys.footer,
+]);
+
+function isSiteMediaKey(value: string): value is SiteMediaKey {
+  return SITE_MEDIA_KEYS.has(value);
+}
+
+function settingsStorageMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/SUPABASE_SECRET_KEY/i.test(message)) {
+    return "Falta SUPABASE_SECRET_KEY en el entorno del servidor.";
+  }
+  if (/site_settings|site_media|schema cache|PGRST/i.test(message)) {
+    return "Falta la tabla. Ejecuta supabase/site_settings.sql en el SQL Editor de Supabase.";
+  }
+  return message || "No se pudo guardar. Intenta de nuevo.";
+}
+
+export async function saveSiteSettings(formData: FormData): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const read = (name: string, max: number) =>
+    String(formData.get(name) ?? "").trim().slice(0, max);
+
+  const settings = normalizeSiteSettings({
+    menuBarColor: read("menuBarColor", 80),
+    novedades: {
+      title: read("novedadesTitle", 120),
+      titleEn: read("novedadesTitleEn", 120),
+      background: read("novedadesBackground", 120),
+    },
+    videos: {
+      title: read("videosTitle", 120),
+      titleEn: read("videosTitleEn", 120),
+      subtitle: read("videosSubtitle", 240),
+      subtitleEn: read("videosSubtitleEn", 240),
+      highlight: read("videosHighlight", 80),
+      highlightEn: read("videosHighlightEn", 80),
+      ctaLabel: read("videosCtaLabel", 80),
+      ctaLabelEn: read("videosCtaLabelEn", 80),
+      ctaHref: read("videosCtaHref", 1000),
+      background: read("videosBackground", 120),
+    },
+    libros: {
+      title: read("librosTitle", 120),
+      titleEn: read("librosTitleEn", 120),
+      background: read("librosBackground", 120),
+    },
+    about: {
+      mode: formData.get("aboutMode") === "carousel" ? "carousel" : "video",
+      eyebrow: read("aboutEyebrow", 120),
+      eyebrowEn: read("aboutEyebrowEn", 120),
+      title: read("aboutTitle", 120),
+      titleEn: read("aboutTitleEn", 120),
+      subtitle: read("aboutSubtitle", 400),
+      subtitleEn: read("aboutSubtitleEn", 400),
+      text: read("aboutText", 2000),
+      textEn: read("aboutTextEn", 2000),
+      ctaLabel: read("aboutCtaLabel", 80),
+      ctaLabelEn: read("aboutCtaLabelEn", 80),
+      ctaHref: read("aboutCtaHref", 1000),
+      videoUrl: read("aboutVideoUrl", 1000),
+      posterUrl: read("aboutPosterUrl", 1000),
+      background: read("aboutBackground", 120),
+    },
+  });
+
+  try {
+    await saveSiteSettingsRecord(settings);
+    revalidateHome();
+    revalidatePath("/recursos");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
+  }
+}
+
+export async function saveSiteMedia(formData: FormData): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const key = String(formData.get("key") ?? "").trim();
+  if (!isSiteMediaKey(key)) {
+    return { ok: false, message: "Imagen desconocida." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, message: "Elige una imagen antes de guardar." };
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    return { ok: false, message: "La imagen supera 8 MB." };
+  }
+
+  const extension = siteMediaExtension(file.type);
+  if (!extension) {
+    return { ok: false, message: "Usa JPG, PNG, WebP o AVIF." };
+  }
+
+  try {
+    await saveSiteMediaRecord(
+      key,
+      Buffer.from(await file.arrayBuffer()),
+      file.type,
+    );
+    revalidateHome();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
+  }
+}
+
+export async function removeSiteMedia(key: string): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+  if (!isSiteMediaKey(key)) {
+    return { ok: false, message: "Imagen desconocida." };
+  }
+
+  try {
+    await deleteSiteMediaRecord(key);
+    revalidateHome();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
   }
 }

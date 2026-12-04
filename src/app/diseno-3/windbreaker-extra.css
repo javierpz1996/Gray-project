@@ -272,20 +272,32 @@ html.lenis body {
 }
 
 @media (max-width: 899px) {
+  /* Mobile: mostrar 3 tarjetas (poster + anterior + siguiente), igual que tablet. */
+  .wb3 .wb3-vc {
+    --vc-poster-w: clamp(150px, 42vw, 240px);
+    --vc-side-w: clamp(96px, 26vw, 150px);
+    --vc-gap: -8px;
+  }
+
   .wb3 .wb3-vc__side {
+    display: block;
+  }
+
+  .wb3 .wb3-vc__side--prev2,
+  .wb3 .wb3-vc__side--next2 {
     display: none;
   }
 
   .wb3 .wb3-vc__poster {
-    width: min(78vw, 300px);
+    width: var(--vc-poster-w);
   }
 
   .wb3 .wb3-vc__arrow--prev {
-    left: 8px;
+    left: calc(50% - var(--vc-poster-w) / 2 - 22px);
   }
 
   .wb3 .wb3-vc__arrow--next {
-    right: 8px;
+    right: calc(50% - var(--vc-poster-w) / 2 - 22px);
   }
 }
 

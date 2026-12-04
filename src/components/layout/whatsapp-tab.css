@@ -1,0 +1,109 @@
+/*
+ * Solapa lateral de WhatsApp.
+ * Referencia: la solapa vertical de Nike ("Destacados" + swoosh).
+ * Aparece recién al pasar la mitad del recorrido de la página.
+ * Colapsada muestra solo el icono. Al hacer hover/foco crece hacia arriba,
+ * con la etiqueta girada arriba y el icono anclado abajo.
+ */
+
+.wa-tab {
+  --wa-tab-width: 2.625rem;
+  --wa-tab-open-height: 8.75rem;
+  --wa-tab-pad: 1.2rem;
+  --wa-tab-duration: 280ms;
+  --wa-tab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: fixed;
+  bottom: 42%;
+  left: 0;
+  z-index: 70;
+  width: var(--wa-tab-width);
+  height: 4rem;
+  border-radius: 0 var(--ds-radius-xl) var(--ds-radius-xl) 0;
+  background-color: var(--ds-bg);
+  color: var(--ink);
+  box-shadow: var(--ds-shadow-md);
+  text-decoration: none;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  transition:
+    height var(--wa-tab-duration) var(--wa-tab-ease),
+    opacity 260ms var(--wa-tab-ease),
+    transform var(--wa-tab-duration) var(--wa-tab-ease),
+    box-shadow var(--wa-tab-duration) var(--wa-tab-ease);
+  will-change: height, transform;
+}
+
+.wa-tab.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.wa-tab:hover,
+.wa-tab:focus-visible {
+  height: var(--wa-tab-open-height);
+  box-shadow: var(--ds-shadow-book);
+}
+
+/* Icono anclado al borde inferior: no participa del reflow al expandir. */
+.wa-tab__icon {
+  position: absolute;
+  bottom: var(--wa-tab-pad);
+  left: 50%;
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
+  transform: translateX(-50%);
+}
+
+.wa-tab__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* Etiqueta anclada arriba: se revela sin mover el icono. */
+.wa-tab__label {
+  position: absolute;
+  top: var(--wa-tab-pad);
+  left: 50%;
+  opacity: 0;
+  color: currentColor;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%);
+  transition: opacity 120ms var(--wa-tab-ease);
+}
+
+.wa-tab:hover .wa-tab__label,
+.wa-tab:focus-visible .wa-tab__label {
+  opacity: 1;
+  transition-delay: 100ms;
+}
+
+@media (max-width: 767px) {
+  .wa-tab {
+    --wa-tab-width: 2.25rem;
+    --wa-tab-open-height: 7.75rem;
+    --wa-tab-pad: 0.9rem;
+    height: 3.5rem;
+  }
+
+  .wa-tab__icon {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .wa-tab__label {
+    font-size: 0.75rem;
+  }
+}

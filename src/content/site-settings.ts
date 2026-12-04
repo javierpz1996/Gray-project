@@ -1,0 +1,209 @@
+/**
+ * Configuraciones editables del sitio (panel → Configuraciones).
+ *
+ * Los textos viven en `site_settings.data`; las imágenes en `site_media`,
+ * identificadas por claves estables. Todo tiene valores por defecto para que
+ * el sitio siga funcionando antes de ejecutar el SQL o guardar cambios.
+ *
+ * Los textos editables tienen versión ES y EN para que el selector de idioma
+ * cambie también los títulos de sección y la sección Sobre mí.
+ */
+
+export type SectionAboutMode = "video" | "carousel";
+
+export type SiteSettings = {
+  /** Color de la barra fija del menú (la lengüeta de la derecha). */
+  menuBarColor: string;
+  novedades: {
+    title: string;
+    titleEn: string;
+    /** Color de fondo. Vacío = usar el estilo original. */
+    background: string;
+  };
+  videos: {
+    title: string;
+    titleEn: string;
+    subtitle: string;
+    subtitleEn: string;
+    highlight: string;
+    highlightEn: string;
+    ctaLabel: string;
+    ctaLabelEn: string;
+    ctaHref: string;
+    background: string;
+  };
+  libros: {
+    title: string;
+    titleEn: string;
+    background: string;
+  };
+  about: {
+    mode: SectionAboutMode;
+    eyebrow: string;
+    eyebrowEn: string;
+    title: string;
+    titleEn: string;
+    subtitle: string;
+    subtitleEn: string;
+    text: string;
+    textEn: string;
+    ctaLabel: string;
+    ctaLabelEn: string;
+    ctaHref: string;
+    /** YouTube o URL directa a MP4/WebM. */
+    videoUrl: string;
+    /** Imagen de portada opcional para el modo vídeo. */
+    posterUrl: string;
+    background: string;
+  };
+};
+
+export const siteSettingsDefaults: SiteSettings = {
+  menuBarColor: "#1d1d1f",
+  novedades: {
+    title: "NOVEDADES",
+    titleEn: "NEWS",
+    background: "",
+  },
+  videos: {
+    title: "VIDEOS EXCLUSIVOS",
+    titleEn: "EXCLUSIVE VIDEOS",
+    subtitle: "Contenido anticipado de",
+    subtitleEn: "Early access content on",
+    highlight: "TIKTOK",
+    highlightEn: "TIKTOK",
+    ctaLabel: "MAS",
+    ctaLabelEn: "MORE",
+    ctaHref: "https://www.tiktok.com/",
+    background: "",
+  },
+  libros: {
+    title: "LIBROS",
+    titleEn: "BOOKS",
+    background: "",
+  },
+  about: {
+    mode: "video",
+    eyebrow: "SOBRE MÍ",
+    eyebrowEn: "ABOUT ME",
+    title: "YOSHITAKA AMANO",
+    titleEn: "YOSHITAKA AMANO",
+    subtitle:
+      "Entrá en un mundo donde los sueños se vuelven realidad, la fantasía toma forma y las líneas delicadas dan vida a personajes extraordinarios e historias atemporales.",
+    subtitleEn:
+      "Step into a world where dreams become reality, fantasy takes shape and delicate lines bring extraordinary characters and timeless stories to life",
+    text: "",
+    textEn: "",
+    ctaLabel: "Ver más",
+    ctaLabelEn: "See more",
+    ctaHref: "https://www.youtube.com/",
+    videoUrl: "https://youtu.be/PJEPhBL77lk",
+    posterUrl: "",
+    background: "",
+  },
+};
+
+/** Claves de imágenes en `public.site_media`. */
+export const siteMediaKeys = {
+  menu: ["menu-1", "menu-2", "menu-3", "menu-4", "menu-5", "menu-6"],
+  background: {
+    novedades: "bg-novedades",
+    videos: "bg-videos",
+    libros: "bg-libros",
+    about: "bg-about",
+  },
+  about: ["about-1", "about-2", "about-3", "about-4", "about-5", "about-6"],
+  footer: ["footer-1", "footer-2"],
+} as const;
+
+export type SiteMediaKey =
+  | (typeof siteMediaKeys.menu)[number]
+  | (typeof siteMediaKeys.background)[keyof typeof siteMediaKeys.background]
+  | (typeof siteMediaKeys.about)[number]
+  | (typeof siteMediaKeys.footer)[number];
+
+export type SiteMediaVersions = Partial<Record<SiteMediaKey, string>>;
+
+export const siteMediaLabels: Record<SiteMediaKey, string> = {
+  "menu-1": "Imagen de menú 1",
+  "menu-2": "Imagen de menú 2",
+  "menu-3": "Imagen de menú 3",
+  "menu-4": "Imagen de menú 4",
+  "menu-5": "Imagen de menú 5",
+  "menu-6": "Imagen de menú 6",
+  "bg-novedades": "Fondo de Novedades",
+  "bg-videos": "Fondo de Videos exclusivos",
+  "bg-libros": "Fondo de Libros",
+  "bg-about": "Fondo de Sobre mí",
+  "about-1": "Imagen del carrusel 1",
+  "about-2": "Imagen del carrusel 2",
+  "about-3": "Imagen del carrusel 3",
+  "about-4": "Imagen del carrusel 4",
+  "about-5": "Imagen del carrusel 5",
+  "about-6": "Imagen del carrusel 6",
+  "footer-1": "Banner del footer 1",
+  "footer-2": "Banner del footer 2",
+};
+
+function text(value: unknown, fallback: string): string {
+  return typeof value === "string" ? value : fallback;
+}
+
+function object(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/** Mezcla lo guardado con los valores por defecto, sin perder campos nuevos. */
+export function normalizeSiteSettings(value: unknown): SiteSettings {
+  const data = object(value);
+  const novedades = object(data.novedades);
+  const videos = object(data.videos);
+  const libros = object(data.libros);
+  const about = object(data.about);
+  const d = siteSettingsDefaults;
+
+  return {
+    menuBarColor: text(data.menuBarColor, d.menuBarColor),
+    novedades: {
+      title: text(novedades.title, d.novedades.title),
+      titleEn: text(novedades.titleEn, d.novedades.titleEn),
+      background: text(novedades.background, d.novedades.background),
+    },
+    videos: {
+      title: text(videos.title, d.videos.title),
+      titleEn: text(videos.titleEn, d.videos.titleEn),
+      subtitle: text(videos.subtitle, d.videos.subtitle),
+      subtitleEn: text(videos.subtitleEn, d.videos.subtitleEn),
+      highlight: text(videos.highlight, d.videos.highlight),
+      highlightEn: text(videos.highlightEn, d.videos.highlightEn),
+      ctaLabel: text(videos.ctaLabel, d.videos.ctaLabel),
+      ctaLabelEn: text(videos.ctaLabelEn, d.videos.ctaLabelEn),
+      ctaHref: text(videos.ctaHref, d.videos.ctaHref),
+      background: text(videos.background, d.videos.background),
+    },
+    libros: {
+      title: text(libros.title, d.libros.title),
+      titleEn: text(libros.titleEn, d.libros.titleEn),
+      background: text(libros.background, d.libros.background),
+    },
+    about: {
+      mode: about.mode === "carousel" ? "carousel" : "video",
+      eyebrow: text(about.eyebrow, d.about.eyebrow),
+      eyebrowEn: text(about.eyebrowEn, d.about.eyebrowEn),
+      title: text(about.title, d.about.title),
+      titleEn: text(about.titleEn, d.about.titleEn),
+      subtitle: text(about.subtitle, d.about.subtitle),
+      subtitleEn: text(about.subtitleEn, d.about.subtitleEn),
+      text: text(about.text, d.about.text),
+      textEn: text(about.textEn, d.about.textEn),
+      ctaLabel: text(about.ctaLabel, d.about.ctaLabel),
+      ctaLabelEn: text(about.ctaLabelEn, d.about.ctaLabelEn),
+      ctaHref: text(about.ctaHref, d.about.ctaHref),
+      videoUrl: text(about.videoUrl, d.about.videoUrl),
+      posterUrl: text(about.posterUrl, d.about.posterUrl),
+      background: text(about.background, d.about.background),
+    },
+  };
+}

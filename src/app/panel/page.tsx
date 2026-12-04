@@ -15,6 +15,12 @@ import {
 import { booksReady, readBooks } from "@/lib/books";
 import { promotionsReady, readPromotions } from "@/lib/promotion";
 import { readResources, resourcesReady as resourcesTableReady } from "@/lib/resources";
+import {
+  readSiteMediaVersions,
+  readSiteSettings,
+  siteMediaReady,
+  siteSettingsReady,
+} from "@/lib/site-settings";
 import { isPanelAdmin, panelPasswordEnabled } from "@/lib/panel-admin-session";
 import { enterPanel, leavePanel } from "./actions";
 import { PanelHome } from "./panel-home";
@@ -109,9 +115,13 @@ async function PanelScreen({
     promosReady,
     resources,
     resourcesReady,
+    settings,
+    mediaVersions,
+    settingsReady,
+    mediaReady,
   ] = await Promise.all([
     homeHeroMediaRevision(),
-    readHomeHeroYoutube(true),
+    readHomeHeroYoutube(),
     homeHeroMediaExists("video"),
     homeHeroStorageReady(),
     readNewsBanners(),
@@ -124,6 +134,10 @@ async function PanelScreen({
     promotionsReady(),
     readResources(true),
     resourcesTableReady(),
+    readSiteSettings(),
+    readSiteMediaVersions(),
+    siteSettingsReady(),
+    siteMediaReady(),
   ]);
 
   return (
@@ -196,6 +210,10 @@ async function PanelScreen({
           promos={promos}
           resources={resources}
           resourcesReady={resourcesReady}
+          settings={settings}
+          mediaVersions={mediaVersions}
+          settingsReady={settingsReady}
+          mediaReady={mediaReady}
         />
       </main>
     </div>

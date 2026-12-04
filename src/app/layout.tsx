@@ -12,6 +12,7 @@ import {
 import { site } from "@/config/site";
 import { LangProvider } from "@/lib/i18n";
 import { LangSwitcher } from "@/components/layout/lang-switcher";
+import { WhatsappTab } from "@/components/layout/whatsapp-tab";
 import {
   ConsentAnalytics,
   CookieConsentProvider,
@@ -132,6 +133,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CookieConsentProvider>
             <LangSwitcher />
             {children}
+            <WhatsappTab />
             <ConsentAnalytics />
           </CookieConsentProvider>
         </LangProvider>

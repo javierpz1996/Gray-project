@@ -19,7 +19,8 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const { news, videos, books, hero, promos } = await getHomeData();
+  const { news, videos, books, hero, promos, settings, mediaVersions } =
+    await getHomeData();
 
   return (
     <>
@@ -57,6 +58,8 @@ export default async function Page() {
         videos={videos}
         books={books}
         hero={hero}
+        settings={settings}
+        mediaVersions={mediaVersions}
       />
       <PromoPopup promos={promos} />
     </>

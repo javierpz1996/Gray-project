@@ -363,20 +363,4 @@ export function applyMarkupTranslations(root: HTMLElement, lang: Lang): void {
       element.setAttribute(attr, translated ?? original);
     }
   }
-
-  /* El título "VIDEOS EXCLUSIVOS" está partido en un span por letra para la
-     animación. Se reconstruye con las mismas clases. */
-  const videosTitle = root.querySelector<HTMLElement>(
-    ".p-top_staff-title__inner",
-  );
-  if (videosTitle) {
-    const label = isEn ? "EXCLUSIVE VIDEOS" : "VIDEOS EXCLUSIVOS";
-    videosTitle.textContent = "";
-    for (const char of label) {
-      const span = document.createElement("span");
-      span.className = "p-top_staff-title__item";
-      span.innerHTML = char === " " ? "&nbsp;" : char;
-      videosTitle.append(span);
-    }
-  }
 }

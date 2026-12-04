@@ -91,6 +91,8 @@ function VideoCard({
         setVideoUrl("");
         setVideoFile(null);
       }
+      if (posterInput.current) posterInput.current.value = "";
+      if (videoInput.current) videoInput.current.value = "";
       setVersion(String(Date.now()));
       setPosterPreview(null);
       onSaved(result.id, uploadedPoster, uploadedVideo);
