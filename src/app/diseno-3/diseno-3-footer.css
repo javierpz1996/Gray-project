@@ -267,7 +267,8 @@
   gap: clamp(0.4rem, 0.7vw, 0.6rem);
 }
 
-.wb3 .wb3-footer--split .wb3-footer__banner {
+.wb3 .wb3-footer--split .wb3-footer__banner,
+.wb3 .wb3-footer--split .wb3-footer__banner-link {
   flex: none;
   width: 100%;
   min-width: 0;
