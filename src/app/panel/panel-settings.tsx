@@ -473,6 +473,61 @@ export function PanelSettings({
           />
         </label>
 
+        <h3 className="pnl-subtitle">Redes sociales del footer</h3>
+        <p className="pnl-hint">
+          Pegá el link de cada red y activá las que quieras mostrar. Si
+          desactivás una, no aparece en el footer.
+        </p>
+        <div className="pnl-settings__social">
+          {[
+            {
+              id: "instagram",
+              label: "Instagram",
+              field: "Instagram",
+              href: initial.social.instagram.href,
+              enabled: initial.social.instagram.enabled,
+              placeholder: "https://instagram.com/...",
+            },
+            {
+              id: "x",
+              label: "X",
+              field: "X",
+              href: initial.social.x.href,
+              enabled: initial.social.x.enabled,
+              placeholder: "https://x.com/...",
+            },
+            {
+              id: "tiktok",
+              label: "TikTok",
+              field: "Tiktok",
+              href: initial.social.tiktok.href,
+              enabled: initial.social.tiktok.enabled,
+              placeholder: "https://www.tiktok.com/@...",
+            },
+          ].map((social) => (
+            <div className="pnl-settings__social-row" key={social.id}>
+              <label className="pnl-field">
+                <span>{social.label}</span>
+                <input
+                  name={`social${social.field}Href`}
+                  defaultValue={social.href}
+                  placeholder={social.placeholder}
+                  maxLength={1000}
+                  spellCheck={false}
+                />
+              </label>
+              <label className="pnl-settings__toggle">
+                <input
+                  type="checkbox"
+                  name={`social${social.field}Enabled`}
+                  defaultChecked={social.enabled}
+                />
+                <span>Mostrar</span>
+              </label>
+            </div>
+          ))}
+        </div>
+
         <div className="pnl-settings__actions">
           <button
             type="submit"

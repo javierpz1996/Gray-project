@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { site } from "@/config/site";
 import { pick, useLang } from "@/lib/i18n";
 import {
   footerBannerHeight,
   footerBannerWidth,
+  siteSettingsDefaults,
+  type SiteSettings,
 } from "@/content/site-settings";
 import "./diseno-3-footer.css";
 
@@ -25,13 +26,15 @@ const FOOTER_LINKS = [
   { href: "/portafolio", anchor: null, label: "Portafolio" },
 ] as const;
 
-const SOCIAL_LINKS = [
-  { id: "instagram", href: site.links.instagram, label: "Instagram" },
-  { id: "x", href: site.links.x, label: "X" },
-  { id: "tiktok", href: site.links.tiktok, label: "TikTok" },
+const SOCIAL_ITEMS = [
+  { id: "instagram", label: "Instagram" },
+  { id: "x", label: "X" },
+  { id: "tiktok", label: "TikTok" },
 ] as const;
 
-function SocialIcon({ id }: { id: (typeof SOCIAL_LINKS)[number]["id"] }) {
+type SocialSettings = SiteSettings["social"];
+
+function SocialIcon({ id }: { id: (typeof SOCIAL_ITEMS)[number]["id"] }) {
   if (id === "instagram") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden focusable="false">
@@ -232,21 +235,25 @@ function FooterNav({ basePath = "" }: { basePath?: string }) {
   );
 }
 
-function FooterSocial() {
+function FooterSocial({ social }: { social: SocialSettings }) {
   return (
     <div className="wb3-footer__social">
-      {SOCIAL_LINKS.map((item) => (
-        <a
-          key={item.id}
-          className="wb3-footer__social-link"
-          href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={item.label}
-        >
-          <SocialIcon id={item.id} />
-        </a>
-      ))}
+      {SOCIAL_ITEMS.map((item) => {
+        const config = social[item.id];
+        if (!config.enabled || !config.href.trim()) return null;
+        return (
+          <a
+            key={item.id}
+            className="wb3-footer__social-link"
+            href={config.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={item.label}
+          >
+            <SocialIcon id={item.id} />
+          </a>
+        );
+      })}
     </div>
   );
 }
@@ -257,6 +264,8 @@ type Diseno3FooterProps = {
   basePath?: string;
   /** Logo de letras editable desde el panel. */
   brandLogoUrl?: string;
+  /** Redes sociales configurables desde el panel. */
+  social?: SocialSettings;
 };
 
 /**
@@ -271,6 +280,7 @@ export function Diseno3Footer({
   variant = "compact",
   basePath = "",
   brandLogoUrl = "/api/site-media/logo-letters",
+  social = siteSettingsDefaults.social,
 }: Diseno3FooterProps) {
   const { lang } = useLang();
   const showBanners = variant === "compact" || variant === "poster";
@@ -292,7 +302,7 @@ export function Diseno3Footer({
               </div>
               <div className="wb3-footer__info">
                 <FooterNav basePath={basePath} />
-                <FooterSocial />
+                <FooterSocial social={social} />
               </div>
             </div>
           </>
@@ -301,7 +311,7 @@ export function Diseno3Footer({
             {showBanners ? <FooterBanners /> : null}
             <FooterLogo basePath={basePath} src={brandLogoUrl} />
             <FooterNav basePath={basePath} />
-            <FooterSocial />
+            <FooterSocial social={social} />
           </>
         )}
       </div>

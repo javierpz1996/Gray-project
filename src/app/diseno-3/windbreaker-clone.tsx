@@ -936,7 +936,11 @@ export function WindbreakerClone({
           aboutSlot,
         )
       ) : null}
-      <Diseno3Footer variant="split" brandLogoUrl={brandLogoUrl} />
+      <Diseno3Footer
+        variant="split"
+        brandLogoUrl={brandLogoUrl}
+        social={settings.social}
+      />
     </div>
   );
 }

@@ -1251,6 +1251,24 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     String(formData.get(name) ?? "").trim().slice(0, max);
 
   const currentSettings = await readSiteSettingsRecord();
+  const socialHref = (name: string) => read(name, 1000);
+  const socialInstagramHref = socialHref("socialInstagramHref");
+  const socialXHref = socialHref("socialXHref");
+  const socialTiktokHref = socialHref("socialTiktokHref");
+
+  for (const [network, href] of [
+    ["Instagram", socialInstagramHref],
+    ["X", socialXHref],
+    ["TikTok", socialTiktokHref],
+  ] as const) {
+    if (href && !normalizeNewsHref(href)) {
+      return {
+        ok: false,
+        message: `El link de ${network} debe empezar por https://, http:// o /.`,
+      };
+    }
+  }
+
   const settings = normalizeSiteSettings({
     menuBarColor: read("menuBarColor", 80),
     novedades: {
@@ -1291,6 +1309,20 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       videoUrl: read("aboutVideoUrl", 1000),
       posterUrl: read("aboutPosterUrl", 1000),
       background: read("aboutBackground", 120),
+    },
+    social: {
+      instagram: {
+        enabled: formData.get("socialInstagramEnabled") === "on",
+        href: socialInstagramHref,
+      },
+      x: {
+        enabled: formData.get("socialXEnabled") === "on",
+        href: socialXHref,
+      },
+      tiktok: {
+        enabled: formData.get("socialTiktokEnabled") === "on",
+        href: socialTiktokHref,
+      },
     },
     footer: currentSettings.footer,
   });

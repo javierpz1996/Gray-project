@@ -9,7 +9,18 @@
  * cambie también los títulos de sección y la sección Sobre mí.
  */
 
+import { site } from "@/config/site";
+
 export type SectionAboutMode = "video" | "carousel";
+
+export type SiteSocialId = "instagram" | "x" | "tiktok";
+
+export type SiteSocialLink = {
+  enabled: boolean;
+  href: string;
+};
+
+export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink>;
 
 export type SiteSettings = {
   /** Color de la barra fija del menú (la lengüeta de la derecha). */
@@ -60,6 +71,8 @@ export type SiteSettings = {
     banner1Href: string;
     banner2Href: string;
   };
+  /** Redes del footer: link y visibilidad. */
+  social: SiteSocialSettings;
 };
 
 export const siteSettingsDefaults: SiteSettings = {
@@ -108,6 +121,11 @@ export const siteSettingsDefaults: SiteSettings = {
   footer: {
     banner1Href: "",
     banner2Href: "",
+  },
+  social: {
+    instagram: { enabled: true, href: site.links.instagram },
+    x: { enabled: true, href: site.links.x },
+    tiktok: { enabled: true, href: site.links.tiktok },
   },
 };
 
@@ -184,7 +202,19 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
   const libros = object(data.libros);
   const about = object(data.about);
   const footer = object(data.footer);
+  const social = object(data.social);
   const d = siteSettingsDefaults;
+
+  const socialLink = (
+    value: unknown,
+    fallback: SiteSocialLink,
+  ): SiteSocialLink => {
+    const item = object(value);
+    return {
+      enabled: item.enabled !== false,
+      href: text(item.href, fallback.href),
+    };
+  };
 
   return {
     menuBarColor: text(data.menuBarColor, d.menuBarColor),
@@ -230,6 +260,11 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
     footer: {
       banner1Href: text(footer.banner1Href, d.footer.banner1Href),
       banner2Href: text(footer.banner2Href, d.footer.banner2Href),
+    },
+    social: {
+      instagram: socialLink(social.instagram, d.social.instagram),
+      x: socialLink(social.x, d.social.x),
+      tiktok: socialLink(social.tiktok, d.social.tiktok),
     },
   };
 }
