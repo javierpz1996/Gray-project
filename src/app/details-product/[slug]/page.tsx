@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readBookBySlug } from "@/lib/books";
+import { resolveCountry } from "@/lib/geo-country";
 import { site } from "@/config/site";
 import { JsonLd, bookJsonLd } from "@/components/seo/json-ld";
 import { DetailsProductView } from "../details-product-d3";
+
+/** El precio y el link de venta dependen del país de la visita. */
+export const dynamic = "force-dynamic";
 
 function DetailFallback() {
   return <div className="min-h-[50dvh] bg-canvas" aria-hidden="true" />;
@@ -57,6 +62,9 @@ export default async function BookDetailPage({
   const book = await readBookBySlug(slug);
   if (!book) notFound();
 
+  const requestHeaders = await headers();
+  const isArgentina = resolveCountry(requestHeaders) === "AR";
+
   return (
     <>
       <JsonLd data={bookJsonLd(book)} />
@@ -77,6 +85,7 @@ export default async function BookDetailPage({
             feature2: book.feature2,
             end: book.end,
           }}
+          isArgentina={isArgentina}
         />
       </Suspense>
     </>

@@ -105,6 +105,53 @@ function applyMediaPatch(
   return next;
 }
 
+const MAX_IMAGE_UPLOAD_BYTES = 8 * 1024 * 1024;
+const IMAGE_COMPRESSION_THRESHOLD = 2.5 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2400;
+const MAX_TOTAL_UPLOAD_BYTES = 30 * 1024 * 1024;
+
+/**
+ * Las fotos de teléfono suelen pesar varios MB. Si se suben varias juntas,
+ * el body de la server action supera el límite y el guardado falla. Las
+ * reducimos en el navegador antes de mandarlas.
+ */
+async function prepareImageFile(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  if (file.size <= IMAGE_COMPRESSION_THRESHOLD) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(
+      1,
+      MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height),
+    );
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      bitmap.close?.();
+      return file;
+    }
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((result) => resolve(result), "image/webp", 0.85);
+    });
+    if (!blob) return file;
+
+    const type = blob.type || "image/webp";
+    const extension = type === "image/png" ? "png" : "webp";
+    const name = `${file.name.replace(/\.[^.]+$/, "")}.${extension}`;
+    return new File([blob], name, { type });
+  } catch {
+    return file;
+  }
+}
+
 function MediaRow({
   media,
   label,
@@ -191,7 +238,19 @@ function MediaRow({
                 ? "video/mp4,video/webm"
                 : "image/jpeg,image/png,image/webp"
             }
-            onChange={(event) => onUpdate({ file: event.target.files?.[0] ?? null })}
+            onChange={(event) => {
+              const next = event.target.files?.[0] ?? null;
+              if (!next) {
+                onUpdate({ file: null });
+                return;
+              }
+              /* Guardamos el archivo original ya mismo para que no se pierda
+                 si el guardado se dispara mientras se optimiza. */
+              onUpdate({ file: next });
+              void prepareImageFile(next).then((prepared) => {
+                if (prepared !== next) onUpdate({ file: prepared });
+              });
+            }}
           />
         </label>
       </div>
@@ -214,27 +273,37 @@ function MediaAdder({
   const [preview, setPreview] = useState("");
   const counter = useRef(0);
 
-  const pickFile = (next: File | undefined) => {
+  const pickFile = async (next: File | undefined) => {
     if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
-    setFile(next ?? null);
-    setPreview(next ? URL.createObjectURL(next) : "");
+    if (!next) {
+      setFile(null);
+      setPreview("");
+      return;
+    }
+    const prepared = await prepareImageFile(next);
+    setFile(prepared);
+    setPreview(URL.createObjectURL(prepared));
   };
 
   const add = () => {
     if (!file && !bookCoverUrl(url)) return;
     counter.current += 1;
+    const previewUrl = preview || bookCoverUrl(url);
     onAdd({
       key: `new-${Date.now()}-${counter.current}`,
       id: null,
       type: imageOnly ? "image" : type,
       url: file ? "" : bookCoverUrl(url),
-      preview: preview || bookCoverUrl(url),
+      preview: previewUrl,
       fallback: "",
       file,
       stored: false,
     });
     setUrl("");
-    pickFile(undefined);
+    setFile(null);
+    /* No revocamos previewUrl: desde acá lo usa la tarjeta del media.
+       Si lo revocábamos, la miniatura recién añadida quedaba rota. */
+    setPreview("");
   };
 
   return (
@@ -267,7 +336,7 @@ function MediaAdder({
               ? "video/mp4,video/webm"
               : "image/jpeg,image/png,image/webp"
           }
-          onChange={(event) => pickFile(event.target.files?.[0])}
+          onChange={(event) => void pickFile(event.target.files?.[0])}
         />
       </label>
       <button
@@ -347,11 +416,14 @@ function BookCard({
   const [endTopics, setEndTopics] = useState<string[]>(item.end.topics);
   const [endPriceArs, setEndPriceArs] = useState(item.end.priceArs);
   const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
+  const [endBuyUrlArs, setEndBuyUrlArs] = useState(item.end.buyUrlArs);
+  const [endBuyUrlUsd, setEndBuyUrlUsd] = useState(item.end.buyUrlUsd);
   const [endImage, setEndImage] = useState<MediaDraft | null>(
     mediaDraft(item.end.image, "endImage"),
   );
   const [notice, setNotice] = useState<Notice>(null);
   const [saving, setSaving] = useState(false);
+  const [preparingCover, setPreparingCover] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [moving, setMoving] = useState(false);
 
@@ -484,31 +556,61 @@ function BookCard({
   const onSave = async (formData: FormData) => {
     setSaving(true);
     setNotice(null);
-    formData.set("id", item.id ? String(item.id) : "");
-    formData.set("title", title);
-    formData.set("detail", detail);
-    formData.set("detailTitle", "");
-    formData.set("detailSubtitle", detailSubtitle);
-    formData.set("imageUrl", imageUrl);
-    formData.set("topics", JSON.stringify(
-      topics.map((topic) => ({
-        title: topic.title,
-        subtitle: topic.subtitle,
-        from: topic.from,
-        to: topic.to,
-      })),
-    ));
-    formData.set("endEyebrow", endEyebrow);
-    formData.set("endTitle", endTitle);
-    formData.set("endDescription", endDescription);
-    formData.set("endPriceArs", endPriceArs);
-    formData.set("endPriceUsd", endPriceUsd);
-    formData.set("endTopics", JSON.stringify(endTopics));
-    if (coverFile) formData.set("file", coverFile);
-    appendMediaFiles(formData);
-    const result = await saveBook(formData);
-    setSaving(false);
-    if (result.ok) {
+
+    try {
+      formData.set("id", item.id ? String(item.id) : "");
+      formData.set("title", title);
+      formData.set("detail", detail);
+      formData.set("detailTitle", "");
+      formData.set("detailSubtitle", detailSubtitle);
+      formData.set("imageUrl", imageUrl);
+      formData.set("topics", JSON.stringify(
+        topics.map((topic) => ({
+          title: topic.title,
+          subtitle: topic.subtitle,
+          from: topic.from,
+          to: topic.to,
+        })),
+      ));
+      formData.set("endEyebrow", endEyebrow);
+      formData.set("endTitle", endTitle);
+      formData.set("endDescription", endDescription);
+      formData.set("endPriceArs", endPriceArs);
+      formData.set("endPriceUsd", endPriceUsd);
+      formData.set("endBuyUrlArs", endBuyUrlArs);
+      formData.set("endBuyUrlUsd", endBuyUrlUsd);
+      formData.set("endTopics", JSON.stringify(endTopics));
+      if (coverFile) formData.set("file", coverFile);
+      appendMediaFiles(formData);
+
+      const pendingFiles = [
+        ...(coverFile ? [coverFile] : []),
+        ...gallery.flatMap((media) => (media.file ? [media.file] : [])),
+        ...(feature1?.file ? [feature1.file] : []),
+        ...(feature2?.file ? [feature2.file] : []),
+        ...(endImage?.file ? [endImage.file] : []),
+        ...topics.flatMap((topic) =>
+          topic.images.flatMap((media) => (media.file ? [media.file] : [])),
+        ),
+      ];
+      const totalBytes = pendingFiles.reduce(
+        (total, file) => total + file.size,
+        0,
+      );
+      if (totalBytes > MAX_TOTAL_UPLOAD_BYTES) {
+        setNotice({
+          tone: "error",
+          text: "Los archivos superan 30 MB en total. Probá con imágenes más livianas.",
+        });
+        return;
+      }
+
+      const result = await saveBook(formData);
+      if (!result.ok) {
+        setNotice({ tone: "error", text: result.message });
+        return;
+      }
+
       const uploaded = Boolean(coverFile);
       const url = bookCoverUrl(imageUrl);
       setHasImage(uploaded);
@@ -575,26 +677,50 @@ function BookCard({
           topics: endTopics,
           priceArs: endPriceArs,
           priceUsd: endPriceUsd,
+          buyUrlArs: endBuyUrlArs,
+          buyUrlUsd: endBuyUrlUsd,
         },
       });
       setNotice({ tone: "ok", text: "Libro guardado." });
-    } else {
-      setNotice({ tone: "error", text: result.message });
+    } catch (error) {
+      setNotice({
+        tone: "error",
+        text:
+          error instanceof Error
+            ? `No se pudo guardar: ${error.message}`
+            : "No se pudo guardar. Intentá de nuevo.",
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const onFile = (file: File | undefined) => {
+  const onFile = async (file: File | undefined) => {
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) {
-      setNotice({ tone: "error", text: "La portada supera 8 MB." });
-      return;
+
+    /* El input nativo también va en el FormData. Lo limpiamos para que solo
+       viaje el archivo ya optimizado que guardamos en el estado. */
+    if (fileInput.current) fileInput.current.value = "";
+
+    setPreparingCover(true);
+    try {
+      const prepared = await prepareImageFile(file);
+      if (prepared.size > MAX_IMAGE_UPLOAD_BYTES) {
+        setNotice({
+          tone: "error",
+          text: "La portada supera 8 MB incluso después de optimizarla.",
+        });
+        return;
+      }
+      setCoverFile(prepared);
+      setPreview((current) => {
+        if (current) URL.revokeObjectURL(current);
+        return URL.createObjectURL(prepared);
+      });
+      setNotice(null);
+    } finally {
+      setPreparingCover(false);
     }
-    setCoverFile(file);
-    setPreview((current) => {
-      if (current) URL.revokeObjectURL(current);
-      return URL.createObjectURL(file);
-    });
-    setNotice(null);
   };
 
   const clearFile = () => {
@@ -706,6 +832,10 @@ function BookCard({
             ))}
           </div>
 
+          <p className="pnl-hint">
+            Las imágenes grandes se optimizan automáticamente antes de guardar.
+          </p>
+
           <div className="pnl-step-panel" hidden={step !== 0}>
             <label className="pnl-field">
               <span>Título del libro</span>
@@ -758,7 +888,7 @@ function BookCard({
                 name="file"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => onFile(event.target.files?.[0])}
+                onChange={(event) => void onFile(event.target.files?.[0])}
               />
             </label>
 
@@ -979,6 +1109,11 @@ function BookCard({
                 Elige un tema y añade las imágenes de su carrusel. Con una sola
                 imagen se muestra fija; con dos o más aparece el carrusel.
               </p>
+              <p className="pnl-hint">
+                Imagen ideal: {bookSlideRatio} · {bookSlideSize}. El marco del
+                slide 2 tiene tamaño fijo; si subís otra proporción, la imagen
+                se recorta para llenarlo sin mover el contenedor.
+              </p>
 
               {topics.length === 0 ? (
                 <p className="pnl-hint">
@@ -1140,6 +1275,33 @@ function BookCard({
                 </label>
               </div>
 
+              <label className="pnl-field">
+                <span>Link de venta en Argentina (ARS)</span>
+                <input
+                  name="endBuyUrlArs"
+                  value={endBuyUrlArs}
+                  onChange={(event) => setEndBuyUrlArs(event.target.value)}
+                  maxLength={1000}
+                  placeholder="https://whop.com/..."
+                  spellCheck={false}
+                />
+              </label>
+              <label className="pnl-field">
+                <span>Link de venta internacional (USD)</span>
+                <input
+                  name="endBuyUrlUsd"
+                  value={endBuyUrlUsd}
+                  onChange={(event) => setEndBuyUrlUsd(event.target.value)}
+                  maxLength={1000}
+                  placeholder="https://whop.com/..."
+                  spellCheck={false}
+                />
+              </label>
+              <p className="pnl-hint">
+                Argentina usa el link ARS; el resto del mundo, el USD. Si falta
+                uno, se usa el otro. El botón abre Whop en una pestaña nueva.
+              </p>
+
               <div className="pnl-books__end-topics">
                 <span className="pnl-media__label">Temas incluidos</span>
                 <div className="pnl-books__chips">
@@ -1243,9 +1405,13 @@ function BookCard({
             <button
               className="pnl-btn pnl-btn--solid pnl-btn--small"
               type="submit"
-              disabled={saving}
+              disabled={saving || preparingCover}
             >
-              {saving ? "Guardando…" : "Guardar"}
+              {saving
+                ? "Guardando…"
+                : preparingCover
+                  ? "Preparando…"
+                  : "Guardar"}
             </button>
             <button
               type="button"
@@ -1319,6 +1485,8 @@ function createDraft(key: string): Item {
       topics: [],
       priceArs: "",
       priceUsd: "",
+      buyUrlArs: "",
+      buyUrlUsd: "",
       image: null,
     },
     updatedAt: "",

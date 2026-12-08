@@ -92,13 +92,21 @@ html.lenis body {
   text-decoration: none;
   text-transform: uppercase;
   transition:
+    border-color 0.2s ease-out,
     background-color 0.2s ease-out,
     color 0.2s ease-out;
 }
 
-.wb3 .wb3-videos__more:hover {
+.wb3 .wb3-videos__more:hover,
+.wb3 .wb3-videos__more:focus-visible {
+  border-color: #fff;
   background: #000;
   color: #fff;
+}
+
+.wb3 .wb3-videos__more:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .wb3 .wb3-videos__more svg {
@@ -1114,6 +1122,19 @@ html.lenis body {
   transform-origin: left bottom;
 }
 
+/* Palabras enteras: el navegador solo puede cortar entre palabras. */
+.wb3 .wb3-letter-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* En el título de Videos el contenedor es flex y las letras son bloques:
+   cada palabra necesita su propio flex para mantenerse en una fila. */
+.wb3 .p-top_staff-title__inner > .wb3-letter-word {
+  display: flex;
+  align-items: baseline;
+}
+
 .wb3 .wb3-movie-subtitle {
   max-width: 400px;
   margin-top: 14px;
@@ -1153,7 +1174,7 @@ html.lenis body {
 }
 
 /* Play centrado sobre el vídeo, como el del héroe. */
-.wb3 .wb3-movie-play {
+.wb3 .wb3-movie-play[type="button"] {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1167,7 +1188,7 @@ html.lenis body {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #000;
+  color: #fff;
   cursor: pointer;
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.35));
@@ -1202,8 +1223,8 @@ html.lenis body {
   min-width: clamp(140px, 12.5vw, 190px);
   padding: 0.95em 1.6em;
   border: 2px solid #000;
-  background: #000;
-  color: #fff;
+  background: #fff;
+  color: #000;
   font-family: "Inter", sans-serif;
   font-size: clamp(0.85rem, 0.95vw, 1rem);
   font-weight: 700;
@@ -1212,13 +1233,21 @@ html.lenis body {
   text-decoration: none;
   text-transform: uppercase;
   transition:
+    border-color 0.2s ease-out,
     background-color 0.2s ease-out,
     color 0.2s ease-out;
 }
 
-.wb3 .wb3-movie-more__btn:hover {
-  background: #fff;
-  color: #000;
+.wb3 .wb3-movie-more__btn:hover,
+.wb3 .wb3-movie-more__btn:focus-visible {
+  border-color: #fff;
+  background: #000;
+  color: #fff;
+}
+
+.wb3 .wb3-movie-more__btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -205,3 +205,26 @@ export async function saveHomeHeroYoutube(value: string): Promise<void> {
   if (error) throw new Error(error.message);
   clearHomeHeroCache();
 }
+
+/** Enlace del banner bajo Libros (vacío = abrir la imagen en grande). */
+export async function readHomeHeroBannerHref(): Promise<string> {
+  if (!process.env.SUPABASE_SECRET_KEY) return "";
+  const supabase = createSupabaseAdmin();
+  const { data, error } = await supabase
+    .from(CONFIG_TABLE)
+    .select("banner_href")
+    .eq("id", 1)
+    .maybeSingle();
+  return error || !data ? "" : String(data.banner_href ?? "");
+}
+
+export async function saveHomeHeroBannerHref(value: string): Promise<void> {
+  const supabase = createSupabaseAdmin();
+  const { error } = await supabase.from(CONFIG_TABLE).upsert({
+    id: 1,
+    banner_href: value,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw new Error(error.message);
+  clearHomeHeroCache();
+}

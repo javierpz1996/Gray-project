@@ -1,24 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import { useLang } from "@/lib/i18n";
 import type { SiteSettings } from "@/content/site-settings";
+import { fitLetterTitle, LetterTitle } from "./letter-title";
 import "./about-section.css";
 
 type AboutSettings = SiteSettings["about"];
-
-function titleChars(title: string) {
-  return Array.from(title).map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      className="wb3-movie-title__char"
-      aria-hidden="true"
-    >
-      {char === " " ? "\u00a0" : char}
-    </span>
-  ));
-}
 
 function posterFor(settings: AboutSettings, images: string[]): string {
   if (settings.posterUrl.trim()) return settings.posterUrl.trim();
@@ -119,6 +108,20 @@ export function AboutSection({
   const dark = backgroundImage ? true : isDarkHex(settings.background);
   const foreground = dark ? "#f5f5f7" : "#101114";
 
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const element = titleRef.current;
+    if (!element) return;
+
+    const fit = () => fitLetterTitle(element);
+    fit();
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit).catch(() => {});
+
+    return () => window.removeEventListener("resize", fit);
+  }, [title]);
+
   return (
     <main id="sobre-mi" className="l-main l-main--top">
       <div
@@ -138,8 +141,13 @@ export function AboutSection({
             {eyebrow ? (
               <p className="wb3-about-eyebrow">{eyebrow}</p>
             ) : null}
-            <h2 className="wb3-movie-title" aria-label={title}>
-              {titleChars(title)}
+            <h2 ref={titleRef} className="wb3-movie-title" aria-label={title}>
+              <LetterTitle
+                title={title}
+                letterClassName="wb3-movie-title__char"
+                baseDelay={0.05}
+                stepDelay={0.05}
+              />
             </h2>
             {subtitle ? (
               <p className="wb3-movie-subtitle">{subtitle}</p>
@@ -172,7 +180,7 @@ export function AboutSection({
                         r="28.5"
                         fill="currentColor"
                       />
-                      <path d="M21 39.34V18.06L39.43 28.7Z" fill="#fff" />
+                      <path d="M21 39.34V18.06L39.43 28.7Z" fill="#000" />
                     </svg>
                   </button>
                 ) : null}

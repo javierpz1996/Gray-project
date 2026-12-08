@@ -37,13 +37,31 @@
   justify-content: center;
 }
 
-.wb3 .wb3-footer__banner {
+.wb3 .wb3-footer__banner,
+.wb3 .wb3-footer__banner-link {
   display: block;
   flex: 1 1 0;
   width: auto;
   max-width: 14rem;
   height: auto;
   border-radius: 3px;
+}
+
+.wb3 .wb3-footer__banner-link {
+  overflow: hidden;
+}
+
+.wb3 .wb3-footer__banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+}
+
+.wb3 .wb3-footer__banner-link:hover .wb3-footer__banner-img {
+  transform: scale(1.015);
+  opacity: 0.9;
 }
 
 .wb3 .wb3-footer__logo-link {

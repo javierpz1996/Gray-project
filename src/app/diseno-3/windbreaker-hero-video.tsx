@@ -90,75 +90,132 @@ export function WindbreakerHeroVideo({
      mientras la imagen llena la pantalla, flota abajo; cuando su borde
      inferior sube, el vídeo sube con él.
 
-     En mobile se evita leer/escribir layout en cada frame: el vídeo queda
-     fijo abajo mientras el hero esté en pantalla. */
+     En teléfonos donde el hero entra completo en pantalla, la tarjeta se
+     posiciona absoluta respecto del hero y scrollea con la página de forma
+     nativa (sin leer layout ni escribir transform en cada frame). En heroes
+     más altos que la pantalla se mantiene el modo fixed con transform. */
   useEffect(() => {
     const button = buttonRef.current;
     const hero = document.querySelector<HTMLElement>(".p-header-kv");
     if (!button || !hero) return;
 
-    if (window.matchMedia("(max-width: 899px)").matches) {
-      /* En mobile se mantiene la misma posición que en escritorio, pero
-         moviendo con transform (compositor) en vez de `bottom` (layout).
-         Además se pausa el iframe mientras se scrollea. */
-      button.style.bottom = "12px";
-      button.style.willChange = "transform";
+    type Mode = "absolute" | "fixed-mobile" | "fixed-desktop";
 
-      let frame = 0;
-      let idle = 0;
-
-      const update = () => {
-        frame = 0;
-        const rect = hero.getBoundingClientRect();
-        const shift = Math.max(0, window.innerHeight - rect.bottom);
-        button.style.transform =
-          shift > 0 ? `translate3d(0, ${-Math.round(shift)}px, 0)` : "";
-        button.style.visibility = rect.bottom <= 0 ? "hidden" : "visible";
-      };
-
-      const onScroll = () => {
-        playerRef.current?.pauseVideo();
-        window.clearTimeout(idle);
-        idle = window.setTimeout(() => {
-          playerRef.current?.playVideo();
-        }, 220);
-        if (frame) return;
-        frame = window.requestAnimationFrame(update);
-      };
-
-      update();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll);
-      return () => {
-        window.clearTimeout(idle);
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
-        if (frame) window.cancelAnimationFrame(frame);
-        button.style.transform = "";
-        button.style.willChange = "";
-      };
-    }
-
+    let mode: Mode = "fixed-desktop";
     let frame = 0;
-    const update = () => {
+    let idle = 0;
+    let lastWidth = window.innerWidth;
+
+    const clearStyles = () => {
+      button.style.position = "";
+      button.style.top = "";
+      button.style.bottom = "";
+      button.style.transform = "";
+      button.style.willChange = "";
+      button.style.visibility = "";
+    };
+
+    const computeMode = (): Mode => {
+      if (!window.matchMedia("(max-width: 899px)").matches) {
+        return "fixed-desktop";
+      }
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const fits = hero.getBoundingClientRect().height <= viewportHeight;
+      return fits ? "absolute" : "fixed-mobile";
+    };
+
+    const pauseWhileScrolling = () => {
+      playerRef.current?.pauseVideo();
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        playerRef.current?.playVideo();
+      }, 220);
+    };
+
+    /* Dentro del documento, en el borde inferior del hero. Así el scroll
+       nativo mueve la tarjeta con el contenido, sin lag ni redondeos. */
+    const placeAbsolute = () => {
+      const parent = button.offsetParent as HTMLElement | null;
+      const parentTop = parent ? parent.getBoundingClientRect().top : 0;
+      const top =
+        hero.getBoundingClientRect().bottom -
+        parentTop -
+        button.offsetHeight -
+        12;
+
+      button.style.position = "absolute";
+      button.style.top = `${top}px`;
+      button.style.bottom = "auto";
+      button.style.transform = "";
+      button.style.willChange = "";
+      button.style.visibility = "";
+    };
+
+    const updateFixed = () => {
       frame = 0;
       const rect = hero.getBoundingClientRect();
+
+      if (mode === "fixed-mobile") {
+        button.style.position = "";
+        button.style.top = "";
+        button.style.bottom = "12px";
+        const shift = Math.max(0, window.innerHeight - rect.bottom);
+        button.style.transform =
+          shift > 0 ? `translate3d(0, ${-shift}px, 0)` : "";
+        button.style.willChange = "transform";
+        button.style.visibility = rect.bottom <= 0 ? "hidden" : "visible";
+        return;
+      }
+
+      button.style.position = "";
+      button.style.top = "";
       const bottom = Math.max(0, window.innerHeight - rect.bottom) + 12;
-      button.style.bottom = `${Math.round(bottom)}px`;
+      button.style.bottom = `${bottom}px`;
       button.style.visibility = rect.bottom <= 0 ? "hidden" : "visible";
     };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
+
+    const applyMode = () => {
+      clearStyles();
+      if (mode === "absolute") {
+        placeAbsolute();
+      } else {
+        updateFixed();
+      }
     };
 
-    update();
+    const onScroll = () => {
+      if (mode !== "fixed-desktop") pauseWhileScrolling();
+      if (mode === "absolute") return;
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateFixed);
+    };
+
+    const onResize = () => {
+      const widthChanged = window.innerWidth !== lastWidth;
+      lastWidth = window.innerWidth;
+
+      /* La barra de URL cambia el alto sin cambiar el ancho: no hacemos
+         cambiar de modo a mitad de un scroll. */
+      if (widthChanged) {
+        const next = computeMode();
+        if (next !== mode) mode = next;
+      }
+
+      applyMode();
+    };
+
+    mode = computeMode();
+    applyMode();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
+    document.fonts?.ready.then(applyMode).catch(() => {});
+
     return () => {
+      window.clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       if (frame) window.cancelAnimationFrame(frame);
+      clearStyles();
     };
   }, []);
 

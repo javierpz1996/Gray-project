@@ -815,7 +815,18 @@
 }
 
 .wb3 .wb3-ls__intro {
-  max-width: 470px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+/* Fila superior del intro: título a la izquierda, selector de vista a la
+   derecha. En móvil el párrafo queda debajo, a todo el ancho. */
+.wb3 .wb3-ls__intro-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
 }
 
 .wb3 .wb3-ls__intro-title {
@@ -879,50 +890,20 @@
   color: #ffffff;
 }
 
+@media (max-width: 767px) {
+  .wb3 .wb3-ls__intro-head {
+    flex-wrap: wrap;
+    column-gap: 14px;
+    row-gap: 10px;
+  }
+
+  .wb3 .wb3-ls__viewtoggle button {
+    padding: 7px 9px;
+    gap: 5px;
+  }
+}
+
 /* Vista BOARD: rejilla de looks. */
-.wb3 .wb3-ls__grid-styles {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  width: 100%;
-  max-width: none;
-  margin: clamp(16px, 2.4vw, 28px) auto 0;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.wb3 .wb3-ls__grid-styles-label {
-  margin-right: 4px;
-  color: #6b7078;
-}
-
-.wb3 .wb3-ls__grid-styles button {
-  padding: 5px 8px;
-  border: 1px solid #c9c4b8;
-  background: #fff;
-  color: #4a5057;
-  font: inherit;
-  letter-spacing: inherit;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease-out,
-    border-color 0.18s ease-out,
-    color 0.18s ease-out;
-}
-
-.wb3 .wb3-ls__grid-styles button:hover {
-  border-color: #2b2b2f;
-}
-
-.wb3 .wb3-ls__grid-styles button[data-active="true"] {
-  border-color: #2b2b2f;
-  background: #2b2b2f;
-  color: #fff;
-}
-
 .wb3 .wb3-ls__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1068,112 +1049,25 @@
   );
 }
 
-/* 02 · Centro */
-.wb3 .wb3-ls__grid[data-style="2"] .wb3-ls__grid-shade {
-  background: rgb(0 0 0 / 0.24);
-}
+/* En dispositivos sin hover (móvil/táctil), el efecto 01 queda siempre
+   activo: manto más oscuro, imagen ampliada e info visible. */
+@media (hover: none) {
+  .wb3 .wb3-ls__grid[data-style="1"] .wb3-ls__grid-shade {
+    background: linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.78),
+      rgb(0 0 0 / 0.3)
+    );
+  }
 
-.wb3 .wb3-ls__grid[data-style="2"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-shade {
-  background: rgb(0 0 0 / 0.62);
-}
+  .wb3 .wb3-ls__grid[data-style="1"] .wb3-ls__grid-media img {
+    transform: scale(1.04);
+  }
 
-.wb3 .wb3-ls__grid[data-style="2"] .wb3-ls__grid-info {
-  top: 0;
-  bottom: auto;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  text-align: center;
-  transform: scale(0.97);
-}
-
-.wb3 .wb3-ls__grid[data-style="2"] .wb3-ls__grid-note {
-  text-align: center;
-}
-
-.wb3 .wb3-ls__grid[data-style="2"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-info {
-  transform: none;
-}
-
-/* 03 · Título fijo */
-.wb3 .wb3-ls__grid[data-style="3"] .wb3-ls__grid-shade {
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 0.55),
-    rgb(0 0 0 / 0.14)
-  );
-}
-
-.wb3 .wb3-ls__grid[data-style="3"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-shade {
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 0.7),
-    rgb(0 0 0 / 0.3)
-  );
-}
-
-.wb3 .wb3-ls__grid[data-style="3"] .wb3-ls__grid-info {
-  opacity: 1;
-  transform: none;
-}
-
-.wb3 .wb3-ls__grid[data-style="3"] .wb3-ls__grid-note,
-.wb3 .wb3-ls__grid[data-style="3"] .wb3-ls__grid-price {
-  opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.28s ease-out,
-    transform 0.3s ease-out;
-}
-
-.wb3 .wb3-ls__grid[data-style="3"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-note,
-.wb3 .wb3-ls__grid[data-style="3"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-price {
-  opacity: 1;
-  transform: none;
-}
-
-/* 04 · Panel deslizante */
-.wb3 .wb3-ls__grid[data-style="4"] .wb3-ls__grid-shade {
-  background: rgb(0 0 0 / 0.2);
-}
-
-.wb3 .wb3-ls__grid[data-style="4"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-shade {
-  background: rgb(0 0 0 / 0.32);
-}
-
-.wb3 .wb3-ls__grid[data-style="4"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-media
-  img {
-  transform: scale(1.07);
-}
-
-.wb3 .wb3-ls__grid[data-style="4"] .wb3-ls__grid-info {
-  padding: 12px;
-  background: rgb(10 10 12 / 0.78);
-  opacity: 1;
-  transform: translateY(100%);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.wb3 .wb3-ls__grid[data-style="4"]
-  .wb3-ls__grid-item:hover
-  .wb3-ls__grid-info {
-  transform: translateY(0);
+  .wb3 .wb3-ls__grid[data-style="1"] .wb3-ls__grid-info {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -1299,39 +1193,70 @@
 /* Mobile: la boleta colgante se reemplaza por un botón + modal.        */
 /* ------------------------------------------------------------------ */
 
-.wb3 .wb3-ls__mobile-details {
+/* El selector incluye [type="button"] para ganarle al reset
+   `.wb3 [type="button"] { color: inherit }` de windbreaker.css. */
+.wb3 .wb3-ls__mobile-details[type="button"] {
   display: none;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 10px;
   align-self: center;
   order: 3;
-  min-height: 44px;
-  padding: 0 1.4rem;
+  min-width: 210px;
+  min-height: 46px;
+  padding: 0 26px;
   border: 2px solid #000;
   background: #fff;
   color: #000;
-  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-  font-size: 12px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
+  transition:
+    border-color 0.2s ease-out,
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.wb3 .wb3-ls__mobile-details span {
+  display: inline-block;
+  transition: transform 0.2s ease-out;
 }
 
 .wb3 .wb3-ls__mobile-details:hover,
 .wb3 .wb3-ls__mobile-details:focus-visible {
+  border-color: #fff;
   background: #000;
   color: #fff;
 }
+
+.wb3 .wb3-ls__mobile-details:hover span,
+.wb3 .wb3-ls__mobile-details:focus-visible span {
+  transform: translateX(3px);
+}
+
+.wb3 .wb3-ls__mobile-details:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb3 .wb3-ls__mobile-details,
+  .wb3 .wb3-ls__mobile-details span {
+    transition: none;
+  }
+}
+
 
 @media (max-width: 1100px) {
   .wb3 .wb3-ls__hang {
     display: none;
   }
 
-  .wb3 .wb3-ls__mobile-details {
+  .wb3 .wb3-ls__mobile-details[type="button"] {
     display: inline-flex;
   }
 }
@@ -1441,8 +1366,7 @@
 .wb3 .wb3-ls__route,
 .wb3 .wb3-ls__kicker,
 .wb3 .wb3-ls__note,
-.wb3 .wb3-ls__hint,
-.wb3 .wb3-ls__grid-styles-label {
+.wb3 .wb3-ls__hint {
   color: rgb(255 255 255 / 0.6);
 }
 

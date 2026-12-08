@@ -9,6 +9,7 @@ import {
 } from "@/content/home-hero";
 import {
   deleteHomeHeroMedia,
+  saveHomeHeroBannerHref,
   saveHomeHeroMedia,
   saveHomeHeroYoutube,
 } from "@/lib/home-hero-store";
@@ -97,6 +98,7 @@ import {
 } from "@/content/site-settings";
 import {
   deleteSiteMedia as deleteSiteMediaRecord,
+  readSiteSettings as readSiteSettingsRecord,
   saveSiteMedia as saveSiteMediaRecord,
   saveSiteSettings as saveSiteSettingsRecord,
   siteMediaExtension,
@@ -225,6 +227,32 @@ export async function saveHeroYoutube(formData: FormData): Promise<PanelResult> 
 
   try {
     await saveHomeHeroYoutube(raw);
+  } catch (error) {
+    return { ok: false, message: storageMessage(error) };
+  }
+
+  revalidateHome();
+  return { ok: true };
+}
+
+/** Guarda el enlace del banner bajo Libros. */
+export async function saveHeroBannerLink(
+  formData: FormData,
+): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const href = String(formData.get("href") ?? "").trim().slice(0, 1000);
+  if (href && !normalizeNewsHref(href)) {
+    return {
+      ok: false,
+      message: "El enlace debe empezar por https://, http://, / o #.",
+    };
+  }
+
+  try {
+    await saveHomeHeroBannerHref(href);
   } catch (error) {
     return { ok: false, message: storageMessage(error) };
   }
@@ -562,6 +590,8 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   const endDescription = String(formData.get("endDescription") ?? "").trim();
   const endPriceArs = String(formData.get("endPriceArs") ?? "").trim();
   const endPriceUsd = String(formData.get("endPriceUsd") ?? "").trim();
+  const endBuyUrlArs = String(formData.get("endBuyUrlArs") ?? "").trim();
+  const endBuyUrlUsd = String(formData.get("endBuyUrlUsd") ?? "").trim();
 
   if (title.length > bookTitleMax) {
     return {
@@ -589,6 +619,26 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   }
   if (endPriceArs.length > 40 || endPriceUsd.length > 40) {
     return { ok: false, message: "El precio del slide 3 es demasiado largo." };
+  }
+  if (
+    endBuyUrlArs.length > bookUrlMax ||
+    endBuyUrlUsd.length > bookUrlMax
+  ) {
+    return { ok: false, message: "El link de venta es demasiado largo." };
+  }
+  if (endBuyUrlArs && !bookCoverUrl(endBuyUrlArs)) {
+    return {
+      ok: false,
+      message:
+        "El link de venta ARS debe empezar por https://, http:// o /.",
+    };
+  }
+  if (endBuyUrlUsd && !bookCoverUrl(endBuyUrlUsd)) {
+    return {
+      ok: false,
+      message:
+        "El link de venta USD debe empezar por https://, http:// o /.",
+    };
   }
 
   let rawEndTopics: unknown = [];
@@ -775,6 +825,8 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endTopics,
       endPriceArs,
       endPriceUsd,
+      endBuyUrlArs,
+      endBuyUrlUsd,
       endImage,
       image,
     });
@@ -1168,6 +1220,7 @@ export async function uploadResourceAsset(
 /* -------------------------------------------------------------------------- */
 
 const SITE_MEDIA_KEYS = new Set<string>([
+  ...Object.values(siteMediaKeys.logos),
   ...siteMediaKeys.menu,
   ...Object.values(siteMediaKeys.background),
   ...siteMediaKeys.about,
@@ -1197,6 +1250,7 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
   const read = (name: string, max: number) =>
     String(formData.get(name) ?? "").trim().slice(0, max);
 
+  const currentSettings = await readSiteSettingsRecord();
   const settings = normalizeSiteSettings({
     menuBarColor: read("menuBarColor", 80),
     novedades: {
@@ -1238,6 +1292,7 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       posterUrl: read("aboutPosterUrl", 1000),
       background: read("aboutBackground", 120),
     },
+    footer: currentSettings.footer,
   });
 
   try {
@@ -1296,6 +1351,45 @@ export async function removeSiteMedia(key: string): Promise<PanelResult> {
 
   try {
     await deleteSiteMediaRecord(key);
+    revalidateHome();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
+  }
+}
+
+
+/** Guarda el enlace de un banner del footer sin tocar el resto de textos. */
+export async function saveFooterBannerLink(
+  formData: FormData,
+): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const key = String(formData.get("key") ?? "").trim();
+  if (key !== "footer-1" && key !== "footer-2") {
+    return { ok: false, message: "Banner desconocido." };
+  }
+
+  const href = String(formData.get("href") ?? "").trim().slice(0, 1000);
+  if (href && !normalizeNewsHref(href)) {
+    return {
+      ok: false,
+      message:
+        "El enlace debe empezar por https://, http://, / o #.",
+    };
+  }
+
+  try {
+    const current = await readSiteSettingsRecord();
+    const settings = normalizeSiteSettings(current);
+    if (key === "footer-1") {
+      settings.footer.banner1Href = href;
+    } else {
+      settings.footer.banner2Href = href;
+    }
+    await saveSiteSettingsRecord(settings);
     revalidateHome();
     return { ok: true };
   } catch (error) {

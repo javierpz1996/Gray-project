@@ -2,7 +2,7 @@ import { readBooks } from "@/lib/books";
 import {
   readExclusiveVideos,
 } from "@/lib/exclusive-videos";
-import { homeHeroMediaExists, readHomeHeroYoutube } from "@/lib/home-hero-store";
+import { homeHeroMediaExists, readHomeHeroBannerHref, readHomeHeroYoutube } from "@/lib/home-hero-store";
 import { readNewsBanners } from "@/lib/news-banners";
 import { readPromotions } from "@/lib/promotion";
 import { readSiteMediaVersions, readSiteSettings } from "@/lib/site-settings";
@@ -86,15 +86,18 @@ export async function getHomeBooks(): Promise<BookPublic[]> {
 export async function getHomeHeroConfig(): Promise<{
   youtubeId: string | null;
   hasVideoFile: boolean;
+  bannerHref: string;
 }> {
-  const [youtube, hasVideoFile] = await Promise.all([
+  const [youtube, bannerHref, hasVideoFile] = await Promise.all([
     readHomeHeroYoutube(),
+    readHomeHeroBannerHref(),
     homeHeroMediaExists("video"),
   ]);
 
   return {
     youtubeId: parseYoutubeVideoId(youtube),
     hasVideoFile,
+    bannerHref,
   };
 }
 

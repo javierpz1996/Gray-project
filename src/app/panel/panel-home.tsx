@@ -22,7 +22,12 @@ import {
   homeHeroMediaLabels,
   type HomeHeroMediaSlot,
 } from "@/content/home-hero";
-import { removeHeroVideo, saveHeroMedia, saveHeroYoutube } from "./actions";
+import {
+  removeHeroVideo,
+  saveHeroBannerLink,
+  saveHeroMedia,
+  saveHeroYoutube,
+} from "./actions";
 
 const SLIDES: HomeHeroMediaSlot[] = ["slide-1", "slide-2", "slide-3"];
 
@@ -33,17 +38,20 @@ function MediaCard({
   revision,
   variant,
   note,
+  href,
 }: {
   slot: HomeHeroMediaSlot;
   revision: string;
   variant?: "banner";
   note?: string;
+  href?: string;
 }) {
   const inputId = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const [version, setVersion] = useState(revision);
   const [notice, setNotice] = useState<Notice>(null);
   const [pending, setPending] = useState(false);
+  const [savingLink, setSavingLink] = useState(false);
   const src = `/api/home-hero/${slot}?v=${encodeURIComponent(version)}`;
 
   const onSave = async (formData: FormData) => {
@@ -58,6 +66,18 @@ function MediaCard({
     } else {
       setNotice({ tone: "error", text: result.message });
     }
+  };
+
+  const onSaveLink = async (formData: FormData) => {
+    setSavingLink(true);
+    setNotice(null);
+    const result = await saveHeroBannerLink(formData);
+    setSavingLink(false);
+    setNotice(
+      result.ok
+        ? { tone: "ok", text: "Enlace guardado." }
+        : { tone: "error", text: result.message },
+    );
   };
 
   return (
@@ -94,6 +114,31 @@ function MediaCard({
             {pending ? "Guardando…" : "Guardar"}
           </button>
         </form>
+
+        {slot === "banner-1" ? (
+          <form action={onSaveLink} className="pnl-card__form">
+            <label className="pnl-field">
+              <span>Enlace al hacer clic</span>
+              <input
+                name="href"
+                defaultValue={href ?? ""}
+                placeholder="https://… o /ruta"
+                spellCheck={false}
+              />
+            </label>
+            <p className="pnl-hint">
+              Si lo dejás vacío, el banner abre la imagen en grande. Los enlaces
+              externos se abren en una pestaña nueva.
+            </p>
+            <button
+              className="pnl-btn pnl-btn--solid"
+              type="submit"
+              disabled={savingLink}
+            >
+              {savingLink ? "Guardando…" : "Guardar enlace"}
+            </button>
+          </form>
+        ) : null}
 
         {notice ? (
           <p
@@ -299,6 +344,7 @@ type PanelView =
 export function PanelHome({
   revision,
   youtubeUrl,
+  bannerHref,
   hasVideoFile,
   news,
   videos,
@@ -313,6 +359,7 @@ export function PanelHome({
 }: {
   revision: string;
   youtubeUrl: string;
+  bannerHref: string;
   hasVideoFile: boolean;
   news: NewsBannerRecord[];
   videos: ExclusiveVideoRecord[];
@@ -461,6 +508,7 @@ export function PanelHome({
                 slot="banner-1"
                 revision={revision}
                 variant="banner"
+                href={bannerHref}
                 note="Recomendado: 1340 × 400 px · horizontal (proporción 3.35:1). Se muestra con recorte fijo, igual que ahora."
               />
             </div>

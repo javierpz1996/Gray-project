@@ -68,6 +68,10 @@ export type BookEndConfig = {
   topics: string[];
   priceArs: string;
   priceUsd: string;
+  /** Link de venta para Argentina (ARS). */
+  buyUrlArs: string;
+  /** Link de venta para el resto del mundo (USD). */
+  buyUrlUsd: string;
   image: BookMediaItem | null;
 };
 

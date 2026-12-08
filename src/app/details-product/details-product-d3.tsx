@@ -372,6 +372,8 @@ export type BookDetailData = {
     topics: string[];
     priceArs: string;
     priceUsd: string;
+    buyUrlArs: string;
+    buyUrlUsd: string;
     image: { type: "image" | "video"; src: string } | null;
   };
 };
@@ -379,8 +381,11 @@ export type BookDetailData = {
 
 export function DetailsProductView({
   initialBook = null,
+  isArgentina = false,
 }: {
   initialBook?: BookDetailData | null;
+  /** Precio y link de venta según el país (lo resuelve el servidor). */
+  isArgentina?: boolean;
 }) {
   const searchParams = useSearchParams();
   const { lang, t } = useLang();
@@ -521,6 +526,12 @@ export function DetailsProductView({
   const endPriceUsd = initialBook
     ? end?.priceUsd ?? ""
     : completo.precio?.usd ?? "";
+  const endPrice = isArgentina
+    ? endPriceArs || endPriceUsd
+    : endPriceUsd || endPriceArs;
+  const hasBuyLink = Boolean(
+    initialBook?.end.buyUrlArs || initialBook?.end.buyUrlUsd,
+  );
 
   return (
     <div className="d3p">
@@ -667,16 +678,27 @@ export function DetailsProductView({
             </ul>
 
             <div className="d3p-offer__row">
-              {endPriceArs || endPriceUsd ? (
+              {endPrice ? (
                 <p className="d3p-offer__price">
-                  <b>{endPriceArs}</b>
-                  <span>{endPriceUsd}</span>
+                  <b>{endPrice}</b>
                 </p>
               ) : null}
-              <button type="button" className="d3p-btn" disabled>
-                {t("Comprar libro completo")}
-                <span aria-hidden>→</span>
-              </button>
+              {hasBuyLink ? (
+                <a
+                  className="d3p-btn"
+                  href={`/ir/${encodeURIComponent(slug)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("Comprar libro completo")}
+                  <span aria-hidden>→</span>
+                </a>
+              ) : (
+                <button type="button" className="d3p-btn" disabled>
+                  {t("Comprar libro completo")}
+                  <span aria-hidden>→</span>
+                </button>
+              )}
             </div>
 
             {!initialBook ? (

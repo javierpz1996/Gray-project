@@ -56,6 +56,10 @@ export type SiteSettings = {
     posterUrl: string;
     background: string;
   };
+  footer: {
+    banner1Href: string;
+    banner2Href: string;
+  };
 };
 
 export const siteSettingsDefaults: SiteSettings = {
@@ -101,10 +105,18 @@ export const siteSettingsDefaults: SiteSettings = {
     posterUrl: "",
     background: "",
   },
+  footer: {
+    banner1Href: "",
+    banner2Href: "",
+  },
 };
 
 /** Claves de imágenes en `public.site_media`. */
 export const siteMediaKeys = {
+  logos: {
+    letters: "logo-letters",
+    round: "logo-round",
+  },
   menu: ["menu-1", "menu-2", "menu-3", "menu-4", "menu-5", "menu-6"],
   background: {
     novedades: "bg-novedades",
@@ -117,6 +129,7 @@ export const siteMediaKeys = {
 } as const;
 
 export type SiteMediaKey =
+  | (typeof siteMediaKeys.logos)[keyof typeof siteMediaKeys.logos]
   | (typeof siteMediaKeys.menu)[number]
   | (typeof siteMediaKeys.background)[keyof typeof siteMediaKeys.background]
   | (typeof siteMediaKeys.about)[number]
@@ -125,6 +138,8 @@ export type SiteMediaKey =
 export type SiteMediaVersions = Partial<Record<SiteMediaKey, string>>;
 
 export const siteMediaLabels: Record<SiteMediaKey, string> = {
+  "logo-letters": "Logo GRAYBY (letras)",
+  "logo-round": "Logo redondo",
   "menu-1": "Imagen de menú 1",
   "menu-2": "Imagen de menú 2",
   "menu-3": "Imagen de menú 3",
@@ -162,6 +177,7 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
   const videos = object(data.videos);
   const libros = object(data.libros);
   const about = object(data.about);
+  const footer = object(data.footer);
   const d = siteSettingsDefaults;
 
   return {
@@ -204,6 +220,10 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
       videoUrl: text(about.videoUrl, d.about.videoUrl),
       posterUrl: text(about.posterUrl, d.about.posterUrl),
       background: text(about.background, d.about.background),
+    },
+    footer: {
+      banner1Href: text(footer.banner1Href, d.footer.banner1Href),
+      banner2Href: text(footer.banner2Href, d.footer.banner2Href),
     },
   };
 }

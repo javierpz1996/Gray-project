@@ -7,6 +7,7 @@ import { readSiteMedia } from "@/lib/site-settings";
 import { PUBLIC_CACHE } from "@/lib/api-cache";
 
 const ALL_KEYS = new Set<string>([
+  ...Object.values(siteMediaKeys.logos),
   ...siteMediaKeys.menu,
   ...Object.values(siteMediaKeys.background),
   ...siteMediaKeys.about,
@@ -17,6 +18,12 @@ const DEFAULT_FOOTER_BANNER =
   "https://lds-img.finalfantasyxiv.com/h/m/3n6GaWJzqSFh4SknUACjViTxTo.jpg";
 
 function fallbackFor(key: string): string | null {
+  if (key === siteMediaKeys.logos.letters) {
+    return "/media/logo-alternative/logo-gris.png";
+  }
+  if (key === siteMediaKeys.logos.round) {
+    return "/media/marca/logo.png";
+  }
   if (siteMediaKeys.menu.includes(key as (typeof siteMediaKeys.menu)[number])) {
     const number = key.replace("menu-", "").padStart(2, "0");
     return `/assets/teaser/img/top/chara/chara_${number}.png`;

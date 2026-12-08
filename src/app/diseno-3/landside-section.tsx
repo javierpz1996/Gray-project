@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pick, useLang, type Lang } from "@/lib/i18n";
 import { bookPages, type BookPublic } from "@/content/books";
+import { fitLetterTitle, LetterTitle } from "./letter-title";
 import "./landside-section.css";
 
 type BookTopic = {
@@ -166,7 +167,6 @@ export function LandsideSection({
 }) {
   const { lang } = useLang();
   const [view, setView] = useState<"belt" | "board">("belt");
-  const [gridStyle, setGridStyle] = useState<1 | 2 | 3 | 4>(1);
   const looks =
     initialBooks.length > 0 ? initialBooks.map(lookFromBook) : DEFAULT_LOOKS;
   const [active, setActive] = useState(1);
@@ -179,6 +179,7 @@ export function LandsideSection({
   const beltRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
+  const introTitleRef = useRef<HTMLHeadingElement>(null);
   const [introActive, setIntroActive] = useState(false);
   const dragRef = useRef({ startX: 0, active: false, dragging: false });
 
@@ -207,6 +208,19 @@ export function LandsideSection({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  /* El título de Libros tampoco parte palabras: si una no entra, se achica. */
+  useEffect(() => {
+    const element = introTitleRef.current;
+    if (!element) return;
+
+    const fit = () => fitLetterTitle(element);
+    fit();
+    window.addEventListener("resize", fit);
+    document.fonts?.ready.then(fit).catch(() => {});
+
+    return () => window.removeEventListener("resize", fit);
+  }, [introTitle]);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -318,17 +332,51 @@ export function LandsideSection({
             ref={introRef}
             className={`wb3-ls__intro js-reveal${introActive ? " is-active" : ""}`}
           >
-            <h2 className="wb3-ls__intro-title" aria-label={introTitle}>
-              {Array.from(introTitle).map((char, index) => (
-                <span
-                  key={`${char}-${index}`}
-                  className="wb3-ls__intro-letter"
-                  aria-hidden="true"
+            <div className="wb3-ls__intro-head">
+              <h2
+                ref={introTitleRef}
+                className="wb3-ls__intro-title"
+                aria-label={introTitle}
+              >
+                <LetterTitle
+                  title={introTitle}
+                  letterClassName="wb3-ls__intro-letter"
+                  baseDelay={0.05}
+                  stepDelay={0.05}
+                />
+              </h2>
+              <div
+                className="wb3-ls__viewtoggle"
+                role="group"
+                aria-label={pick(lang, "Vista", "View")}
+              >
+                <button
+                  type="button"
+                  data-active={view === "belt"}
+                  onClick={() => setView("belt")}
                 >
-                  {char === " " ? "\u00a0" : char}
-                </span>
-              ))}
-            </h2>
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <ellipse cx="12" cy="12" rx="9" ry="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <ellipse cx="12" cy="12" rx="4" ry="2.2" fill="currentColor" />
+                  </svg>
+                  {pick(lang, "Amplio", "Wide")}
+                </button>
+                <button
+                  type="button"
+                  data-active={view === "board"}
+                  onClick={() => setView("board")}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    {[4, 12, 20].map((x) =>
+                      [4, 12, 20].map((y) => (
+                        <rect key={`${x}-${y}`} x={x - 2} y={y - 2} width="3" height="3" fill="currentColor" />
+                      )),
+                    )}
+                  </svg>
+                  {pick(lang, "Grilla", "Grid")}
+                </button>
+              </div>
+            </div>
             <p className="wb3-ls__intro-text">
               {lang === "en" ? (
                 <>
@@ -350,37 +398,6 @@ export function LandsideSection({
                 </>
               )}
             </p>
-          </div>
-          <div
-            className="wb3-ls__viewtoggle"
-            role="group"
-            aria-label={pick(lang, "Vista", "View")}
-          >
-            <button
-              type="button"
-              data-active={view === "belt"}
-              onClick={() => setView("belt")}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden>
-                <ellipse cx="12" cy="12" rx="9" ry="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                <ellipse cx="12" cy="12" rx="4" ry="2.2" fill="currentColor" />
-              </svg>
-              {pick(lang, "Amplio", "Wide")}
-            </button>
-            <button
-              type="button"
-              data-active={view === "board"}
-              onClick={() => setView("board")}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden>
-                {[4, 12, 20].map((x) =>
-                  [4, 12, 20].map((y) => (
-                    <rect key={`${x}-${y}`} x={x - 2} y={y - 2} width="3" height="3" fill="currentColor" />
-                  )),
-                )}
-              </svg>
-              {pick(lang, "Grilla", "Grid")}
-            </button>
           </div>
         </div>
 
@@ -476,27 +493,9 @@ export function LandsideSection({
           </div>
         ) : (
           <>
-            <div
-              className="wb3-ls__grid-styles"
-              role="group"
-              aria-label={pick(lang, "Estilo de las tarjetas", "Card style")}
-            >
-              <span className="wb3-ls__grid-styles-label">
-                {pick(lang, "Hover", "Hover")}
-              </span>
-              {([1, 2, 3, 4] as const).map((style) => (
-                <button
-                  key={style}
-                  type="button"
-                  data-active={gridStyle === style}
-                  onClick={() => setGridStyle(style)}
-                >
-                  {String(style).padStart(2, "0")}
-                </button>
-              ))}
-            </div>
-
-            <div className="wb3-ls__grid" data-style={gridStyle}>
+            {/* Efecto 01 fijo: en escritorio se activa al hover; en táctil
+                queda siempre activo desde el CSS. */}
+            <div className="wb3-ls__grid" data-style="1">
               {looks.map((item, index) => ({ item, index }))
                 .filter(({ item }) => item.vertical)
                 .map(({ item, index }) => (

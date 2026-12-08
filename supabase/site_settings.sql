@@ -12,12 +12,17 @@ insert into public.site_settings (id, data)
 values (1, '{}'::jsonb)
 on conflict (id) do nothing;
 
--- Imágenes editables: menú, fondos de secciones, carrusel About y banners del footer.
+-- Imágenes editables: logos de marca, menú, fondos de secciones,
+-- carrusel About y banners del footer.
 -- Las claves usadas por la app:
+--   logo-letters  (logo GRAYBY con letras)
+--   logo-round    (logo redondo / emblema)
 --   menu-1 … menu-6
 --   bg-novedades, bg-videos, bg-libros, bg-about
 --   about-1 … about-6
 --   footer-1, footer-2
+-- `key` es texto libre: los logos nuevos se crean como filas cuando se sube
+-- la imagen desde el panel; no hace falta alterar ninguna columna.
 create table if not exists public.site_media (
   key text primary key,
   content_type text not null,

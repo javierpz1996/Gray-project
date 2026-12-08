@@ -72,6 +72,11 @@
   object-fit: cover;
 }
 
+/* Logos: mostrarlos completos, sin recortar. */
+.pnl-media-slot--contain .pnl-media-slot__preview img {
+  object-fit: contain;
+}
+
 .pnl-media-slot__empty {
   padding: 0.75rem;
   color: var(--fg-muted);

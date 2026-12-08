@@ -28,6 +28,7 @@ import { useSmoothScroll } from "./use-smooth-scroll";
 import { Diseno3Footer } from "./diseno-3-footer";
 import { WindbreakerHeroVideo } from "./windbreaker-hero-video";
 import { applyMarkupTranslations, useLang } from "@/lib/i18n";
+import { fitLetterTitle, setLetterTitle } from "./letter-title";
 import "./windbreaker-extra.css";
 
 /** power2.inOut: la curva del intro del héroe en denkimokuroku.jp. */
@@ -57,30 +58,13 @@ const BODY_STATES = [
 type HomeHeroConfig = {
   youtubeId: string | null;
   hasVideoFile: boolean;
+  bannerHref: string;
 };
 
 function siteMediaUrl(key: SiteMediaKey, version?: string): string {
   return `/api/site-media/${key}${
     version ? `?v=${encodeURIComponent(version)}` : ""
   }`;
-}
-
-/** Reemplaza un título animado por letras sin inyectar HTML. */
-function setLetterTitle(
-  element: Element | null,
-  title: string,
-  letterClass: string,
-) {
-  if (!element) return;
-  element.setAttribute("aria-label", title);
-  const nodes = Array.from(title).map((char) => {
-    const span = document.createElement("span");
-    span.className = letterClass;
-    span.setAttribute("aria-hidden", "true");
-    span.textContent = char === " " ? "\u00a0" : char;
-    return span;
-  });
-  element.replaceChildren(...nodes);
 }
 
 function applySectionBackground(
@@ -100,7 +84,7 @@ export function WindbreakerClone({
   news = [],
   videos = [],
   books = [],
-  hero = { youtubeId: null, hasVideoFile: false },
+  hero = { youtubeId: null, hasVideoFile: false, bannerHref: "" },
   settings = siteSettingsDefaults,
   mediaVersions = {},
 }: {
@@ -144,6 +128,15 @@ export function WindbreakerClone({
         : null,
     }),
     [mediaVersions],
+  );
+
+  const brandLogoUrl = siteMediaUrl(
+    siteMediaKeys.logos.letters,
+    mediaVersions[siteMediaKeys.logos.letters],
+  );
+  const roundLogoUrl = siteMediaUrl(
+    siteMediaKeys.logos.round,
+    mediaVersions[siteMediaKeys.logos.round],
   );
 
   /* La sección Landside es un componente React dentro del marcado del clon. */
@@ -524,6 +517,61 @@ export function WindbreakerClone({
     );
   }, [settings, backgrounds, landsideSlot, lang]);
 
+  /* Los títulos por letras cortan solo entre palabras. Si una palabra no
+     entra, se achica el título entero. Se recalcula al redimensionar. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const refit = () => {
+      root
+        .querySelectorAll<HTMLElement>(
+          ".p-top_staff-title__inner, .wb3-news__title",
+        )
+        .forEach(fitLetterTitle);
+    };
+
+    refit();
+    window.addEventListener("resize", refit);
+    document.fonts?.ready.then(refit).catch(() => {});
+
+    return () => window.removeEventListener("resize", refit);
+  }, [settings, lang]);
+
+  /* Logos editables del hero: letras GRAYBY y emblema redondo. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    root
+      .querySelectorAll<HTMLImageElement>("[data-wb3-brand]")
+      .forEach((image) => {
+        image.src = brandLogoUrl;
+      });
+
+    const round = root.querySelector<HTMLImageElement>(".wb3-round-logo");
+    if (round) round.src = roundLogoUrl;
+  }, [brandLogoUrl, roundLogoUrl]);
+
+  /* Banner bajo Libros: si hay enlace configurado, el clic navega;
+     si está vacío, sigue abriendo la imagen en grande. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const link = root.querySelector<HTMLElement>(
+      ".p-header-bnr--type_modal .p-header-bnr__link",
+    );
+    if (!link) return;
+
+    const href = (hero?.bannerHref ?? "").trim();
+    if (href) {
+      link.setAttribute("data-banner-href", href);
+    } else {
+      link.removeAttribute("data-banner-href");
+    }
+  }, [hero?.bannerHref]);
+
   /* Sliders del original: KV y fichas de personaje. */
   useEffect(() => {
     const root = rootRef.current;
@@ -790,6 +838,19 @@ export function WindbreakerClone({
         return;
       }
 
+      const bannerLink = target.closest<HTMLElement>("[data-banner-href]");
+      if (bannerLink) {
+        const href = bannerLink.dataset.bannerHref ?? "";
+        event.preventDefault();
+        if (!href) return;
+        if (/^https?:\/\//i.test(href)) {
+          window.open(href, "_blank", "noopener,noreferrer");
+        } else {
+          window.location.assign(href);
+        }
+        return;
+      }
+
       const modalTrigger = target.closest<HTMLElement>("[data-modal]");
       if (modalTrigger) {
         event.preventDefault();
@@ -875,7 +936,7 @@ export function WindbreakerClone({
           aboutSlot,
         )
       ) : null}
-      <Diseno3Footer variant="split" />
+      <Diseno3Footer variant="split" brandLogoUrl={brandLogoUrl} />
     </div>
   );
 }

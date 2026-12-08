@@ -8,7 +8,12 @@ import {
   type SiteMediaVersions,
   type SiteSettings,
 } from "@/content/site-settings";
-import { removeSiteMedia, saveSiteMedia, saveSiteSettings } from "./actions";
+import {
+  removeSiteMedia,
+  saveFooterBannerLink,
+  saveSiteMedia,
+  saveSiteSettings,
+} from "./actions";
 import "./panel-settings.css";
 
 type Notice = { tone: "ok" | "error"; text: string } | null;
@@ -19,14 +24,20 @@ function MediaSlot({
   hint,
   version,
   wide = false,
+  contain = false,
   hasFallback = false,
+  href,
 }: {
   mediaKey: SiteMediaKey;
   label: string;
   hint?: string;
   version?: string;
   wide?: boolean;
+  /** Para logos: no recortar la imagen dentro del preview. */
+  contain?: boolean;
   hasFallback?: boolean;
+  /** En los banners del footer: enlace editable de la tarjeta. */
+  href?: string;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [bust, setBust] = useState(version ?? "");
@@ -35,6 +46,7 @@ function MediaSlot({
   const [notice, setNotice] = useState<Notice>(null);
   const [pending, setPending] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [savingLink, setSavingLink] = useState(false);
 
   const src = preview
     ? preview
@@ -76,8 +88,24 @@ function MediaSlot({
     }
   };
 
+  const onSaveLink = async (formData: FormData) => {
+    setSavingLink(true);
+    setNotice(null);
+    const result = await saveFooterBannerLink(formData);
+    setSavingLink(false);
+    setNotice(
+      result.ok
+        ? { tone: "ok", text: "Enlace del banner guardado." }
+        : { tone: "error", text: result.message },
+    );
+  };
+
   return (
-    <article className={`pnl-media-slot${wide ? " pnl-media-slot--wide" : ""}`}>
+    <article
+      className={`pnl-media-slot${wide ? " pnl-media-slot--wide" : ""}${
+        contain ? " pnl-media-slot--contain" : ""
+      }`}
+    >
       <div className="pnl-media-slot__preview">
         {src && !failed ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -119,6 +147,28 @@ function MediaSlot({
           </button>
         </div>
       </form>
+
+      {href !== undefined ? (
+        <form action={onSaveLink} className="pnl-media-slot__form">
+          <input type="hidden" name="key" value={mediaKey} />
+          <label className="pnl-field">
+            <span>Enlace al tocar el banner</span>
+            <input
+              name="href"
+              defaultValue={href}
+              placeholder="https://… o /ruta"
+              spellCheck={false}
+            />
+          </label>
+          <button
+            type="submit"
+            className="pnl-btn pnl-btn--solid pnl-btn--small"
+            disabled={savingLink}
+          >
+            {savingLink ? "Guardando…" : "Guardar enlace"}
+          </button>
+        </form>
+      ) : null}
 
       {notice ? (
         <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
@@ -424,7 +474,7 @@ export function PanelSettings({
             className="pnl-btn pnl-btn--solid"
             disabled={saving}
           >
-            {saving ? "Guardando…" : "Guardar textos y colores"}
+            {saving ? "Guardando…" : "Guardar configuración"}
           </button>
           {notice ? (
             <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
@@ -433,6 +483,29 @@ export function PanelSettings({
           ) : null}
         </div>
       </form>
+
+      <h3 className="pnl-subtitle">Logos de marca</h3>
+      <p className="pnl-hint">
+        El logo de letras se usa en el hero y en el footer; el redondo va debajo
+        en el hero. Subí PNG con transparencia. El de letras se muestra en negro
+        en el hero y en blanco en el footer. Recomendado: letras 744 × 271 px y
+        redondo 1000 × 1000 px.
+      </p>
+      <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
+        {([siteMediaKeys.logos.letters, siteMediaKeys.logos.round] as const).map(
+          (key) => (
+            <MediaSlot
+              key={key}
+              mediaKey={key}
+              label={siteMediaLabels[key]}
+              version={mediaVersions[key]}
+              wide
+              contain
+              hasFallback
+            />
+          ),
+        )}
+      </div>
 
       <h3 className="pnl-subtitle">Imágenes del menú</h3>
       <p className="pnl-hint">
@@ -487,8 +560,8 @@ export function PanelSettings({
 
       <h3 className="pnl-subtitle">Banners del footer</h3>
       <p className="pnl-hint">
-        Recomendado: 1200 × 400 px (3:1), WebP o JPG. Se muestran como imágenes
-        decorativas, sin enlace.
+        Imagen recomendada: 1200 × 400 px (3:1), WebP o JPG. Cada tarjeta tiene
+        su propio enlace; si lo dejás vacío, el banner no es clickeable.
       </p>
       <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
         {siteMediaKeys.footer.map((key) => (
@@ -499,6 +572,11 @@ export function PanelSettings({
             version={mediaVersions[key]}
             wide
             hasFallback
+            href={
+              key === "footer-1"
+                ? initial.footer.banner1Href
+                : initial.footer.banner2Href
+            }
           />
         ))}
       </div>

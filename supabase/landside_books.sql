@@ -26,6 +26,8 @@ create table if not exists public.landside_books (
   end_price_ars text not null default '',
   end_price_usd text not null default '',
   end_checkout_url text not null default '',
+  end_buy_url_ars text not null default '',
+  end_buy_url_usd text not null default '',
   updated_at timestamptz not null default now()
 );
 
@@ -50,6 +52,10 @@ alter table public.landside_books
   add column if not exists end_price_usd text not null default '';
 alter table public.landside_books
   add column if not exists end_checkout_url text not null default '';
+alter table public.landside_books
+  add column if not exists end_buy_url_ars text not null default '';
+alter table public.landside_books
+  add column if not exists end_buy_url_usd text not null default '';
 
 create index if not exists landside_books_position_idx
   on public.landside_books (position);

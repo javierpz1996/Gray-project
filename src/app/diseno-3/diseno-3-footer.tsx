@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/config/site";
@@ -88,37 +89,98 @@ function SocialIcon({ id }: { id: (typeof SOCIAL_LINKS)[number]["id"] }) {
   );
 }
 
+type FooterBannerLinks = {
+  banner1Href: string;
+  banner2Href: string;
+};
+
+function FooterBannerImage({
+  src,
+  href,
+  label,
+}: {
+  src: string;
+  href: string;
+  label: string;
+}) {
+  const image = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      width={554}
+      height={185}
+      loading="lazy"
+      decoding="async"
+      className="wb3-footer__banner-img"
+    />
+  );
+
+  if (!href) {
+    return <span className="wb3-footer__banner-link">{image}</span>;
+  }
+
+  const external = /^(https?:)?\/\//i.test(href);
+  return (
+    <a
+      className="wb3-footer__banner-link"
+      href={href}
+      aria-label={label}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {image}
+    </a>
+  );
+}
+
 function FooterBanners({ stacked = false }: { stacked?: boolean }) {
+  const [links, setLinks] = useState<FooterBannerLinks>({
+    banner1Href: "",
+    banner2Href: "",
+  });
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings/footer", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: FooterBannerLinks | null) => {
+        if (!active || !data) return;
+        setLinks({
+          banner1Href: data.banner1Href ?? "",
+          banner2Href: data.banner2Href ?? "",
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div
       className={`wb3-footer__banners${stacked ? " wb3-footer__banners--stacked" : ""}`}
-      aria-hidden="true"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <FooterBannerImage
         src="/api/site-media/footer-1"
-        alt=""
-        width={554}
-        height={185}
-        loading="lazy"
-        decoding="async"
-        className="wb3-footer__banner"
+        href={links.banner1Href}
+        label="Banner 1"
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <FooterBannerImage
         src="/api/site-media/footer-2"
-        alt=""
-        width={554}
-        height={185}
-        loading="lazy"
-        decoding="async"
-        className="wb3-footer__banner"
+        href={links.banner2Href}
+        label="Banner 2"
       />
     </div>
   );
 }
 
-function FooterLogo({ basePath = "" }: { basePath?: string }) {
+function FooterLogo({
+  basePath = "",
+  src,
+}: {
+  basePath?: string;
+  src: string;
+}) {
   const { lang } = useLang();
   return (
     <a
@@ -128,7 +190,7 @@ function FooterLogo({ basePath = "" }: { basePath?: string }) {
       aria-label={pick(lang, "Volver arriba", "Back to top")}
     >
       <Image
-        src="/media/logo-alternative/logo-gris.png"
+        src={src}
         alt="GRAYBY"
         width={744}
         height={271}
@@ -189,6 +251,8 @@ type Diseno3FooterProps = {
   variant?: Diseno3FooterVariant;
   /** Prefijo para los enlaces internos (p. ej. "/" fuera del home). */
   basePath?: string;
+  /** Logo de letras editable desde el panel. */
+  brandLogoUrl?: string;
 };
 
 /**
@@ -202,6 +266,7 @@ type Diseno3FooterProps = {
 export function Diseno3Footer({
   variant = "compact",
   basePath = "",
+  brandLogoUrl = "/api/site-media/logo-letters",
 }: Diseno3FooterProps) {
   const { lang } = useLang();
   const showBanners = variant === "compact" || variant === "poster";
@@ -215,7 +280,7 @@ export function Diseno3Footer({
         {variant === "split" ? (
           <>
             <div className="wb3-footer__brand">
-              <FooterLogo basePath={basePath} />
+              <FooterLogo basePath={basePath} src={brandLogoUrl} />
             </div>
             <div className="wb3-footer__side">
               <div className="wb3-footer__gallery">
@@ -230,7 +295,7 @@ export function Diseno3Footer({
         ) : (
           <>
             {showBanners ? <FooterBanners /> : null}
-            <FooterLogo basePath={basePath} />
+            <FooterLogo basePath={basePath} src={brandLogoUrl} />
             <FooterNav basePath={basePath} />
             <FooterSocial />
           </>

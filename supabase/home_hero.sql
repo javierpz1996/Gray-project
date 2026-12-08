@@ -23,8 +23,13 @@ grant select on public.home_hero to anon, authenticated;
 create table if not exists public.home_hero_config (
   id int primary key default 1 check (id = 1),
   video_youtube text not null default '',
+  banner_href text not null default '',
   updated_at timestamptz not null default now()
 );
+
+-- Migración para instalaciones que ya tenían la tabla sin el enlace del banner.
+alter table public.home_hero_config
+  add column if not exists banner_href text not null default '';
 
 alter table public.home_hero_config enable row level security;
 
@@ -38,6 +43,6 @@ using (true);
 
 grant select on public.home_hero_config to anon, authenticated;
 
-insert into public.home_hero_config (id, video_youtube)
-values (1, '')
+insert into public.home_hero_config (id, video_youtube, banner_href)
+values (1, '', '')
 on conflict (id) do nothing;

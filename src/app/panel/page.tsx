@@ -5,6 +5,7 @@ import {
   homeHeroMediaExists,
   homeHeroMediaRevision,
   homeHeroStorageReady,
+  readHomeHeroBannerHref,
   readHomeHeroYoutube,
 } from "@/lib/home-hero-store";
 import { newsBannersReady, readNewsBanners } from "@/lib/news-banners";
@@ -103,6 +104,7 @@ async function PanelScreen({
   const [
     revision,
     youtubeUrl,
+    bannerHref,
     hasVideoFile,
     storageReady,
     news,
@@ -122,6 +124,7 @@ async function PanelScreen({
   ] = await Promise.all([
     homeHeroMediaRevision(),
     readHomeHeroYoutube(),
+    readHomeHeroBannerHref(),
     homeHeroMediaExists("video"),
     homeHeroStorageReady(),
     readNewsBanners(),
@@ -203,6 +206,7 @@ async function PanelScreen({
         <PanelHome
           revision={revision}
           youtubeUrl={youtubeUrl}
+          bannerHref={bannerHref}
           hasVideoFile={hasVideoFile}
           news={news}
           videos={videos}
