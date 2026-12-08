@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import {
+  footerBannerRatio,
+  footerBannerSize,
   siteMediaKeys,
   siteMediaLabels,
   type SiteMediaKey,
@@ -25,6 +27,7 @@ function MediaSlot({
   version,
   wide = false,
   contain = false,
+  banner = false,
   hasFallback = false,
   href,
 }: {
@@ -35,6 +38,8 @@ function MediaSlot({
   wide?: boolean;
   /** Para logos: no recortar la imagen dentro del preview. */
   contain?: boolean;
+  /** Para banners: preview con la proporción real 3:1. */
+  banner?: boolean;
   hasFallback?: boolean;
   /** En los banners del footer: enlace editable de la tarjeta. */
   href?: string;
@@ -104,7 +109,7 @@ function MediaSlot({
     <article
       className={`pnl-media-slot${wide ? " pnl-media-slot--wide" : ""}${
         contain ? " pnl-media-slot--contain" : ""
-      }`}
+      }${banner ? " pnl-media-slot--banner" : ""}`}
     >
       <div className="pnl-media-slot__preview">
         {src && !failed ? (
@@ -560,8 +565,10 @@ export function PanelSettings({
 
       <h3 className="pnl-subtitle">Banners del footer</h3>
       <p className="pnl-hint">
-        Imagen recomendada: 1200 × 400 px (3:1), WebP o JPG. Cada tarjeta tiene
-        su propio enlace; si lo dejás vacío, el banner no es clickeable.
+        Imagen ideal: {footerBannerSize} · proporción {footerBannerRatio}, WebP
+        o JPG. Se muestra con recorte fijo: si subís otra proporción, se recorta
+        para llenar el banner sin deformarse ni agrandar el footer. Cada tarjeta
+        tiene su propio enlace; si lo dejás vacío, el banner no es clickeable.
       </p>
       <div className="pnl-settings__media-grid pnl-settings__media-grid--wide">
         {siteMediaKeys.footer.map((key) => (
@@ -570,7 +577,7 @@ export function PanelSettings({
             mediaKey={key}
             label={siteMediaLabels[key]}
             version={mediaVersions[key]}
-            wide
+            banner
             hasFallback
             href={
               key === "footer-1"

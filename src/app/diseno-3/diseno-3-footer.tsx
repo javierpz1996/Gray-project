@@ -5,6 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/config/site";
 import { pick, useLang } from "@/lib/i18n";
+import {
+  footerBannerHeight,
+  footerBannerWidth,
+} from "@/content/site-settings";
 import "./diseno-3-footer.css";
 
 export type Diseno3FooterVariant =
@@ -108,8 +112,8 @@ function FooterBannerImage({
     <img
       src={src}
       alt=""
-      width={554}
-      height={185}
+      width={footerBannerWidth}
+      height={footerBannerHeight}
       loading="lazy"
       decoding="async"
       className="wb3-footer__banner-img"

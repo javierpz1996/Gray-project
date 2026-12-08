@@ -111,6 +111,12 @@ export const siteSettingsDefaults: SiteSettings = {
   },
 };
 
+/** Banner del footer: proporción 3:1. */
+export const footerBannerWidth = 1200;
+export const footerBannerHeight = 400;
+export const footerBannerRatio = "3:1";
+export const footerBannerSize = "1200 × 400 px";
+
 /** Claves de imágenes en `public.site_media`. */
 export const siteMediaKeys = {
   logos: {

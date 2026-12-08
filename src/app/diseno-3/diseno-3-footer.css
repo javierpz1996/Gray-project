@@ -44,6 +44,8 @@
   width: auto;
   max-width: 14rem;
   height: auto;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
   border-radius: 3px;
 }
 
@@ -54,7 +56,8 @@
 .wb3 .wb3-footer__banner-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   border-radius: 3px;
   transition: transform 0.2s ease-out, opacity 0.2s ease-out;
 }
