@@ -17,9 +17,10 @@ export async function generateMetadata({
   const cover = resourceCoverSrc(item);
   const image = cover
     ? new URL(cover, site.url).toString()
-    : `${site.url}/og.png`;
+    : `${site.url}/og/home.jpg`;
   const description = (item.excerpt || item.title).slice(0, 160);
   const url = `${site.url}/recursos/${item.slug}`;
+  const socialTitle = `${item.title} — GRAYBY`;
 
   return {
     title: item.title,
@@ -27,14 +28,15 @@ export async function generateMetadata({
     alternates: { canonical: `/recursos/${item.slug}` },
     openGraph: {
       type: "article",
-      title: item.title,
+      siteName: site.wordmark,
+      title: socialTitle,
       description,
       url,
       images: [{ url: image, alt: item.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: item.title,
+      title: socialTitle,
       description,
       images: [image],
     },

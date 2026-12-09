@@ -32,22 +32,27 @@ export async function generateMetadata({
       ? `/api/book/${book.id}?v=${encodeURIComponent(book.updatedAt)}`
       : book.imageUrl
     : "";
-  const image = cover ? new URL(cover, site.url).toString() : `${site.url}/og.png`;
+  const image = cover
+    ? new URL(cover, site.url).toString()
+    : `${site.url}/og/home.jpg`;
   const url = `${site.url}/details-product/${slug}`;
+  const socialTitle = `${title} — GRAYBY`;
 
   return {
     title,
     description,
     alternates: { canonical: `/details-product/${slug}` },
     openGraph: {
-      title,
+      type: "article",
+      siteName: site.wordmark,
+      title: socialTitle,
       description,
       url,
       images: [{ url: image, alt: book?.title ?? title }],
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
       description,
       images: [image],
     },

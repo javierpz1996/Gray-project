@@ -12,18 +12,19 @@ export const metadata: Metadata = {
     "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
   alternates: { canonical: "/details-product" },
   openGraph: {
-    title: "Libros",
+    title: "Libros — GRAYBY",
     description:
       "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
     url: `${site.url}/details-product`,
-    images: [{ url: `${site.url}/og.png`, alt: site.wordmark }],
+    siteName: site.wordmark,
+    images: [{ url: `${site.url}/og/home.jpg`, alt: site.wordmark }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Libros",
+    title: "Libros — GRAYBY",
     description:
       "Libros de ilustración de autoría: edición completa y tomos individuales en PDF.",
-    images: [`${site.url}/og.png`],
+    images: [`${site.url}/og/home.jpg`],
   },
 };
 

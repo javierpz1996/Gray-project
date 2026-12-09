@@ -62,7 +62,9 @@ export const site = {
     "Libros e ilustración de autoría. Edición completa o por temas.",
 
   /** URL de producción. Usada por metadataBase, sitemap y robots. */
-  url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://example.com",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://www.grayby.com.ar",
 
   /** Año fijado a mano: no usar new Date() en el shell (cacheComponents). */
   year: 2026,
