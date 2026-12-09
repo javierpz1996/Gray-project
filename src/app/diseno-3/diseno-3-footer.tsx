@@ -23,7 +23,7 @@ const FOOTER_LINKS = [
   { href: "#videos", anchor: "#videos", label: "Videos" },
   { href: "#libros", anchor: "#libros", label: "Libros" },
   { href: "#novedades", anchor: "#novedades", label: "Novedades" },
-  { href: "/portafolio", anchor: null, label: "Portafolio" },
+  { href: "/recursos", anchor: null, label: "Recursos" },
 ] as const;
 
 const SOCIAL_ITEMS = [
@@ -254,6 +254,27 @@ function FooterSocial({ social }: { social: SocialSettings }) {
           </a>
         );
       })}
+      {social.custom.map((item, index) => {
+        if (!item.enabled || !item.href.trim() || !item.label.trim()) {
+          return null;
+        }
+        const letter =
+          Array.from(item.label.trim())[0]?.toUpperCase() ?? "•";
+        return (
+          <a
+            key={`custom-${index}-${item.label}`}
+            className="wb3-footer__social-link"
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={item.label}
+          >
+            <span className="wb3-footer__social-letter" aria-hidden="true">
+              {letter}
+            </span>
+          </a>
+        );
+      })}
     </div>
   );
 }
@@ -280,10 +301,27 @@ export function Diseno3Footer({
   variant = "compact",
   basePath = "",
   brandLogoUrl = "/api/site-media/logo-letters",
-  social = siteSettingsDefaults.social,
+  social,
 }: Diseno3FooterProps) {
   const { lang } = useLang();
   const showBanners = variant === "compact" || variant === "poster";
+  const [liveSocial, setLiveSocial] = useState<SocialSettings>(
+    social ?? siteSettingsDefaults.social,
+  );
+
+  useEffect(() => {
+    if (social) return;
+    let active = true;
+    fetch("/api/site-settings/social", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { social?: SocialSettings } | null) => {
+        if (active && data?.social) setLiveSocial(data.social);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [social]);
 
   return (
     <footer
@@ -302,7 +340,7 @@ export function Diseno3Footer({
               </div>
               <div className="wb3-footer__info">
                 <FooterNav basePath={basePath} />
-                <FooterSocial social={social} />
+                <FooterSocial social={liveSocial} />
               </div>
             </div>
           </>
@@ -311,7 +349,7 @@ export function Diseno3Footer({
             {showBanners ? <FooterBanners /> : null}
             <FooterLogo basePath={basePath} src={brandLogoUrl} />
             <FooterNav basePath={basePath} />
-            <FooterSocial social={social} />
+            <FooterSocial social={liveSocial} />
           </>
         )}
       </div>

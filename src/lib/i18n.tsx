@@ -107,6 +107,7 @@ export const EN_UI: Record<string, string> = {
   Inicio: "Home",
   Obra: "Work",
   Portafolio: "Portfolio",
+  Recursos: "Resources",
   Libros: "Books",
   "Sistema de diseño": "Design system",
   Edición: "Edition",

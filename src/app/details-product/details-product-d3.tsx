@@ -797,7 +797,7 @@ export function DetailsProductView({
       </section>
 
       <div className="wb3">
-        <Diseno3Footer variant="split" />
+        <Diseno3Footer variant="split" basePath="/" />
       </div>
 
       {checkoutOpen && whopPlanId ? (

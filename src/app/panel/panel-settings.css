@@ -56,6 +56,25 @@
   font-size: 0.82rem;
 }
 
+.pnl-settings__custom-social {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pnl-settings__custom-social-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto auto;
+  align-items: end;
+  gap: 0.75rem 1rem;
+}
+
+@media (max-width: 760px) {
+  .pnl-settings__custom-social-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .pnl-favicon-uploader {
   max-width: 28rem;
 }

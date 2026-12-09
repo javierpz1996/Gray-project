@@ -98,6 +98,7 @@ import {
   siteMenuItemIds,
   type SiteMediaKey,
   type SiteMenuSettings,
+  type SiteSocialCustomLink,
 } from "@/content/site-settings";
 import {
   deleteSiteMedia as deleteSiteMediaRecord,
@@ -1290,6 +1291,50 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     };
   }
 
+  const hasCustomSocial = formData.has("socialCustom");
+  const socialCustom: SiteSocialCustomLink[] = [];
+  if (hasCustomSocial) {
+    let rawCustomSocial: unknown = [];
+    try {
+      rawCustomSocial = JSON.parse(
+        String(formData.get("socialCustom") ?? "[]"),
+      );
+    } catch {
+      rawCustomSocial = [];
+    }
+    const list = Array.isArray(rawCustomSocial) ? rawCustomSocial : [];
+    if (list.length > 8) {
+      return { ok: false, message: "Máximo 8 redes sociales extra." };
+    }
+    for (const value of list) {
+      if (!value || typeof value !== "object") continue;
+      const item = value as Record<string, unknown>;
+      const label = String(item.label ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 40);
+      const href = String(item.href ?? "").trim().slice(0, 1000);
+      if (!label && !href) continue;
+      if (!label || !href) {
+        return {
+          ok: false,
+          message: "Cada red social extra necesita nombre y enlace.",
+        };
+      }
+      if (!normalizeNewsHref(href)) {
+        return {
+          ok: false,
+          message: `El enlace de ${label} debe empezar por https://, http://, / o #.`,
+        };
+      }
+      socialCustom.push({
+        label,
+        href,
+        enabled: item.enabled !== false,
+      });
+    }
+  }
+
   const socialHref = (name: string) => read(name, 1000);
   const socialInstagramHref = socialHref("socialInstagramHref");
   const socialXHref = socialHref("socialXHref");
@@ -1441,6 +1486,9 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
         enabled: formData.get("socialTiktokEnabled") === "on",
         href: socialTiktokHref,
       },
+      custom: hasCustomSocial
+        ? socialCustom
+        : currentSettings.social.custom,
     },
     footer: currentSettings.footer,
   });

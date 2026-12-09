@@ -11,6 +11,7 @@ import {
   type SiteMediaKey,
   type SiteMediaVersions,
   type SiteSettings,
+  type SiteSocialCustomLink,
 } from "@/content/site-settings";
 import { autoTextColor } from "@/lib/section-colors";
 import {
@@ -237,6 +238,120 @@ function MediaSlot({
         </p>
       ) : null}
     </article>
+  );
+}
+
+type CustomSocialDraft = SiteSocialCustomLink & { key: string };
+
+function SocialCustomEditor({
+  initial,
+}: {
+  initial: SiteSocialCustomLink[];
+}) {
+  const counter = useRef(0);
+  const [items, setItems] = useState<CustomSocialDraft[]>(() =>
+    initial.map((item, index) => ({ ...item, key: `social-${index}` })),
+  );
+
+  const update = (
+    index: number,
+    patch: Partial<Omit<CustomSocialDraft, "key">>,
+  ) => {
+    setItems((current) =>
+      current.map((item, currentIndex) =>
+        currentIndex === index ? { ...item, ...patch } : item,
+      ),
+    );
+  };
+
+  const add = () => {
+    if (items.length >= 8) return;
+    counter.current += 1;
+    setItems((current) => [
+      ...current,
+      {
+        key: `social-new-${counter.current}`,
+        label: "",
+        href: "",
+        enabled: true,
+      },
+    ]);
+  };
+
+  const remove = (index: number) => {
+    setItems((current) =>
+      current.filter((_, currentIndex) => currentIndex !== index),
+    );
+  };
+
+  return (
+    <>
+      <div className="pnl-settings__custom-social">
+        {items.map((item, index) => (
+          <div className="pnl-settings__custom-social-row" key={item.key}>
+            <label className="pnl-field">
+              <span>Nombre</span>
+              <input
+                value={item.label}
+                onChange={(event) =>
+                  update(index, { label: event.target.value })
+                }
+                maxLength={40}
+                placeholder="YouTube"
+              />
+            </label>
+            <label className="pnl-field">
+              <span>Enlace</span>
+              <input
+                value={item.href}
+                onChange={(event) =>
+                  update(index, { href: event.target.value })
+                }
+                maxLength={1000}
+                placeholder="https://…"
+                spellCheck={false}
+              />
+            </label>
+            <label className="pnl-settings__toggle">
+              <input
+                type="checkbox"
+                checked={item.enabled}
+                onChange={(event) =>
+                  update(index, { enabled: event.target.checked })
+                }
+              />
+              <span>Mostrar</span>
+            </label>
+            <button
+              type="button"
+              className="pnl-btn pnl-btn--ghost pnl-btn--small"
+              onClick={() => remove(index)}
+            >
+              Quitar
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="pnl-btn pnl-btn--ghost pnl-btn--small"
+        onClick={add}
+        disabled={items.length >= 8}
+      >
+        Añadir red social
+      </button>
+      <input
+        type="hidden"
+        name="socialCustom"
+        value={JSON.stringify(
+          items.map((item) => ({
+            label: item.label,
+            href: item.href,
+            enabled: item.enabled,
+          })),
+        )}
+      />
+    </>
   );
 }
 
@@ -882,6 +997,13 @@ export function PanelSettings({
             </div>
           ))}
         </div>
+
+        <span className="pnl-media__label">Otras redes</span>
+        <p className="pnl-hint">
+          Sumá YouTube, Facebook, Behance u otra red. Se muestra un círculo con
+          la inicial del nombre. Máximo 8.
+        </p>
+        <SocialCustomEditor initial={initial.social.custom} />
 
         <div className="pnl-settings__actions">
           <button

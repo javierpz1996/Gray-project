@@ -109,8 +109,17 @@
 
 .wb3 .wb3-footer__social {
   display: flex;
+  flex-wrap: wrap;
   gap: clamp(0.35rem, 0.7vw, 0.7rem);
   margin-top: clamp(0.1rem, 0.35vw, 0.3rem);
+}
+
+.wb3 .wb3-footer__social-letter {
+  font-family: var(--font-lexend), "Lexend", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .wb3 .wb3-footer__social-link {

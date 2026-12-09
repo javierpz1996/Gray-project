@@ -51,7 +51,16 @@ export type SiteSocialLink = {
   href: string;
 };
 
-export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink>;
+/** Red social extra agregada desde el panel. */
+export type SiteSocialCustomLink = {
+  label: string;
+  href: string;
+  enabled: boolean;
+};
+
+export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink> & {
+  custom: SiteSocialCustomLink[];
+};
 
 export type SiteSettings = {
   /** Color de la barra fija del menú (la lengüeta de la derecha). */
@@ -186,6 +195,7 @@ export const siteSettingsDefaults: SiteSettings = {
     instagram: { enabled: true, href: site.links.instagram },
     x: { enabled: true, href: site.links.x },
     tiktok: { enabled: true, href: site.links.tiktok },
+    custom: [],
   },
 };
 
@@ -304,6 +314,22 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
     };
   };
 
+  const customSocialLink = (
+    value: unknown,
+  ): SiteSocialCustomLink | null => {
+    const item = object(value);
+    const label = text(item.label, "").replace(/\s+/g, " ").trim().slice(0, 40);
+    const href = text(item.href, "").trim().slice(0, 1000);
+    if (!label || !href || !/^(https?:\/\/|\/|#)/i.test(href)) return null;
+    return { label, href, enabled: item.enabled !== false };
+  };
+  const customSocial = (
+    Array.isArray(social.custom) ? social.custom : []
+  )
+    .slice(0, 8)
+    .map(customSocialLink)
+    .filter((item): item is SiteSocialCustomLink => item !== null);
+
   return {
     menuBarColor: text(data.menuBarColor, d.menuBarColor),
     whatsappPhone:
@@ -365,6 +391,7 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
       instagram: socialLink(social.instagram, d.social.instagram),
       x: socialLink(social.x, d.social.x),
       tiktok: socialLink(social.tiktok, d.social.tiktok),
+      custom: customSocial,
     },
   };
 }
