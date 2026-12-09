@@ -23,7 +23,6 @@ import {
   siteSettingsReady,
 } from "@/lib/site-settings";
 import { isPanelAdmin, panelPasswordEnabled } from "@/lib/panel-admin-session";
-import { enterPanel, leavePanel } from "./actions";
 import { PanelHome } from "./panel-home";
 import "./panel.css";
 
@@ -62,7 +61,11 @@ async function PanelScreen({
           <b>PANEL</b>
         </div>
 
-        <form action={enterPanel} className="pnl-login__form">
+        <form
+          action="/panel/login"
+          method="post"
+          className="pnl-login__form"
+        >
           <p className="pnl-kicker">
             {panelPasswordEnabled ? "Acceso privado" : "Acceso al panel"}
           </p>
@@ -157,7 +160,7 @@ async function PanelScreen({
           <Link className="pnl-btn pnl-btn--ghost" href="/" target="_blank">
             Ver el sitio
           </Link>
-          <form action={leavePanel}>
+          <form action="/panel/logout" method="post">
             <button className="pnl-btn pnl-btn--ghost" type="submit">
               Salir
             </button>

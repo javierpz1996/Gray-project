@@ -3,15 +3,14 @@ import { cookies, headers } from "next/headers";
 
 const COOKIE = "panel_admin";
 
-/**
- * Acceso sin contraseña mientras se prepara el panel.
- * Poner en `true` para volver a pedir la contraseña de ADMIN_PASSWORD.
- */
-export const panelPasswordEnabled = false;
+/** El panel siempre pide la contraseña configurada en ADMIN_PASSWORD. */
+export const panelPasswordEnabled = true;
 
 function expectedToken(): string | null {
-  const password = process.env.ADMIN_PASSWORD || "panel-sin-contrasena";
-  return createHmac("sha256", password).update("panel-admin").digest("hex");
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) return null;
+  /* v2 invalida las sesiones que se abrieron cuando el panel no pedía pass. */
+  return createHmac("sha256", password).update("panel-admin-v2").digest("hex");
 }
 
 /**

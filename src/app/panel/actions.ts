@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import {
   homeHeroExtension,
   isHomeHeroMediaSlot,
@@ -85,13 +84,7 @@ import {
   resourceTitleMax,
   type ResourceAttachment,
 } from "@/content/resources";
-import {
-  closePanelAdminSession,
-  isPanelAdmin,
-  openPanelAdminSession,
-  panelPasswordEnabled,
-  passwordMatches,
-} from "@/lib/panel-admin-session";
+import { isPanelAdmin } from "@/lib/panel-admin-session";
 import {
   normalizeSiteSettings,
   siteMediaKeys,
@@ -121,23 +114,6 @@ export type PanelResult = { ok: true } | { ok: false; message: string };
 function revalidateHome() {
   revalidatePath("/");
   revalidatePath("/panel");
-}
-
-export async function enterPanel(formData: FormData) {
-  if (panelPasswordEnabled) {
-    // Los teclados móviles y los gestores de contraseñas suelen añadir
-    // espacios al final; no deben invalidar el acceso.
-    const password = String(formData.get("password") ?? "").trim();
-    if (!process.env.ADMIN_PASSWORD) redirect("/panel?error=config");
-    if (!passwordMatches(password)) redirect("/panel?error=clave");
-  }
-  await openPanelAdminSession();
-  redirect("/panel");
-}
-
-export async function leavePanel() {
-  await closePanelAdminSession();
-  redirect("/panel");
 }
 
 function storageMessage(error: unknown): string {
