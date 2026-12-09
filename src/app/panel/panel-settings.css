@@ -56,6 +56,27 @@
   font-size: 0.82rem;
 }
 
+.pnl-settings__color-group {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.pnl-settings__color-group .pnl-settings__row {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pnl-settings__color-group .pnl-settings__toggle {
+  padding-bottom: 0;
+}
+
+.pnl-settings__color-group .pnl-media__label {
+  margin: 0;
+  color: var(--fg);
+}
+
 .pnl-settings__toggle input {
   width: 1.05rem;
   height: 1.05rem;

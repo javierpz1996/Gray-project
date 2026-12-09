@@ -28,6 +28,7 @@ import { useSmoothScroll } from "./use-smooth-scroll";
 import { Diseno3Footer } from "./diseno-3-footer";
 import { WindbreakerHeroVideo } from "./windbreaker-hero-video";
 import { applyMarkupTranslations, useLang } from "@/lib/i18n";
+import { autoTextColor } from "@/lib/section-colors";
 import { siteMenuLinks } from "@/lib/site-menu-links";
 import { fitLetterTitle, setLetterTitle } from "./letter-title";
 import "./windbreaker-extra.css";
@@ -589,6 +590,71 @@ export function WindbreakerClone({
       settings.libros.background,
       backgrounds.libros,
     );
+
+    /* Colores de títulos y textos: si no hay color manual, se elige el
+       contraste automático del fondo para que nunca queden invisibles. */
+    const newsTitleColor =
+      settings.novedades.titleColor ||
+      autoTextColor(settings.novedades.background, {
+        hasImage: Boolean(backgrounds.novedades),
+        fallbackBackground: "#ffffff",
+        dark: "#f5f5f7",
+        light: "#000000",
+      });
+    const newsTitle = root.querySelector<HTMLElement>(".wb3-news__title");
+    if (newsTitle) newsTitle.style.color = newsTitleColor;
+
+    const videosTextColor =
+      settings.videos.textColor ||
+      autoTextColor(settings.videos.background, {
+        hasImage: Boolean(backgrounds.videos),
+        fallbackBackground: "#2b2b2f",
+        dark: "#ffffff",
+        light: "#101114",
+      });
+    const videosTitleColor =
+      settings.videos.titleColor ||
+      autoTextColor(settings.videos.background, {
+        hasImage: Boolean(backgrounds.videos),
+        fallbackBackground: "#2b2b2f",
+        dark: "#ffffff",
+        light: "#101114",
+      });
+    const videosSection = root.querySelector<HTMLElement>(".wb3-videos");
+    if (videosSection) videosSection.style.color = videosTextColor;
+    const videosTitleElement = root.querySelector<HTMLElement>(
+      ".wb3-videos .p-top_staff-title",
+    );
+    if (videosTitleElement) videosTitleElement.style.color = videosTitleColor;
+    const videosSubtitleElement = root.querySelector<HTMLElement>(
+      ".wb3-videos__subtitle",
+    );
+    if (videosSubtitleElement) {
+      videosSubtitleElement.style.color = videosTextColor;
+    }
+
+    const librosTitleColor =
+      settings.libros.titleColor ||
+      autoTextColor(settings.libros.background, {
+        hasImage: Boolean(backgrounds.libros),
+        fallbackBackground: "#1e1e22",
+        dark: "#ffffff",
+        light: "#101114",
+      });
+    const librosTextColor =
+      settings.libros.textColor ||
+      autoTextColor(settings.libros.background, {
+        hasImage: Boolean(backgrounds.libros),
+        fallbackBackground: "#1e1e22",
+        dark: "rgba(255, 255, 255, 0.72)",
+        light: "#3f444b",
+      });
+    const librosTitle = root.querySelector<HTMLElement>(
+      ".wb3-ls__intro-title",
+    );
+    if (librosTitle) librosTitle.style.color = librosTitleColor;
+    const librosText = root.querySelector<HTMLElement>(".wb3-ls__intro-text");
+    if (librosText) librosText.style.color = librosTextColor;
   }, [settings, backgrounds, landsideSlot, lang]);
 
   /* Los títulos por letras cortan solo entre palabras. Si una palabra no

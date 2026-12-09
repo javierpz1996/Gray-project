@@ -1298,6 +1298,31 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     }
   }
 
+  const readColor = (name: string) => {
+    const value = read(name, 20);
+    return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : "";
+  };
+  const novedadesColorsAuto =
+    formData.get("novedadesColorsAuto") === "on";
+  const videosColorsAuto = formData.get("videosColorsAuto") === "on";
+  const librosColorsAuto = formData.get("librosColorsAuto") === "on";
+  const aboutColorsAuto = formData.get("aboutColorsAuto") === "on";
+  const hasNovedadesColors =
+    formData.has("novedadesColorsAuto") ||
+    formData.has("novedadesTitleColor");
+  const hasVideosColors =
+    formData.has("videosColorsAuto") ||
+    formData.has("videosTitleColor") ||
+    formData.has("videosTextColor");
+  const hasLibrosColors =
+    formData.has("librosColorsAuto") ||
+    formData.has("librosTitleColor") ||
+    formData.has("librosTextColor");
+  const hasAboutColors =
+    formData.has("aboutColorsAuto") ||
+    formData.has("aboutTitleColor") ||
+    formData.has("aboutTextColor");
+
   const hasMenuFields = siteMenuItemIds.some((id) =>
     formData.has(`menu-${id}-label`),
   );
@@ -1323,6 +1348,11 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       title: read("novedadesTitle", 120),
       titleEn: read("novedadesTitleEn", 120),
       background: read("novedadesBackground", 120),
+      titleColor: hasNovedadesColors
+        ? novedadesColorsAuto
+          ? ""
+          : readColor("novedadesTitleColor")
+        : currentSettings.novedades.titleColor,
     },
     videos: {
       title: read("videosTitle", 120),
@@ -1335,11 +1365,31 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       ctaLabelEn: read("videosCtaLabelEn", 80),
       ctaHref: read("videosCtaHref", 1000),
       background: read("videosBackground", 120),
+      titleColor: hasVideosColors
+        ? videosColorsAuto
+          ? ""
+          : readColor("videosTitleColor")
+        : currentSettings.videos.titleColor,
+      textColor: hasVideosColors
+        ? videosColorsAuto
+          ? ""
+          : readColor("videosTextColor")
+        : currentSettings.videos.textColor,
     },
     libros: {
       title: read("librosTitle", 120),
       titleEn: read("librosTitleEn", 120),
       background: read("librosBackground", 120),
+      titleColor: hasLibrosColors
+        ? librosColorsAuto
+          ? ""
+          : readColor("librosTitleColor")
+        : currentSettings.libros.titleColor,
+      textColor: hasLibrosColors
+        ? librosColorsAuto
+          ? ""
+          : readColor("librosTextColor")
+        : currentSettings.libros.textColor,
     },
     about: {
       mode: formData.get("aboutMode") === "carousel" ? "carousel" : "video",
@@ -1357,6 +1407,16 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       videoUrl: read("aboutVideoUrl", 1000),
       posterUrl: read("aboutPosterUrl", 1000),
       background: read("aboutBackground", 120),
+      titleColor: hasAboutColors
+        ? aboutColorsAuto
+          ? ""
+          : readColor("aboutTitleColor")
+        : currentSettings.about.titleColor,
+      textColor: hasAboutColors
+        ? aboutColorsAuto
+          ? ""
+          : readColor("aboutTextColor")
+        : currentSettings.about.textColor,
     },
     social: {
       instagram: {

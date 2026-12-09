@@ -65,6 +65,8 @@ export type SiteSettings = {
     titleEn: string;
     /** Color de fondo. Vacío = usar el estilo original. */
     background: string;
+    /** Vacío = contraste automático según el fondo. */
+    titleColor: string;
   };
   videos: {
     title: string;
@@ -77,11 +79,15 @@ export type SiteSettings = {
     ctaLabelEn: string;
     ctaHref: string;
     background: string;
+    titleColor: string;
+    textColor: string;
   };
   libros: {
     title: string;
     titleEn: string;
     background: string;
+    titleColor: string;
+    textColor: string;
   };
   about: {
     mode: SectionAboutMode;
@@ -101,6 +107,8 @@ export type SiteSettings = {
     /** Imagen de portada opcional para el modo vídeo. */
     posterUrl: string;
     background: string;
+    titleColor: string;
+    textColor: string;
   };
   footer: {
     banner1Href: string;
@@ -126,6 +134,7 @@ export const siteSettingsDefaults: SiteSettings = {
     title: "NOVEDADES",
     titleEn: "NEWS",
     background: "",
+    titleColor: "",
   },
   videos: {
     title: "VIDEOS EXCLUSIVOS",
@@ -138,11 +147,15 @@ export const siteSettingsDefaults: SiteSettings = {
     ctaLabelEn: "MORE",
     ctaHref: "https://www.tiktok.com/",
     background: "",
+    titleColor: "",
+    textColor: "",
   },
   libros: {
     title: "LIBROS",
     titleEn: "BOOKS",
     background: "",
+    titleColor: "",
+    textColor: "",
   },
   about: {
     mode: "video",
@@ -162,6 +175,8 @@ export const siteSettingsDefaults: SiteSettings = {
     videoUrl: "https://youtu.be/PJEPhBL77lk",
     posterUrl: "",
     background: "",
+    titleColor: "",
+    textColor: "",
   },
   footer: {
     banner1Href: "",
@@ -233,6 +248,12 @@ function text(value: unknown, fallback: string): string {
   return typeof value === "string" ? value : fallback;
 }
 
+/** Solo se guardan colores hex válidos; vacío = automático. */
+function color(value: unknown): string {
+  const raw = String(value ?? "").trim();
+  return /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw) ? raw : "";
+}
+
 /** wa.me trabaja con dígitos: acepta +, espacios, guiones y paréntesis. */
 export function normalizeWhatsappPhone(value: unknown): string {
   return String(value ?? "")
@@ -291,6 +312,7 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
       title: text(novedades.title, d.novedades.title),
       titleEn: text(novedades.titleEn, d.novedades.titleEn),
       background: text(novedades.background, d.novedades.background),
+      titleColor: color(novedades.titleColor),
     },
     videos: {
       title: text(videos.title, d.videos.title),
@@ -303,11 +325,15 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
       ctaLabelEn: text(videos.ctaLabelEn, d.videos.ctaLabelEn),
       ctaHref: text(videos.ctaHref, d.videos.ctaHref),
       background: text(videos.background, d.videos.background),
+      titleColor: color(videos.titleColor),
+      textColor: color(videos.textColor),
     },
     libros: {
       title: text(libros.title, d.libros.title),
       titleEn: text(libros.titleEn, d.libros.titleEn),
       background: text(libros.background, d.libros.background),
+      titleColor: color(libros.titleColor),
+      textColor: color(libros.textColor),
     },
     about: {
       mode: about.mode === "carousel" ? "carousel" : "video",
@@ -325,6 +351,8 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
       videoUrl: text(about.videoUrl, d.about.videoUrl),
       posterUrl: text(about.posterUrl, d.about.posterUrl),
       background: text(about.background, d.about.background),
+      titleColor: color(about.titleColor),
+      textColor: color(about.textColor),
     },
     footer: {
       banner1Href: text(footer.banner1Href, d.footer.banner1Href),

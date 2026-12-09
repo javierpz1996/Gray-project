@@ -12,6 +12,7 @@ import {
   type SiteMediaVersions,
   type SiteSettings,
 } from "@/content/site-settings";
+import { autoTextColor } from "@/lib/section-colors";
 import {
   removeSiteMedia,
   saveFooterBannerLink,
@@ -21,6 +22,57 @@ import {
 import "./panel-settings.css";
 
 type Notice = { tone: "ok" | "error"; text: string } | null;
+
+type ColorField = {
+  label: string;
+  name: string;
+  value: string;
+  fallback: string;
+};
+
+function ColorRow({
+  title,
+  autoName,
+  auto,
+  fields,
+}: {
+  title: string;
+  autoName: string;
+  auto: boolean;
+  fields: ColorField[];
+}) {
+  const [automatic, setAutomatic] = useState(auto);
+
+  return (
+    <div className="pnl-settings__color-group">
+      <div className="pnl-settings__row">
+        <span className="pnl-media__label">{title}</span>
+        <label className="pnl-settings__toggle">
+          <input
+            type="checkbox"
+            name={autoName}
+            defaultChecked={auto}
+            onChange={(event) => setAutomatic(event.target.checked)}
+          />
+          <span>Automático</span>
+        </label>
+      </div>
+      <div className="pnl-settings__grid">
+        {fields.map((field) => (
+          <label className="pnl-field pnl-settings__color" key={field.name}>
+            <span>{field.label}</span>
+            <input
+              type="color"
+              name={field.name}
+              defaultValue={field.value || field.fallback}
+              disabled={automatic}
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function MediaSlot({
   mediaKey,
@@ -429,6 +481,116 @@ export function PanelSettings({
         <p className="pnl-hint">
           El color se aplica si no hay una imagen de fondo cargada abajo.
         </p>
+
+        <h3 className="pnl-subtitle">Colores de títulos y textos</h3>
+        <p className="pnl-hint">
+          Si ponés un fondo claro y el texto no se lee, destildá “Automático” y
+          elegí el color. En automático se usa blanco o negro según el fondo.
+        </p>
+
+        <ColorRow
+          title="Novedades"
+          autoName="novedadesColorsAuto"
+          auto={!initial.novedades.titleColor}
+          fields={[
+            {
+              label: "Título",
+              name: "novedadesTitleColor",
+              value: initial.novedades.titleColor,
+              fallback: autoTextColor(initial.novedades.background, {
+                fallbackBackground: "#ffffff",
+                dark: "#f5f5f7",
+                light: "#000000",
+              }),
+            },
+          ]}
+        />
+
+        <ColorRow
+          title="Videos"
+          autoName="videosColorsAuto"
+          auto={
+            !initial.videos.titleColor && !initial.videos.textColor
+          }
+          fields={[
+            {
+              label: "Título",
+              name: "videosTitleColor",
+              value: initial.videos.titleColor,
+              fallback: autoTextColor(initial.videos.background, {
+                fallbackBackground: "#2b2b2f",
+                dark: "#ffffff",
+                light: "#101114",
+              }),
+            },
+            {
+              label: "Textos",
+              name: "videosTextColor",
+              value: initial.videos.textColor,
+              fallback: autoTextColor(initial.videos.background, {
+                fallbackBackground: "#2b2b2f",
+                dark: "#ffffff",
+                light: "#101114",
+              }),
+            },
+          ]}
+        />
+
+        <ColorRow
+          title="Libros"
+          autoName="librosColorsAuto"
+          auto={
+            !initial.libros.titleColor && !initial.libros.textColor
+          }
+          fields={[
+            {
+              label: "Título",
+              name: "librosTitleColor",
+              value: initial.libros.titleColor,
+              fallback: autoTextColor(initial.libros.background, {
+                fallbackBackground: "#1e1e22",
+                dark: "#ffffff",
+                light: "#101114",
+              }),
+            },
+            {
+              label: "Textos",
+              name: "librosTextColor",
+              value: initial.libros.textColor,
+              fallback: autoTextColor(initial.libros.background, {
+                fallbackBackground: "#1e1e22",
+                dark: "#b9bcc2",
+                light: "#3f444b",
+              }),
+            },
+          ]}
+        />
+
+        <ColorRow
+          title="Sobre mí"
+          autoName="aboutColorsAuto"
+          auto={!initial.about.titleColor && !initial.about.textColor}
+          fields={[
+            {
+              label: "Título",
+              name: "aboutTitleColor",
+              value: initial.about.titleColor,
+              fallback: autoTextColor(initial.about.background, {
+                dark: "#f5f5f7",
+                light: "#101114",
+              }),
+            },
+            {
+              label: "Textos",
+              name: "aboutTextColor",
+              value: initial.about.textColor,
+              fallback: autoTextColor(initial.about.background, {
+                dark: "#f5f5f7",
+                light: "#101114",
+              }),
+            },
+          ]}
+        />
 
         <h3 className="pnl-subtitle">Sobre mí / sección final</h3>
         <div className="pnl-settings__grid">

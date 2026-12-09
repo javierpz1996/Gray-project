@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import { useLang } from "@/lib/i18n";
+import { autoTextColor } from "@/lib/section-colors";
 import type { SiteSettings } from "@/content/site-settings";
 import { fitLetterTitle, LetterTitle } from "./letter-title";
 import "./about-section.css";
@@ -68,19 +69,6 @@ function AboutCarousel({ images, label }: { images: string[]; label: string }) {
 }
 
 
-function isDarkHex(color: string): boolean {
-  const value = color.trim().replace("#", "");
-  const hex =
-    value.length === 3
-      ? value.split("").map((char) => char + char).join("")
-      : value;
-  if (!/^[0-9a-f]{6}$/i.test(hex)) return false;
-  const r = parseInt(hex.slice(0, 2), 16) / 255;
-  const g = parseInt(hex.slice(2, 4), 16) / 255;
-  const b = parseInt(hex.slice(4, 6), 16) / 255;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.52;
-}
-
 /**
  * Sección final "Sobre mí". Reemplaza el bloque de la película del clon y se
  * alimenta desde Configuraciones: texto, vídeo a todo el ancho o carrusel.
@@ -105,8 +93,11 @@ export function AboutSection({
   const modal = modalFor(settings);
   const poster = posterFor(settings, images);
   const showCarousel = settings.mode === "carousel" && images.length > 0;
-  const dark = backgroundImage ? true : isDarkHex(settings.background);
-  const foreground = dark ? "#f5f5f7" : "#101114";
+  const autoForeground = autoTextColor(settings.background, {
+    hasImage: Boolean(backgroundImage),
+  });
+  const titleColor = settings.titleColor || autoForeground;
+  const textColor = settings.textColor || autoForeground;
 
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -127,7 +118,7 @@ export function AboutSection({
       <div
         className="l-section l-section--top_movie p-top_movie wb3-about"
         style={{
-          color: foreground,
+          color: textColor,
           backgroundColor: settings.background || undefined,
           backgroundImage: backgroundImage
             ? `url("${backgroundImage}")`
@@ -141,7 +132,12 @@ export function AboutSection({
             {eyebrow ? (
               <p className="wb3-about-eyebrow">{eyebrow}</p>
             ) : null}
-            <h2 ref={titleRef} className="wb3-movie-title" aria-label={title}>
+            <h2
+              ref={titleRef}
+              className="wb3-movie-title"
+              aria-label={title}
+              style={{ color: titleColor }}
+            >
               <LetterTitle
                 title={title}
                 letterClassName="wb3-movie-title__char"
