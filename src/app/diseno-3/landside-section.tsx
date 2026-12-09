@@ -247,14 +247,8 @@ export function LandsideSection({
     return () => window.removeEventListener("resize", measure);
   }, [view, TOTAL]);
 
-  useEffect(() => {
-    if (view !== "belt") return;
-    const timer = window.setInterval(
-      () => setActive((current) => (current + 1) % TOTAL),
-      5200,
-    );
-    return () => window.clearInterval(timer);
-  }, [view, TOTAL]);
+  /* El cambio de libro es siempre manual: flechas, tarjetas o arrastre.
+     No hay temporizador automático. */
 
   /* Modal móvil de detalles: Escape, bloqueo de scroll y cierre al pasar a
      escritorio (donde la boleta vuelve a colgar del hero). */
