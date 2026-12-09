@@ -197,6 +197,7 @@ export const footerBannerSize = "1200 × 400 px";
 
 /** Claves de imágenes en `public.site_media`. */
 export const siteMediaKeys = {
+  favicon: "favicon",
   logos: {
     letters: "logo-letters",
     round: "logo-round",
@@ -213,6 +214,7 @@ export const siteMediaKeys = {
 } as const;
 
 export type SiteMediaKey =
+  | typeof siteMediaKeys.favicon
   | (typeof siteMediaKeys.logos)[keyof typeof siteMediaKeys.logos]
   | (typeof siteMediaKeys.menu)[number]
   | (typeof siteMediaKeys.background)[keyof typeof siteMediaKeys.background]
@@ -222,6 +224,7 @@ export type SiteMediaKey =
 export type SiteMediaVersions = Partial<Record<SiteMediaKey, string>>;
 
 export const siteMediaLabels: Record<SiteMediaKey, string> = {
+  favicon: "Favicon",
   "logo-letters": "Logo GRAYBY (letras)",
   "logo-round": "Logo redondo",
   "menu-1": "Imagen de menú 1",

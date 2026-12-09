@@ -56,6 +56,26 @@
   font-size: 0.82rem;
 }
 
+.pnl-favicon-uploader {
+  max-width: 28rem;
+}
+
+.pnl-favicon-preview {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+.pnl-favicon-preview img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
 .pnl-settings__color-group {
   display: grid;
   gap: 0.6rem;

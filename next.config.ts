@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
     },
     proxyClientMaxBodySize: "34mb",
   },
+  async rewrites() {
+    return [
+      /* Navegadores y clientes viejos piden /favicon.ico por defecto. */
+      { source: "/favicon.ico", destination: "/api/favicon" },
+    ];
+  },
   async headers() {
     return [
       {

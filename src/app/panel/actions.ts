@@ -109,6 +109,7 @@ import {
 
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 10 * 1024 * 1024;
+const MAX_FAVICON_BYTES = 2 * 1024 * 1024;
 
 export type PanelResult = { ok: true } | { ok: false; message: string };
 
@@ -1483,6 +1484,68 @@ export async function saveSiteMedia(formData: FormData): Promise<PanelResult> {
       Buffer.from(await file.arrayBuffer()),
       file.type,
     );
+    revalidateHome();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
+  }
+}
+
+function faviconContentType(file: File): string | null {
+  const name = file.name.toLowerCase();
+  if (file.type === "image/png" || name.endsWith(".png")) return "image/png";
+  if (file.type === "image/svg+xml" || name.endsWith(".svg")) {
+    return "image/svg+xml";
+  }
+  if (
+    file.type === "image/x-icon" ||
+    file.type === "image/vnd.microsoft.icon" ||
+    name.endsWith(".ico")
+  ) {
+    return "image/x-icon";
+  }
+  return null;
+}
+
+/** Sube un único favicon; se sirve versionado para evitar caché vieja. */
+export async function saveFavicon(formData: FormData): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, message: "Elegí un archivo antes de guardar." };
+  }
+  if (file.size > MAX_FAVICON_BYTES) {
+    return { ok: false, message: "El favicon supera 2 MB." };
+  }
+
+  const contentType = faviconContentType(file);
+  if (!contentType) {
+    return { ok: false, message: "Usá un archivo PNG, SVG o ICO." };
+  }
+
+  try {
+    await saveSiteMediaRecord(
+      "favicon",
+      Buffer.from(await file.arrayBuffer()),
+      contentType,
+    );
+    revalidateHome();
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, message: settingsStorageMessage(error) };
+  }
+}
+
+export async function removeFavicon(): Promise<PanelResult> {
+  if (!(await isPanelAdmin())) {
+    return { ok: false, message: "La sesión caducó. Vuelve a entrar." };
+  }
+
+  try {
+    await deleteSiteMediaRecord("favicon");
     revalidateHome();
     return { ok: true };
   } catch (error) {

@@ -14,7 +14,9 @@ import {
 } from "@/content/site-settings";
 import { autoTextColor } from "@/lib/section-colors";
 import {
+  removeFavicon,
   removeSiteMedia,
+  saveFavicon,
   saveFooterBannerLink,
   saveSiteMedia,
   saveSiteSettings,
@@ -227,6 +229,128 @@ function MediaSlot({
             {savingLink ? "Guardando…" : "Guardar enlace"}
           </button>
         </form>
+      ) : null}
+
+      {notice ? (
+        <p className={`pnl-notice pnl-notice--${notice.tone}`} role="status">
+          {notice.text}
+        </p>
+      ) : null}
+    </article>
+  );
+}
+
+function FaviconUploader({
+  version,
+  ready,
+}: {
+  version?: string;
+  ready: boolean;
+}) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [bust, setBust] = useState(version ?? "");
+  const [preview, setPreview] = useState<string | null>(null);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [pending, setPending] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const src = preview
+    ? preview
+    : bust
+      ? `/api/favicon?v=${encodeURIComponent(bust)}`
+      : "/fallback-icon.svg";
+
+  const announce = () => {
+    try {
+      window.localStorage.setItem("grayby-favicon-version", String(Date.now()));
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    window.dispatchEvent(new Event("grayby:favicon"));
+  };
+
+  const onUpload = async (formData: FormData) => {
+    setPending(true);
+    setNotice(null);
+    const file = formData.get("file");
+    const result = await saveFavicon(formData);
+    setPending(false);
+    if (!result.ok) {
+      setNotice({ tone: "error", text: result.message });
+      return;
+    }
+    if (file instanceof File) setPreview(URL.createObjectURL(file));
+    setBust(String(Date.now()));
+    if (fileRef.current) fileRef.current.value = "";
+    announce();
+    setNotice({
+      tone: "ok",
+      text: "Favicon actualizado. Se aplica en todas las páginas.",
+    });
+  };
+
+  const onRemove = async () => {
+    setRemoving(true);
+    setNotice(null);
+    const result = await removeFavicon();
+    setRemoving(false);
+    if (!result.ok) {
+      setNotice({ tone: "error", text: result.message });
+      return;
+    }
+    setPreview(null);
+    setBust("");
+    announce();
+    setNotice({ tone: "ok", text: "Favicon quitado." });
+  };
+
+  return (
+    <article className="pnl-media-slot pnl-media-slot--favicon">
+      <div className="pnl-media-slot__preview pnl-favicon-preview">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="Favicon actual" />
+      </div>
+      <p className="pnl-media-slot__label">Favicon</p>
+      <p className="pnl-hint">
+        PNG, SVG o ICO. Usá una imagen cuadrada; se adapta a todos los tamaños.
+        Recomendado: 512 × 512 px.
+      </p>
+
+      <form action={onUpload} className="pnl-media-slot__form">
+        <label className="pnl-file">
+          <span>Elegir favicon</span>
+          <input
+            ref={fileRef}
+            name="file"
+            type="file"
+            accept=".png,.svg,.ico,image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
+            required
+            disabled={!ready}
+          />
+        </label>
+        <div className="pnl-media-slot__actions">
+          <button
+            type="submit"
+            className="pnl-btn pnl-btn--solid pnl-btn--small"
+            disabled={pending || !ready}
+          >
+            {pending ? "Subiendo…" : "Subir favicon"}
+          </button>
+          <button
+            type="button"
+            className="pnl-btn pnl-btn--ghost pnl-btn--small"
+            onClick={onRemove}
+            disabled={removing || !ready}
+          >
+            {removing ? "Quitando…" : "Quitar"}
+          </button>
+        </div>
+      </form>
+
+      {!ready ? (
+        <p className="pnl-hint">
+          Falta la tabla site_media. Ejecutá supabase/site_settings.sql.
+        </p>
       ) : null}
 
       {notice ? (
@@ -774,6 +898,19 @@ export function PanelSettings({
           ) : null}
         </div>
       </form>
+
+      <h3 className="pnl-subtitle">Favicon</h3>
+      <p className="pnl-hint">
+        Es el icono que aparece en la pestaña del navegador, en favoritos y al
+        guardar el sitio en el celular. Se usa la misma imagen para todos los
+        dispositivos.
+      </p>
+      <div className="pnl-favicon-uploader">
+        <FaviconUploader
+          version={mediaVersions.favicon}
+          ready={mediaReady}
+        />
+      </div>
 
       <h3 className="pnl-subtitle">Logos de marca</h3>
       <p className="pnl-hint">

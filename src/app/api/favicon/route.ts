@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { readSiteMedia } from "@/lib/site-settings";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Sirve el favicon cargado desde el panel. Si no existe, usa el ícono SVG de
+ * respaldo. La URL versionada se puede cachear; la URL sin versión no.
+ */
+export async function GET(request: Request) {
+  const file = await readSiteMedia("favicon");
+  if (!file) {
+    return NextResponse.redirect(
+      new URL("/fallback-icon.svg", request.url),
+      {
+        status: 307,
+        headers: { "Cache-Control": "no-store" },
+      },
+    );
+  }
+
+  const versioned = Boolean(new URL(request.url).searchParams.get("v"));
+  return new Response(new Uint8Array(file.bytes), {
+    headers: {
+      "Content-Type": file.contentType,
+      "Cache-Control": versioned
+        ? "public, max-age=31536000, immutable"
+        : "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}

@@ -79,6 +79,7 @@ export async function siteSettingsReady(): Promise<boolean> {
 type MediaRow = {
   content_type: string | null;
   image: unknown;
+  updated_at: string | null;
 };
 
 function decodeBytea(value: unknown): Buffer {
@@ -92,19 +93,24 @@ function decodeBytea(value: unknown): Buffer {
 
 export async function readSiteMedia(
   key: SiteMediaKey,
-): Promise<{ bytes: Buffer; contentType: string } | null> {
+): Promise<{
+  bytes: Buffer;
+  contentType: string;
+  updatedAt: string;
+} | null> {
   if (!process.env.SUPABASE_SECRET_KEY) return null;
   try {
     const supabase = createSupabaseAdmin();
     const { data, error } = await supabase
       .from(MEDIA_TABLE)
-      .select("content_type, image")
+      .select("content_type, image, updated_at")
       .eq("key", key)
       .maybeSingle<MediaRow>();
     if (error || !data?.image) return null;
     return {
       bytes: decodeBytea(data.image),
       contentType: String(data.content_type ?? "image/webp"),
+      updatedAt: String(data.updated_at ?? ""),
     };
   } catch {
     return null;

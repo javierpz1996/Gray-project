@@ -12,6 +12,7 @@ import {
 import { site } from "@/config/site";
 import { LangProvider } from "@/lib/i18n";
 import { LangSwitcher } from "@/components/layout/lang-switcher";
+import { FaviconSync } from "@/components/layout/favicon-sync";
 import { WhatsappTab } from "@/components/layout/whatsapp-tab";
 import {
   ConsentAnalytics,
@@ -112,6 +113,11 @@ export const metadata: Metadata = {
     images: ["/og.png"],
   },
   robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: "/api/favicon", sizes: "any" }],
+    shortcut: "/api/favicon",
+    apple: "/api/favicon",
+  },
 };
 
 export const viewport: Viewport = {
@@ -137,6 +143,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
+        <FaviconSync />
         <JsonLd data={siteJsonLd()} />
         <LangProvider>
           <CookieConsentProvider>
