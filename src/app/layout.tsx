@@ -18,7 +18,6 @@ import {
   CookieConsentProvider,
 } from "@/components/cookie-consent";
 import { JsonLd, siteJsonLd } from "@/components/seo/json-ld";
-import { WhopPageTracking } from "@/components/analytics/whop-pixel";
 import "./fonts-latin.css";
 import "./globals.css";
 
@@ -138,7 +137,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
-        <WhopPageTracking />
         <JsonLd data={siteJsonLd()} />
         <LangProvider>
           <CookieConsentProvider>
