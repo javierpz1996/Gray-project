@@ -63,15 +63,17 @@ export function WhopCheckoutModal({
       }}
     >
       <div className="whop-checkout-modal__panel">
-        <button
-          ref={closeRef}
-          type="button"
-          className="whop-checkout-modal__close"
-          aria-label={pick(lang, "Cerrar checkout", "Close checkout")}
-          onClick={onClose}
-        >
-          ×
-        </button>
+        <div className="whop-checkout-modal__bar">
+          <button
+            ref={closeRef}
+            type="button"
+            className="whop-checkout-modal__close"
+            aria-label={pick(lang, "Cerrar checkout", "Close checkout")}
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
 
         <WhopElements
           elements={elements}

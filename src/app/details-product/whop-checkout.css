@@ -17,20 +17,29 @@
   max-height: calc(100dvh - clamp(24px, 6vw, 64px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 52px clamp(20px, 3vw, 28px) clamp(20px, 3vw, 28px);
+  padding: 0 clamp(20px, 3vw, 28px) clamp(20px, 3vw, 28px);
   border: 2px solid var(--ds-ink);
   background: var(--ds-surface);
   color: var(--ds-ink);
   box-shadow: var(--ds-shadow-md);
 }
 
+/* La barra queda pegada arriba mientras se scrollea el checkout: el cierre
+   sigue accesible en mobile y tablet. */
+.whop-checkout-modal__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 0 10px;
+  background: var(--ds-surface);
+}
+
 .whop-checkout-modal__close {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 1;
   display: grid;
   place-items: center;
+  flex: 0 0 auto;
   width: 40px;
   height: 40px;
   padding: 0;
@@ -70,21 +79,21 @@
   .whop-checkout-modal {
     display: block;
     padding: 0;
+    overflow: hidden;
     background: var(--ds-surface);
   }
 
   .whop-checkout-modal__panel {
     width: 100%;
+    height: 100dvh;
     min-height: 100dvh;
-    max-height: none;
-    padding: 56px 16px 24px;
+    max-height: 100dvh;
+    padding: 0 16px 24px;
     border: 0;
     box-shadow: none;
   }
 
-  .whop-checkout-modal__close {
-    position: fixed;
-    top: 8px;
-    right: 8px;
+  .whop-checkout-modal__bar {
+    padding: 8px 0;
   }
 }
