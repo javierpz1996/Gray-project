@@ -9,25 +9,63 @@ import "@/components/not-found-page.css";
 import "./gracias.css";
 
 export const metadata: Metadata = {
-  title: "Gracias por tu compra",
-  description: "Tu compra se completó correctamente.",
+  title: "Estado de tu compra",
+  description: "Resultado del checkout.",
   robots: { index: false, follow: false },
 };
 
-/** Pantalla posterior al pago (success URL del checkout). */
+/** Pantalla posterior al pago (returnUrl del checkout de Whop). */
 export default async function GraciasPage({
   searchParams,
 }: PageProps<"/gracias">) {
   await connection();
   const params = await searchParams;
-  const raw = params.libro;
-  const slug = typeof raw === "string" ? raw : "";
+  const rawSlug = params.libro;
+  const rawStatus = params.status;
+  const slug = typeof rawSlug === "string" ? rawSlug : "";
+  const status = typeof rawStatus === "string" ? rawStatus : "";
   const book = slug ? await readBookBySlug(slug) : null;
   const bookTitle = book?.title || book?.detailTitle || "";
+  const bookHref = slug
+    ? `/details-product/${encodeURIComponent(slug)}`
+    : "/details-product";
+
+  /* Sin `status` la visita viene de un link de compra anterior a Whop: se
+     mantiene la pantalla de éxito histórica. Con `status`, Whop devuelve
+     `succeeded`, `failed` o `canceled`; cualquier otro valor es "en proceso". */
+  const succeeded = status === "" || status === "succeeded";
+  const failed = status === "failed" || status === "canceled";
+
+  const check = succeeded ? "✓" : failed ? "×" : "…";
+  const checkTone = succeeded ? "" : failed ? " d3-thanks__check--failed" : " d3-thanks__check--pending";
+  const eyebrow = succeeded
+    ? "Pago completado"
+    : failed
+      ? "Pago no completado"
+      : "Pago en proceso";
+  const title = succeeded
+    ? "Gracias por tu compra"
+    : failed
+      ? "No se completó el pago"
+      : "Estamos confirmando el pago";
+
+  const text = succeeded
+    ? `${
+        bookTitle
+          ? `Te enviamos “${bookTitle}” al email que usaste en el checkout.`
+          : "Te enviamos el libro al email que usaste en el checkout."
+      } Si no lo ves en tu bandeja de entrada, revisá spam o escribime por redes sociales.`
+    : failed
+      ? `${
+          bookTitle ? `No se completó la compra de “${bookTitle}”. ` : ""
+        }No se te cobró. Podés volver al libro e intentar de nuevo con otro medio de pago.`
+      : `${
+          bookTitle ? `El pago de “${bookTitle}” quedó en proceso. ` : ""
+        }Te vamos a confirmar por email cuando se acredite; no hace falta que vuelvas a pagar.`;
 
   return (
     <div className="d3-404 d3-thanks not-found-page">
-      <GraciasTrack book={slug} />
+      {succeeded ? <GraciasTrack book={slug} /> : null}
       <main className="d3-404__main">
         <Link className="d3-404__brand" href="/" aria-label="GRAYBY — inicio">
           <Image
@@ -40,24 +78,24 @@ export default async function GraciasPage({
           />
         </Link>
 
-        <span className="d3-thanks__check" aria-hidden="true">
-          ✓
+        <span className={`d3-thanks__check${checkTone}`} aria-hidden="true">
+          {check}
         </span>
 
-        <p className="d3-404__eyebrow">Pago completado</p>
-        <h1 className="d3-404__title">Gracias por tu compra</h1>
-        <p className="d3-404__text">
-          {bookTitle
-            ? `Te enviamos “${bookTitle}” al email que usaste en el checkout.`
-            : "Te enviamos el libro al email que usaste en el checkout."}{" "}
-          Si no lo ves en tu bandeja de entrada, revisá spam o escribime por
-          redes sociales.
-        </p>
+        <p className="d3-404__eyebrow">{eyebrow}</p>
+        <h1 className="d3-404__title">{title}</h1>
+        <p className="d3-404__text">{text}</p>
 
         <div className="d3-404__actions">
-          <Link href="/" className="d3-404__btn">
-            Volver al inicio
-          </Link>
+          {failed ? (
+            <Link href={bookHref} className="d3-404__btn">
+              Volver al libro
+            </Link>
+          ) : (
+            <Link href="/" className="d3-404__btn">
+              Volver al inicio
+            </Link>
+          )}
           <Link
             href="/details-product"
             className="d3-404__btn d3-404__btn--ghost"

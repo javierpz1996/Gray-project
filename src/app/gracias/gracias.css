@@ -15,6 +15,16 @@
   line-height: 1;
 }
 
+.d3-thanks__check--failed {
+  border-color: var(--ds-coral);
+  color: var(--ds-coral);
+}
+
+.d3-thanks__check--pending {
+  border-color: var(--ds-muted-light);
+  color: var(--ds-muted-light);
+}
+
 /* En gracias no queremos el desplazamiento de desktop del 404. */
 @media (min-width: 1024px) {
   .d3-thanks .d3-404__eyebrow,

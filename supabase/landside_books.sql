@@ -25,6 +25,7 @@ create table if not exists public.landside_books (
   end_topics jsonb not null default '[]'::jsonb,
   end_price_ars text not null default '',
   end_price_usd text not null default '',
+  -- Plan ID de Whop (`plan_…`) para el checkout embebido de la ficha.
   end_checkout_url text not null default '',
   end_buy_url_ars text not null default '',
   end_buy_url_usd text not null default '',

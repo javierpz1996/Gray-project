@@ -56,6 +56,7 @@ import {
   bookUrlMax,
   bookVideoExtension,
   deleteBook as deleteBookRecord,
+  parseWhopPlanId,
   moveBook as moveBookRecord,
   parseBookTopics,
   readBookBySlug,
@@ -592,6 +593,8 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   const endPriceUsd = String(formData.get("endPriceUsd") ?? "").trim();
   const endBuyUrlArs = String(formData.get("endBuyUrlArs") ?? "").trim();
   const endBuyUrlUsd = String(formData.get("endBuyUrlUsd") ?? "").trim();
+  const rawWhopPlanId = String(formData.get("endWhopPlanId") ?? "").trim();
+  const endWhopPlanId = parseWhopPlanId(rawWhopPlanId);
 
   if (title.length > bookTitleMax) {
     return {
@@ -619,6 +622,13 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   }
   if (endPriceArs.length > 40 || endPriceUsd.length > 40) {
     return { ok: false, message: "El precio del slide 3 es demasiado largo." };
+  }
+  if (endWhopPlanId === null) {
+    return {
+      ok: false,
+      message:
+        "El Plan ID de Whop debe contener plan_… Pega el link de checkout o el ID.",
+    };
   }
   if (
     endBuyUrlArs.length > bookUrlMax ||
@@ -827,6 +837,7 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endPriceUsd,
       endBuyUrlArs,
       endBuyUrlUsd,
+      endWhopPlanId: endWhopPlanId ?? "",
       endImage,
       image,
     });

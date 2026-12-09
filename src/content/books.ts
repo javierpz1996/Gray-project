@@ -16,6 +16,7 @@ export const bookEndDescriptionMax = 800;
 export const bookEndTopicMax = 120;
 export const bookEndTopicsMax = 40;
 export const bookEndPriceMax = 40;
+export const bookWhopPlanIdMax = 80;
 
 /** Las portadas del carrusel son verticales, 3:4. */
 export const bookCoverRatio = "3:4";
@@ -72,6 +73,11 @@ export type BookEndConfig = {
   buyUrlArs: string;
   /** Link de venta para el resto del mundo (USD). */
   buyUrlUsd: string;
+  /**
+   * Plan ID de Whop (`plan_…`). Si existe, el botón abre el checkout embebido
+   * en la ficha; si no, se usan los links ARS/USD.
+   */
+  whopPlanId: string;
   image: BookMediaItem | null;
 };
 
@@ -130,6 +136,19 @@ export function bookVideoExtension(type: string): string | null {
   if (type.startsWith("video/mp4") || type === "video/quicktime") return "mp4";
   if (type.startsWith("video/webm")) return "webm";
   return null;
+}
+
+/**
+ * Acepta el Plan ID (`plan_…`) o cualquier link de checkout de Whop que lo
+ * contenga. Devuelve "" si está vacío y `null` si no hay un Plan ID válido.
+ */
+export function parseWhopPlanId(value: unknown): string | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  if (raw.length > bookUrlMax) return null;
+  const match = raw.match(/plan_[A-Za-z0-9_]+/);
+  if (!match) return null;
+  return match[0].slice(0, bookWhopPlanIdMax);
 }
 
 export function bookSlugFromTitle(value: string): string {

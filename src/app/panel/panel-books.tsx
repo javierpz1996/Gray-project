@@ -418,6 +418,7 @@ function BookCard({
   const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
   const [endBuyUrlArs, setEndBuyUrlArs] = useState(item.end.buyUrlArs);
   const [endBuyUrlUsd, setEndBuyUrlUsd] = useState(item.end.buyUrlUsd);
+  const [endWhopPlanId, setEndWhopPlanId] = useState(item.end.whopPlanId);
   const [endImage, setEndImage] = useState<MediaDraft | null>(
     mediaDraft(item.end.image, "endImage"),
   );
@@ -579,6 +580,7 @@ function BookCard({
       formData.set("endPriceUsd", endPriceUsd);
       formData.set("endBuyUrlArs", endBuyUrlArs);
       formData.set("endBuyUrlUsd", endBuyUrlUsd);
+      formData.set("endWhopPlanId", endWhopPlanId);
       formData.set("endTopics", JSON.stringify(endTopics));
       if (coverFile) formData.set("file", coverFile);
       appendMediaFiles(formData);
@@ -679,6 +681,7 @@ function BookCard({
           priceUsd: endPriceUsd,
           buyUrlArs: endBuyUrlArs,
           buyUrlUsd: endBuyUrlUsd,
+          whopPlanId: endWhopPlanId,
         },
       });
       setNotice({ tone: "ok", text: "Libro guardado." });
@@ -1297,9 +1300,22 @@ function BookCard({
                   spellCheck={false}
                 />
               </label>
+              <label className="pnl-field">
+                <span>Checkout de Whop (link o Plan ID)</span>
+                <input
+                  name="endWhopPlanId"
+                  value={endWhopPlanId}
+                  onChange={(event) => setEndWhopPlanId(event.target.value)}
+                  maxLength={1000}
+                  placeholder="https://whop.com/checkout/plan_…"
+                  spellCheck={false}
+                />
+              </label>
               <p className="pnl-hint">
-                Argentina usa el link ARS; el resto del mundo, el USD. Si falta
-                uno, se usa el otro. El botón abre Whop en una pestaña nueva.
+                Si completás este campo, el botón abre el checkout de Whop
+                dentro de la ficha (sin salir del sitio) y los links ARS/USD
+                quedan solo como respaldo. Pegá el link de checkout o el Plan ID:
+                el panel extrae el <code>plan_…</code>.
               </p>
 
               <div className="pnl-books__end-topics">
@@ -1487,6 +1503,7 @@ function createDraft(key: string): Item {
       priceUsd: "",
       buyUrlArs: "",
       buyUrlUsd: "",
+      whopPlanId: "",
       image: null,
     },
     updatedAt: "",

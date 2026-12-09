@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLayoutEffect } from "react";
@@ -21,6 +22,11 @@ import { pick, useLang } from "@/lib/i18n";
 import { whatsappUrl } from "@/config/site";
 import { playSelectSound } from "./select-sound";
 import "./details-product-d3.css";
+
+const WhopCheckoutModal = dynamic(
+  () => import("./whop-checkout").then((mod) => mod.WhopCheckoutModal),
+  { ssr: false },
+);
 
 const PANEL_VIEWPORT = "md:h-[100dvh] md:min-h-0";
 
@@ -374,6 +380,7 @@ export type BookDetailData = {
     priceUsd: string;
     buyUrlArs: string;
     buyUrlUsd: string;
+    whopPlanId: string;
     image: { type: "image" | "video"; src: string } | null;
   };
 };
@@ -403,6 +410,8 @@ export function DetailsProductView({
     precio: tema.precio,
   }));
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutReturnUrl, setCheckoutReturnUrl] = useState("");
 
   const galeria: { type: "image" | "video"; src: string }[] = initialBook
     ? initialBook.gallery.length > 0
@@ -532,6 +541,18 @@ export function DetailsProductView({
   const hasBuyLink = Boolean(
     initialBook?.end.buyUrlArs || initialBook?.end.buyUrlUsd,
   );
+  const whopPlanId = initialBook?.end.whopPlanId?.trim() ?? "";
+  const hasWhopCheckout = Boolean(whopPlanId);
+
+  const openCheckout = () => {
+    setCheckoutReturnUrl(
+      new URL(
+        `/gracias?libro=${encodeURIComponent(slug)}`,
+        window.location.origin,
+      ).toString(),
+    );
+    setCheckoutOpen(true);
+  };
 
   return (
     <div className="d3p">
@@ -683,7 +704,17 @@ export function DetailsProductView({
                   <b>{endPrice}</b>
                 </p>
               ) : null}
-              {hasBuyLink ? (
+              {hasWhopCheckout ? (
+                <button
+                  type="button"
+                  className="d3p-btn"
+                  aria-haspopup="dialog"
+                  onClick={openCheckout}
+                >
+                  {t("Comprar libro completo")}
+                  <span aria-hidden>→</span>
+                </button>
+              ) : hasBuyLink ? (
                 <a
                   className="d3p-btn"
                   href={`/ir/${encodeURIComponent(slug)}`}
@@ -779,6 +810,16 @@ export function DetailsProductView({
       <div className="wb3">
         <Diseno3Footer variant="split" />
       </div>
+
+      {checkoutOpen && whopPlanId ? (
+        <WhopCheckoutModal
+          planId={whopPlanId}
+          returnUrl={checkoutReturnUrl}
+          bookSlug={slug}
+          bookTitle={initialBook?.title ?? ""}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      ) : null}
 
       {activeVideo ? (
         <div

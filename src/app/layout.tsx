@@ -18,6 +18,7 @@ import {
   CookieConsentProvider,
 } from "@/components/cookie-consent";
 import { JsonLd, siteJsonLd } from "@/components/seo/json-ld";
+import { WhopPageTracking } from "@/components/analytics/whop-pixel";
 import "./fonts-latin.css";
 import "./globals.css";
 
@@ -120,6 +121,9 @@ export const viewport: Viewport = {
   themeColor: site.themeColor,
 };
 
+/** Snippet oficial del Whop Pixel. Debe ir en el <head> de todas las páginas. */
+const WHOP_PIXEL = `!function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],t:+new Date,s:[],o:u,track:function(){a.q.push([+new Date].concat([].slice.call(arguments)))},setScope:function(){a.s=[].slice.call(arguments).filter(function(x){return typeof x==="string"});a.q.push([+new Date,"setScope"].concat(a.s))},scope:function(){var c=[].slice.call(arguments);return{track:function(){a.q.push([+new Date].concat([].slice.call(arguments)).concat([{__scope:c}]))}}}};b=d.createElement(s);b.async=1;b.src=u+"/s.js";d.getElementsByTagName(s)[0].parentNode.insertBefore(b,d.getElementsByTagName(s)[0])}(window,document,"script","https://t.whop.tw","whop");whop.setScope("biz_lHmKERjuSxH1U1");whop.track("page");`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -127,7 +131,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={`${inter.variable} ${barlowCondensed.variable} ${oswald.variable} ${outfit.variable} ${bbhBogle.variable} ${changaOne.variable} ${archivoBlack.variable} ${lexend.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          id="whop-pixel"
+          dangerouslySetInnerHTML={{ __html: WHOP_PIXEL }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
+        <WhopPageTracking />
         <JsonLd data={siteJsonLd()} />
         <LangProvider>
           <CookieConsentProvider>
