@@ -18,8 +18,12 @@ import {
   librosTemas,
 } from "@/content/libros";
 import { localizeLibro, localizeLibros } from "@/content/libros-i18n";
+import {
+  siteSettingsDefaults,
+  type SiteMenuSettings,
+} from "@/content/site-settings";
 import { pick, useLang } from "@/lib/i18n";
-import { whatsappUrl } from "@/config/site";
+import { siteMenuLinks } from "@/lib/site-menu-links";
 import { playSelectSound } from "./select-sound";
 import "./details-product-d3.css";
 
@@ -389,10 +393,13 @@ export type BookDetailData = {
 export function DetailsProductView({
   initialBook = null,
   isArgentina = false,
+  menu = siteSettingsDefaults.menu,
 }: {
   initialBook?: BookDetailData | null;
   /** Precio y link de venta según el país (lo resuelve el servidor). */
   isArgentina?: boolean;
+  /** Textos editables del menú del sitio. */
+  menu?: SiteMenuSettings;
 }) {
   const searchParams = useSearchParams();
   const { lang, t } = useLang();
@@ -775,33 +782,21 @@ export function DetailsProductView({
           <nav className="d3p-menu" aria-label={t("Menú del sitio")}>
             <p className="d3p-menu__kicker">{t("Menú")}</p>
             <ul>
-              <li>
-                <Link href="/">{t("Inicio")}</Link>
-              </li>
-              <li>
-                <Link href="/#novedades">{t("Novedades")}</Link>
-              </li>
-              <li>
-                <Link href="/#videos">{t("Videos")}</Link>
-              </li>
-              <li>
-                <Link href="/#libros">{t("Libros")}</Link>
-              </li>
-              <li>
-                <Link href="/#sobre-mi">{t("Sobre mí")}</Link>
-              </li>
-              <li>
-                <Link href="/recursos">{t("Recursos")}</Link>
-              </li>
-              <li>
-                <a
-                  href={whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  WhatsApp
-                </a>
-              </li>
+              {siteMenuLinks(menu, lang).map((item) => (
+                <li key={item.id}>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link href={item.href}>{item.label}</Link>
+                  )}
+                </li>
+              ))}
             </ul>
           </nav>
         </div>

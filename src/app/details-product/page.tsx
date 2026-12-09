@@ -1,7 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { site } from "@/config/site";
+import { readSiteSettings } from "@/lib/site-settings";
 import { DetailsProductView } from "./details-product-d3";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Libros",
@@ -28,11 +31,13 @@ function DetailsProductFallback() {
   return <div className="min-h-[50dvh] bg-canvas" aria-hidden="true" />;
 }
 
-export default function DetailsProductPage() {
+export default async function DetailsProductPage() {
+  const settings = await readSiteSettings();
+
   return (
     <>
       <Suspense fallback={<DetailsProductFallback />}>
-        <DetailsProductView />
+        <DetailsProductView menu={settings.menu} />
       </Suspense>
     </>
   );

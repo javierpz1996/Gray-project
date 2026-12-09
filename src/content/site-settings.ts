@@ -13,6 +13,37 @@ import { site } from "@/config/site";
 
 export type SectionAboutMode = "video" | "carousel";
 
+/** Secciones fijas del menú: el enlace no cambia, solo el texto visible. */
+export const siteMenuItemIds = [
+  "home",
+  "news",
+  "videos",
+  "books",
+  "about",
+  "resources",
+  "contact",
+] as const;
+
+export type SiteMenuItemId = (typeof siteMenuItemIds)[number];
+
+export type SiteMenuItem = {
+  label: string;
+  labelEn: string;
+};
+
+export type SiteMenuSettings = Record<SiteMenuItemId, SiteMenuItem>;
+
+/** Nombres de sección que se muestran en el panel al editar el menú. */
+export const siteMenuSectionNames: Record<SiteMenuItemId, string> = {
+  home: "Inicio",
+  news: "Novedades",
+  videos: "Videos",
+  books: "Libros",
+  about: "Sobre mí",
+  resources: "Recursos",
+  contact: "WhatsApp / contacto",
+};
+
 export type SiteSocialId = "instagram" | "x" | "tiktok";
 
 export type SiteSocialLink = {
@@ -25,6 +56,8 @@ export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink>;
 export type SiteSettings = {
   /** Color de la barra fija del menú (la lengüeta de la derecha). */
   menuBarColor: string;
+  /** Textos visibles del menú, por sección fija. */
+  menu: SiteMenuSettings;
   novedades: {
     title: string;
     titleEn: string;
@@ -77,6 +110,15 @@ export type SiteSettings = {
 
 export const siteSettingsDefaults: SiteSettings = {
   menuBarColor: "#1d1d1f",
+  menu: {
+    home: { label: "Inicio", labelEn: "Home" },
+    news: { label: "Novedades", labelEn: "News" },
+    videos: { label: "Videos", labelEn: "Videos" },
+    books: { label: "Libros", labelEn: "Books" },
+    about: { label: "Sobre mí", labelEn: "About me" },
+    resources: { label: "Recursos", labelEn: "Resources" },
+    contact: { label: "WhatsApp", labelEn: "WhatsApp" },
+  },
   novedades: {
     title: "NOVEDADES",
     titleEn: "NEWS",
@@ -203,7 +245,19 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
   const about = object(data.about);
   const footer = object(data.footer);
   const social = object(data.social);
+  const menu = object(data.menu);
   const d = siteSettingsDefaults;
+
+  const menuItem = (id: SiteMenuItemId): SiteMenuItem => {
+    const value = object(menu[id]);
+    const fallback = d.menu[id];
+    const label = text(value.label, fallback.label).trim();
+    const labelEn = text(value.labelEn, fallback.labelEn).trim();
+    return {
+      label: label || fallback.label,
+      labelEn: labelEn || fallback.labelEn,
+    };
+  };
 
   const socialLink = (
     value: unknown,
@@ -218,6 +272,9 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
 
   return {
     menuBarColor: text(data.menuBarColor, d.menuBarColor),
+    menu: Object.fromEntries(
+      siteMenuItemIds.map((id) => [id, menuItem(id)]),
+    ) as SiteMenuSettings,
     novedades: {
       title: text(novedades.title, d.novedades.title),
       titleEn: text(novedades.titleEn, d.novedades.titleEn),

@@ -6,6 +6,8 @@ import {
   footerBannerSize,
   siteMediaKeys,
   siteMediaLabels,
+  siteMenuItemIds,
+  siteMenuSectionNames,
   type SiteMediaKey,
   type SiteMediaVersions,
   type SiteSettings,
@@ -236,6 +238,37 @@ export function PanelSettings({
       ) : null}
 
       <form action={onSave} className="pnl-settings__form">
+        <h3 className="pnl-subtitle">Menú del sitio</h3>
+        <p className="pnl-hint">
+          Los enlaces ya llevan a cada sección y el ítem de contacto abre
+          WhatsApp. Cambiá acá las palabras si renombrás una sección; se usan en
+          la home y en las fichas de libros.
+        </p>
+        <div className="pnl-settings__grid">
+          {siteMenuItemIds.flatMap((id) => {
+            const name = siteMenuSectionNames[id];
+            const item = initial.menu[id];
+            return [
+              <label className="pnl-field" key={`${id}-es`}>
+                <span>{name} (ES)</span>
+                <input
+                  name={`menu-${id}-label`}
+                  defaultValue={item.label}
+                  maxLength={60}
+                />
+              </label>,
+              <label className="pnl-field" key={`${id}-en`}>
+                <span>{name} (EN)</span>
+                <input
+                  name={`menu-${id}-labelEn`}
+                  defaultValue={item.labelEn}
+                  maxLength={60}
+                />
+              </label>,
+            ];
+          })}
+        </div>
+
         <h3 className="pnl-subtitle">Barra del menú</h3>
         <div className="pnl-settings__row">
           <label className="pnl-field pnl-settings__color">

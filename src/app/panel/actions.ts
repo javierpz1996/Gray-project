@@ -95,7 +95,9 @@ import {
 import {
   normalizeSiteSettings,
   siteMediaKeys,
+  siteMenuItemIds,
   type SiteMediaKey,
+  type SiteMenuSettings,
 } from "@/content/site-settings";
 import {
   deleteSiteMedia as deleteSiteMediaRecord,
@@ -1280,8 +1282,24 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     }
   }
 
+  const hasMenuFields = siteMenuItemIds.some((id) =>
+    formData.has(`menu-${id}-label`),
+  );
+  const menu = hasMenuFields
+    ? (Object.fromEntries(
+        siteMenuItemIds.map((id) => [
+          id,
+          {
+            label: read(`menu-${id}-label`, 60),
+            labelEn: read(`menu-${id}-labelEn`, 60),
+          },
+        ]),
+      ) as SiteMenuSettings)
+    : currentSettings.menu;
+
   const settings = normalizeSiteSettings({
     menuBarColor: read("menuBarColor", 80),
+    menu,
     novedades: {
       title: read("novedadesTitle", 120),
       titleEn: read("novedadesTitleEn", 120),

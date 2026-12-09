@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { readBookBySlug } from "@/lib/books";
 import { resolveCountry } from "@/lib/geo-country";
+import { readSiteSettings } from "@/lib/site-settings";
 import { site } from "@/config/site";
 import { JsonLd, bookJsonLd } from "@/components/seo/json-ld";
 import { DetailsProductView } from "../details-product-d3";
@@ -64,12 +65,14 @@ export default async function BookDetailPage({
 
   const requestHeaders = await headers();
   const isArgentina = resolveCountry(requestHeaders) === "AR";
+  const settings = await readSiteSettings();
 
   return (
     <>
       <JsonLd data={bookJsonLd(book)} />
       <Suspense fallback={<DetailFallback />}>
         <DetailsProductView
+          menu={settings.menu}
           initialBook={{
             slug: book.slug,
             title: book.title,

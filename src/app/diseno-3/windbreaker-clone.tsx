@@ -28,6 +28,7 @@ import { useSmoothScroll } from "./use-smooth-scroll";
 import { Diseno3Footer } from "./diseno-3-footer";
 import { WindbreakerHeroVideo } from "./windbreaker-hero-video";
 import { applyMarkupTranslations, useLang } from "@/lib/i18n";
+import { siteMenuLinks } from "@/lib/site-menu-links";
 import { fitLetterTitle, setLetterTitle } from "./letter-title";
 import "./windbreaker-extra.css";
 
@@ -145,6 +146,44 @@ export function WindbreakerClone({
     setLandsideSlot(document.getElementById("wb3-landside-slot"));
     setAboutSlot(document.getElementById("wb3-about-slot"));
   }, []);
+
+  /* Anclas que llegan desde otra página (por ejemplo, el menú de una ficha).
+     Next cambia de ruta sin hacer el scroll nativo del hash; se resuelve acá
+     cuando las secciones ya están montadas. */
+  const lastHashScroll = useRef<string | null>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const scrollToHash = () => {
+      const raw = window.location.hash;
+      if (!raw || lastHashScroll.current === raw) return;
+      let id = raw.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* Hash mal formado: se ignora. */
+        return;
+      }
+      const target = id === "top" ? root : document.getElementById(id);
+      if (!target || !root.contains(target)) return;
+      lastHashScroll.current = raw;
+      window.setTimeout(() => {
+        if (lenisRef.current) {
+          /* Las secciones React se montan después del HTML estático; hay que
+             recalcular el límite de Lenis antes de saltar al ancla. */
+          lenisRef.current.resize();
+          lenisRef.current.scrollTo(target, { duration: 1.2, force: true });
+        } else {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 160);
+    };
+
+    scrollToHash();
+    window.addEventListener("hashchange", scrollToHash);
+    return () => window.removeEventListener("hashchange", scrollToHash);
+  }, [lenisRef, landsideSlot, aboutSlot]);
 
   /* Novedades: llegan del servidor. Si la lista está vacía se dejan las de
      serie que ya vienen en el marcado estático. */
@@ -443,6 +482,37 @@ export function WindbreakerClone({
       item.setAttribute("aria-pressed", String(active));
     });
   }, [lang]);
+
+  /* Menú principal: textos editables y destinos fijos a cada sección. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const list = root.querySelector<HTMLUListElement>(".l-nav_page__list");
+    if (!list) return;
+
+    const items = siteMenuLinks(settings.menu, lang).map((item) => {
+      const li = document.createElement("li");
+      li.className = "l-nav_page__list-item js-nav_item";
+
+      const link = document.createElement("a");
+      link.className = "l-nav_page__link js-menu-close";
+      link.href = item.href;
+      if (item.anchor) link.dataset.anchor = item.anchor;
+      if (item.external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+
+      const text = document.createElement("div");
+      text.className = "l-nav_page__link-text";
+      text.textContent = item.label;
+      link.append(text);
+      li.append(link);
+      return li;
+    });
+
+    list.replaceChildren(...items);
+  }, [settings.menu, lang]);
 
   /* Configuraciones: barra del menú, títulos y fondos de sección. */
   useEffect(() => {
