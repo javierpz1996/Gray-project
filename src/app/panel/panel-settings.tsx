@@ -385,18 +385,6 @@ export function PanelSettings({
               defaultValue={initial.videos.highlight}
             />
           </label>
-          <label className="pnl-field">
-            <span>Videos · botón</span>
-            <input name="videosCtaLabel" defaultValue={initial.videos.ctaLabel} />
-          </label>
-          <label className="pnl-field">
-            <span>Videos · enlace del botón</span>
-            <input
-              name="videosCtaHref"
-              defaultValue={initial.videos.ctaHref}
-              spellCheck={false}
-            />
-          </label>
         </div>
 
         <h3 className="pnl-subtitle">Títulos en inglés</h3>
@@ -434,11 +422,39 @@ export function PanelSettings({
               defaultValue={initial.videos.highlightEn}
             />
           </label>
+        </div>
+
+        <h3 className="pnl-subtitle">Videos — botón MÁS</h3>
+        <p className="pnl-hint">
+          Cambiá el destino del botón MÁS de la sección Videos. Podés usar un
+          link externo (https://…) o una ruta interna (/recursos). Si lo dejás
+          vacío, el botón no se muestra.
+        </p>
+        <div className="pnl-settings__grid">
           <label className="pnl-field">
-            <span>Videos · botón (EN)</span>
+            <span>Texto del botón (ES)</span>
+            <input
+              name="videosCtaLabel"
+              defaultValue={initial.videos.ctaLabel}
+              maxLength={80}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Texto del botón (EN)</span>
             <input
               name="videosCtaLabelEn"
               defaultValue={initial.videos.ctaLabelEn}
+              maxLength={80}
+            />
+          </label>
+          <label className="pnl-field">
+            <span>Enlace del botón</span>
+            <input
+              name="videosCtaHref"
+              defaultValue={initial.videos.ctaHref}
+              placeholder="https://… o /ruta"
+              maxLength={1000}
+              spellCheck={false}
             />
           </label>
         </div>

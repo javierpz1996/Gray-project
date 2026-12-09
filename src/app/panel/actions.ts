@@ -1280,6 +1280,15 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     };
   }
 
+  const videosCtaHref = read("videosCtaHref", 1000);
+  if (videosCtaHref && !normalizeNewsHref(videosCtaHref)) {
+    return {
+      ok: false,
+      message:
+        "El enlace del botón MÁS debe empezar por https://, http://, / o #.",
+    };
+  }
+
   const socialHref = (name: string) => read(name, 1000);
   const socialInstagramHref = socialHref("socialInstagramHref");
   const socialXHref = socialHref("socialXHref");
@@ -1363,7 +1372,7 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
       highlightEn: read("videosHighlightEn", 80),
       ctaLabel: read("videosCtaLabel", 80),
       ctaLabelEn: read("videosCtaLabelEn", 80),
-      ctaHref: read("videosCtaHref", 1000),
+      ctaHref: videosCtaHref,
       background: read("videosBackground", 120),
       titleColor: hasVideosColors
         ? videosColorsAuto
