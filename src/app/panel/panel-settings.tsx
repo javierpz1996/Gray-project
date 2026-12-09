@@ -269,6 +269,26 @@ export function PanelSettings({
           })}
         </div>
 
+        <h3 className="pnl-subtitle">WhatsApp</h3>
+        <div className="pnl-settings__row">
+          <label className="pnl-field">
+            <span>Número de WhatsApp</span>
+            <input
+              name="whatsappPhone"
+              type="tel"
+              inputMode="tel"
+              defaultValue={initial.whatsappPhone}
+              placeholder="5491112345678"
+              maxLength={20}
+              spellCheck={false}
+            />
+          </label>
+          <p className="pnl-hint">
+            Solo dígitos, con código de país. Ej.: 5491123456789. Se usa en la
+            solapa lateral y en el ítem de WhatsApp del menú.
+          </p>
+        </div>
+
         <h3 className="pnl-subtitle">Barra del menú</h3>
         <div className="pnl-settings__row">
           <label className="pnl-field pnl-settings__color">

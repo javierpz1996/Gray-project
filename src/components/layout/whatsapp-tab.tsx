@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { whatsappUrl } from "@/config/site";
+import { site, whatsappUrl } from "@/config/site";
 import "./whatsapp-tab.css";
 
 /** Rutas internas donde no tiene sentido mostrar el acceso público. */
@@ -17,6 +17,20 @@ const HIDDEN_PREFIXES = ["/panel", "/desing-system", "/diseno-3"];
 export function WhatsappTab() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const [phone, setPhone] = useState<string>(site.whatsappPhone);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings/whatsapp", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { whatsappPhone?: string } | null) => {
+        if (active && data?.whatsappPhone) setPhone(data.whatsappPhone);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -56,7 +70,7 @@ export function WhatsappTab() {
   return (
     <a
       className={`wa-tab${visible ? " is-visible" : ""}`}
-      href={whatsappUrl()}
+      href={whatsappUrl(phone)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp"

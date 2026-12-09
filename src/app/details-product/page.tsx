@@ -37,7 +37,10 @@ export default async function DetailsProductPage() {
   return (
     <>
       <Suspense fallback={<DetailsProductFallback />}>
-        <DetailsProductView menu={settings.menu} />
+        <DetailsProductView
+          menu={settings.menu}
+          whatsappPhone={settings.whatsappPhone}
+        />
       </Suspense>
     </>
   );

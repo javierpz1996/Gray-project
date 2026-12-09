@@ -490,7 +490,11 @@ export function WindbreakerClone({
     const list = root.querySelector<HTMLUListElement>(".l-nav_page__list");
     if (!list) return;
 
-    const items = siteMenuLinks(settings.menu, lang).map((item) => {
+    const items = siteMenuLinks(
+      settings.menu,
+      lang,
+      settings.whatsappPhone,
+    ).map((item) => {
       const li = document.createElement("li");
       li.className = "l-nav_page__list-item js-nav_item";
 
@@ -512,7 +516,7 @@ export function WindbreakerClone({
     });
 
     list.replaceChildren(...items);
-  }, [settings.menu, lang]);
+  }, [settings.menu, settings.whatsappPhone, lang]);
 
   /* Configuraciones: barra del menú, títulos y fondos de sección. */
   useEffect(() => {

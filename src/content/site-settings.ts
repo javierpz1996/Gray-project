@@ -56,6 +56,8 @@ export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink>;
 export type SiteSettings = {
   /** Color de la barra fija del menú (la lengüeta de la derecha). */
   menuBarColor: string;
+  /** Número de WhatsApp en formato internacional, solo dígitos. */
+  whatsappPhone: string;
   /** Textos visibles del menú, por sección fija. */
   menu: SiteMenuSettings;
   novedades: {
@@ -110,6 +112,7 @@ export type SiteSettings = {
 
 export const siteSettingsDefaults: SiteSettings = {
   menuBarColor: "#1d1d1f",
+  whatsappPhone: site.whatsappPhone,
   menu: {
     home: { label: "Inicio", labelEn: "Home" },
     news: { label: "Novedades", labelEn: "News" },
@@ -230,6 +233,13 @@ function text(value: unknown, fallback: string): string {
   return typeof value === "string" ? value : fallback;
 }
 
+/** wa.me trabaja con dígitos: acepta +, espacios, guiones y paréntesis. */
+export function normalizeWhatsappPhone(value: unknown): string {
+  return String(value ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 15);
+}
+
 function object(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -272,6 +282,8 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
 
   return {
     menuBarColor: text(data.menuBarColor, d.menuBarColor),
+    whatsappPhone:
+      normalizeWhatsappPhone(data.whatsappPhone) || d.whatsappPhone,
     menu: Object.fromEntries(
       siteMenuItemIds.map((id) => [id, menuItem(id)]),
     ) as SiteMenuSettings,

@@ -23,6 +23,7 @@ export type SiteMenuLink = {
 export function siteMenuLinks(
   menu: SiteMenuSettings,
   lang: Lang,
+  whatsappPhone: string = siteSettingsDefaults.whatsappPhone,
 ): SiteMenuLink[] {
   const isEn = lang === "en";
 
@@ -77,7 +78,7 @@ export function siteMenuLinks(
         return {
           id,
           label,
-          href: whatsappUrl(),
+          href: whatsappUrl(whatsappPhone),
           anchor: null,
           external: true,
         };

@@ -394,12 +394,15 @@ export function DetailsProductView({
   initialBook = null,
   isArgentina = false,
   menu = siteSettingsDefaults.menu,
+  whatsappPhone = siteSettingsDefaults.whatsappPhone,
 }: {
   initialBook?: BookDetailData | null;
   /** Precio y link de venta según el país (lo resuelve el servidor). */
   isArgentina?: boolean;
   /** Textos editables del menú del sitio. */
   menu?: SiteMenuSettings;
+  /** Número de WhatsApp configurado en el panel. */
+  whatsappPhone?: string;
 }) {
   const searchParams = useSearchParams();
   const { lang, t } = useLang();
@@ -782,7 +785,7 @@ export function DetailsProductView({
           <nav className="d3p-menu" aria-label={t("Menú del sitio")}>
             <p className="d3p-menu__kicker">{t("Menú")}</p>
             <ul>
-              {siteMenuLinks(menu, lang).map((item) => (
+              {siteMenuLinks(menu, lang, whatsappPhone).map((item) => (
                 <li key={item.id}>
                   {item.external ? (
                     <a

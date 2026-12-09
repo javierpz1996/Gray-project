@@ -73,6 +73,7 @@ export default async function BookDetailPage({
       <Suspense fallback={<DetailFallback />}>
         <DetailsProductView
           menu={settings.menu}
+          whatsappPhone={settings.whatsappPhone}
           initialBook={{
             slug: book.slug,
             title: book.title,

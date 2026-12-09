@@ -1264,6 +1264,22 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
     String(formData.get(name) ?? "").trim().slice(0, max);
 
   const currentSettings = await readSiteSettingsRecord();
+
+  const hasWhatsappField = formData.has("whatsappPhone");
+  const rawWhatsappPhone = read("whatsappPhone", 40);
+  const whatsappDigits = rawWhatsappPhone.replace(/\D/g, "");
+  if (
+    hasWhatsappField &&
+    whatsappDigits &&
+    (whatsappDigits.length < 8 || whatsappDigits.length > 15)
+  ) {
+    return {
+      ok: false,
+      message:
+        "El número de WhatsApp debe tener entre 8 y 15 dígitos, con código de país.",
+    };
+  }
+
   const socialHref = (name: string) => read(name, 1000);
   const socialInstagramHref = socialHref("socialInstagramHref");
   const socialXHref = socialHref("socialXHref");
@@ -1299,6 +1315,9 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
 
   const settings = normalizeSiteSettings({
     menuBarColor: read("menuBarColor", 80),
+    whatsappPhone: hasWhatsappField
+      ? whatsappDigits || currentSettings.whatsappPhone
+      : currentSettings.whatsappPhone,
     menu,
     novedades: {
       title: read("novedadesTitle", 120),
