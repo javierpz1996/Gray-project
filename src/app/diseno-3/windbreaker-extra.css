@@ -1,5 +1,19 @@
 /* Ajustes mínimos del clon (el resto viene del CSS original escopado). */
 
+/* Móvil: el menú deja la esquina inferior y se ubica arriba a la derecha,
+   debajo del selector de idioma, con más contraste. */
+@media (max-width: 767px) {
+  body .wb3 .l-menu {
+    top: calc(env(safe-area-inset-top, 0px) + 64px);
+    right: 12px;
+    bottom: auto;
+    width: 50px;
+    height: 50px;
+    border: 2px solid #fff;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  }
+}
+
 /* Lenis: anula el scroll suave nativo mientras el suavizado está activo. */
 html.lenis.lenis-smooth {
   scroll-behavior: auto !important;
