@@ -83,15 +83,6 @@ function HeroGallery({
   const goTo = (direction: number) =>
     setSlide((current) => (current + direction + media.length) % media.length);
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (media.length < 2) return;
-    const timer = window.setInterval(() => {
-      setSlide((current) => (current + 1) % media.length);
-    }, 4200);
-    return () => window.clearInterval(timer);
-  }, [media.length]);
-
   return (
     <div className="d3p-gallery">
       <div className="d3p-gallery__frame">
