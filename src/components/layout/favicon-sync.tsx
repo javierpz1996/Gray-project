@@ -8,7 +8,6 @@ type FaviconMeta = {
   contentType?: string;
 };
 
-const FALLBACK = "/fallback-icon.svg";
 const EVENT = "grayby:favicon";
 
 function setIconLinks(href: string, contentType?: string) {
@@ -48,7 +47,8 @@ export function FaviconSync() {
         .catch(() => null);
       if (!active) return;
       const data = meta as FaviconMeta | null;
-      setIconLinks(data?.href || FALLBACK, data?.contentType);
+      if (!data?.href) return;
+      setIconLinks(data.href, data.contentType);
     };
 
     apply();
