@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { pick, useLang, type Lang } from "@/lib/i18n";
 import { bookPages, type BookPublic } from "@/content/books";
 import { fitLetterTitle, LetterTitle } from "./letter-title";
@@ -62,13 +63,11 @@ const BOOK_COPY = {
   es: {
     title: "Fundamentos del dibujo",
     body: "Aprende los principios esenciales del dibujo desde cero. Descubre cómo observar, construir formas, comprender las proporciones y dar volumen a tus ilustraciones. Una guía práctica para desarrollar tus habilidades y ganar confianza en cada trazo.",
-    topics: "Temas individuales",
     details: "Ver detalles",
   },
   en: {
     title: "Drawing Fundamentals",
     body: "Learn the essential principles of drawing from scratch. Discover how to observe, build shapes, understand proportions and give volume to your illustrations. A practical guide to developing your skills and gaining confidence in every stroke.",
-    topics: "Individual topics",
     details: "View details",
   },
 } as const;
@@ -125,9 +124,6 @@ function BookDetails({
       </ol>
 
       <div className="wb3-ls__book-actions">
-        <a className="wb3-ls__book-btn wb3-ls__book-btn--ghost" href="#">
-          {copy.topics}
-        </a>
         <a
           className="wb3-ls__book-btn wb3-ls__book-btn--solid"
           href={`/details-product/${book.slug}`}
@@ -166,6 +162,7 @@ export function LandsideSection({
   introTitle?: string;
 }) {
   const { lang } = useLang();
+  const router = useRouter();
   const [view, setView] = useState<"belt" | "board">("belt");
   const looks =
     initialBooks.length > 0 ? initialBooks.map(lookFromBook) : DEFAULT_LOOKS;
@@ -490,20 +487,18 @@ export function LandsideSection({
             {/* Efecto 01 fijo: en escritorio se activa al hover; en táctil
                 queda siempre activo desde el CSS. */}
             <div className="wb3-ls__grid" data-style="1">
-              {looks.map((item, index) => ({ item, index }))
-                .filter(({ item }) => item.vertical)
-                .map(({ item, index }) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="wb3-ls__grid-item"
-                    data-active={index === active}
-                    onClick={() => {
-                      setActive(index);
-                      setTagOpen(true);
-                      setView("belt");
-                    }}
-                  >
+              {looks.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="wb3-ls__grid-item"
+                  data-active={index === active}
+                  onClick={() =>
+                    router.push(
+                      `/details-product/${encodeURIComponent(item.slug)}`,
+                    )
+                  }
+                >
                     <span className="wb3-ls__grid-media">
                       <img src={item.img} alt={item.name} />
                       {item.discount ? (
