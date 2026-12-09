@@ -106,6 +106,12 @@ clone = clone.replace(
   '<img src="/media/logo-alternative/logo-gris.png" alt="WIND BREAKER" data-wb3-brand$1>',
 );
 
+// El logo GRAYBY no abre el vídeo del héroe al hacer clic.
+clone = clone.replace(
+  '<div class="p-header-info__inner" data-modal="youtube:PJEPhBL77lk">',
+  '<div class="p-header-info__inner">',
+);
+
 // Fuera la tira de noticias: en su lugar, otro botón OFFICIAL X.
 clone = clone.replace(
   /<div class="p-header-news">[\s\S]*?<\/ul>\s*<\/div>/,
