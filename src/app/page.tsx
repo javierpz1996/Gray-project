@@ -10,7 +10,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: site.name,
+  title: site.shortName,
   description: site.description,
   alternates: { canonical: "/" },
 };

@@ -86,7 +86,7 @@ const bbhBogle = BBH_Bogle({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: site.name,
+    default: site.shortName,
     template: `%s · ${site.shortName}`,
   },
   description: site.description,

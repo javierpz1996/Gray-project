@@ -54,8 +54,8 @@ export const site = {
   /** Marca junto al logo en header y heroes. */
   wordmark: "GRAYBY",
 
-  /** Título corto (metadata y compat). */
-  shortName: "GrayArt",
+  /** Título corto (metadata y pestaña del navegador). */
+  shortName: "GRAYBY",
 
   /** Descripción para <title> y meta description. */
   description:
