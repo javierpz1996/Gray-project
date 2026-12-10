@@ -10,6 +10,10 @@
  */
 
 import { site } from "@/config/site";
+import {
+  isSocialIconId,
+  type SocialIconId,
+} from "@/content/social-icons";
 
 export type SectionAboutMode = "video" | "carousel";
 
@@ -56,6 +60,8 @@ export type SiteSocialCustomLink = {
   label: string;
   href: string;
   enabled: boolean;
+  /** Vacío = detectar automáticamente por el enlace. */
+  icon: SocialIconId | "";
 };
 
 export type SiteSocialSettings = Record<SiteSocialId, SiteSocialLink> & {
@@ -321,7 +327,13 @@ export function normalizeSiteSettings(value: unknown): SiteSettings {
     const label = text(item.label, "").replace(/\s+/g, " ").trim().slice(0, 40);
     const href = text(item.href, "").trim().slice(0, 1000);
     if (!label || !href || !/^(https?:\/\/|\/|#)/i.test(href)) return null;
-    return { label, href, enabled: item.enabled !== false };
+    const icon = text(item.icon, "").trim();
+    return {
+      label,
+      href,
+      enabled: item.enabled !== false,
+      icon: isSocialIconId(icon) ? icon : "",
+    };
   };
   const customSocial = (
     Array.isArray(social.custom) ? social.custom : []

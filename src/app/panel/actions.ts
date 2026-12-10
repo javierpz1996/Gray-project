@@ -64,6 +64,7 @@ import {
   type BookMediaSaveInput,
   type BookMediaType,
 } from "@/lib/books";
+import { isSocialIconId } from "@/content/social-icons";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import {
   deleteResource as deleteResourceRecord,
@@ -1303,10 +1304,12 @@ export async function saveSiteSettings(formData: FormData): Promise<PanelResult>
           message: `El enlace de ${label} debe empezar por https://, http://, / o #.`,
         };
       }
+      const icon = String(item.icon ?? "").trim();
       socialCustom.push({
         label,
         href,
         enabled: item.enabled !== false,
+        icon: isSocialIconId(icon) ? icon : "",
       });
     }
   }

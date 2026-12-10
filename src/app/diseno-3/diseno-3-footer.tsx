@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { pick, useLang } from "@/lib/i18n";
+import { resolveSocialIcon } from "@/content/social-icons";
+import { SocialIcon } from "./social-icon";
 import {
   footerBannerHeight,
   footerBannerWidth,
@@ -33,68 +35,6 @@ const SOCIAL_ITEMS = [
 ] as const;
 
 type SocialSettings = SiteSettings["social"];
-
-function SocialIcon({ id }: { id: (typeof SOCIAL_ITEMS)[number]["id"] }) {
-  if (id === "instagram") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-        <rect
-          x="3.5"
-          y="3.5"
-          width="17"
-          height="17"
-          rx="5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <circle
-          cx="12"
-          cy="12"
-          r="4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <circle cx="17" cy="7" r="1.3" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  if (id === "x") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-        <path
-          d="M5.5 4.5 18.5 19.5M18.5 4.5 5.5 19.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-      <path
-        d="M14.5 3v10.2a3.4 3.4 0 1 1-2.6-3.3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14.5 5.2c1 1.6 2.4 2.5 4.3 2.7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 type FooterBannerLinks = {
   banner1Href: string;
@@ -260,6 +200,7 @@ function FooterSocial({ social }: { social: SocialSettings }) {
         }
         const letter =
           Array.from(item.label.trim())[0]?.toUpperCase() ?? "•";
+        const icon = resolveSocialIcon(item.icon, item.href, item.label);
         return (
           <a
             key={`custom-${index}-${item.label}`}
@@ -269,9 +210,13 @@ function FooterSocial({ social }: { social: SocialSettings }) {
             rel="noopener noreferrer"
             aria-label={item.label}
           >
-            <span className="wb3-footer__social-letter" aria-hidden="true">
-              {letter}
-            </span>
+            {icon ? (
+              <SocialIcon id={icon} />
+            ) : (
+              <span className="wb3-footer__social-letter" aria-hidden="true">
+                {letter}
+              </span>
+            )}
           </a>
         );
       })}

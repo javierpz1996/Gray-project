@@ -14,6 +14,7 @@ import {
   type SiteSocialCustomLink,
 } from "@/content/site-settings";
 import { autoTextColor } from "@/lib/section-colors";
+import { SOCIAL_ICON_OPTIONS } from "@/content/social-icons";
 import {
   removeFavicon,
   removeSiteMedia,
@@ -274,6 +275,7 @@ function SocialCustomEditor({
         label: "",
         href: "",
         enabled: true,
+        icon: "",
       },
     ]);
   };
@@ -312,6 +314,24 @@ function SocialCustomEditor({
                 spellCheck={false}
               />
             </label>
+            <label className="pnl-field">
+              <span>Ícono</span>
+              <select
+                value={item.icon}
+                onChange={(event) =>
+                  update(index, {
+                    icon: event.target.value as CustomSocialDraft["icon"],
+                  })
+                }
+              >
+                <option value="">Automático</option>
+                {SOCIAL_ICON_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="pnl-settings__toggle">
               <input
                 type="checkbox"
@@ -348,6 +368,7 @@ function SocialCustomEditor({
             label: item.label,
             href: item.href,
             enabled: item.enabled,
+            icon: item.icon,
           })),
         )}
       />
@@ -1000,8 +1021,9 @@ export function PanelSettings({
 
         <span className="pnl-media__label">Otras redes</span>
         <p className="pnl-hint">
-          Sumá YouTube, Facebook, Behance u otra red. Se muestra un círculo con
-          la inicial del nombre. Máximo 8.
+          Sumá YouTube, Facebook, Behance, ArtStation u otra red. Elegí el ícono
+          o dejá “Automático” para que lo detecte desde el enlace. Si no lo
+          reconoce, muestra la inicial. Máximo 8.
         </p>
         <SocialCustomEditor initial={initial.social.custom} />
 
