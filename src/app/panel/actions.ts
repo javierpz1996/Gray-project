@@ -574,8 +574,14 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   const endPriceUsd = String(formData.get("endPriceUsd") ?? "").trim();
   const endBuyUrlArs = String(formData.get("endBuyUrlArs") ?? "").trim();
   const endBuyUrlUsd = String(formData.get("endBuyUrlUsd") ?? "").trim();
-  const rawWhopPlanId = String(formData.get("endWhopPlanId") ?? "").trim();
-  const endWhopPlanId = parseWhopPlanId(rawWhopPlanId);
+  const rawWhopPlanIdArs = String(
+    formData.get("endWhopPlanIdArs") ?? "",
+  ).trim();
+  const rawWhopPlanIdUsd = String(
+    formData.get("endWhopPlanIdUsd") ?? "",
+  ).trim();
+  const endWhopPlanIdArs = parseWhopPlanId(rawWhopPlanIdArs);
+  const endWhopPlanIdUsd = parseWhopPlanId(rawWhopPlanIdUsd);
 
   if (title.length > bookTitleMax) {
     return {
@@ -604,11 +610,11 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
   if (endPriceArs.length > 40 || endPriceUsd.length > 40) {
     return { ok: false, message: "El precio del slide 3 es demasiado largo." };
   }
-  if (endWhopPlanId === null) {
+  if (endWhopPlanIdArs === null || endWhopPlanIdUsd === null) {
     return {
       ok: false,
       message:
-        "El Plan ID de Whop debe contener plan_… Pega el link de checkout o el ID.",
+        "Los Plan ID de Whop deben contener plan_… Pegá el link de checkout o el ID.",
     };
   }
   if (
@@ -818,7 +824,8 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endPriceUsd,
       endBuyUrlArs,
       endBuyUrlUsd,
-      endWhopPlanId: endWhopPlanId ?? "",
+      endWhopPlanIdArs: endWhopPlanIdArs ?? "",
+      endWhopPlanIdUsd: endWhopPlanIdUsd ?? "",
       endImage,
       image,
     });

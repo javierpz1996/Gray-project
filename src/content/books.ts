@@ -74,10 +74,12 @@ export type BookEndConfig = {
   /** Link de venta para el resto del mundo (USD). */
   buyUrlUsd: string;
   /**
-   * Plan ID de Whop (`plan_…`). Si existe, el botón abre el checkout embebido
-   * en la ficha; si no, se usan los links ARS/USD.
+   * Plan ID de Whop para Argentina (`plan_…`). Si existe, el botón abre el
+   * checkout embebido con precio en ARS; si no, cae al plan internacional.
    */
-  whopPlanId: string;
+  whopPlanIdArs: string;
+  /** Plan ID de Whop para el resto del mundo (precio en USD). */
+  whopPlanIdUsd: string;
   image: BookMediaItem | null;
 };
 
@@ -149,6 +151,70 @@ export function parseWhopPlanId(value: unknown): string | null {
   const match = raw.match(/plan_[A-Za-z0-9_]+/);
   if (!match) return null;
   return match[0].slice(0, bookWhopPlanIdMax);
+}
+
+export type WhopPlanIds = {
+  /** Plan con precio en pesos argentinos. */
+  ars: string;
+  /** Plan con precio en dólares para el resto del mundo. */
+  usd: string;
+};
+
+/**
+ * Lee los dos planes de Whop guardados en `end_checkout_url`.
+ *
+ * Acepta el formato nuevo `{"ars":"plan_…","usd":"plan_…"}` y el formato
+ * anterior con un único `plan_…`, que se interpreta como internacional.
+ * Devuelve `null` si el contenido no es un Plan ID válido.
+ */
+export function parseWhopPlanIds(value: unknown): WhopPlanIds | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return { ars: "", usd: "" };
+
+  if (raw.startsWith("{")) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return null;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const record = parsed as Record<string, unknown>;
+    const ars = parseWhopPlanId(record.ars ?? record.ar ?? "");
+    const usd = parseWhopPlanId(
+      record.usd ?? record.us ?? record.planId ?? record.plan ?? "",
+    );
+    if (ars === null || usd === null) return null;
+    return { ars, usd };
+  }
+
+  const legacy = parseWhopPlanId(raw);
+  if (legacy === null) return null;
+  return { ars: "", usd: legacy };
+}
+
+/** Serializa los dos planes; `null` si alguno tiene un formato inválido. */
+export function serializeWhopPlanIds(
+  arsValue: unknown,
+  usdValue: unknown,
+): string | null {
+  const ars = parseWhopPlanId(arsValue);
+  const usd = parseWhopPlanId(usdValue);
+  if (ars === null || usd === null) return null;
+  if (!ars && !usd) return "";
+  return JSON.stringify({ ars, usd });
+}
+
+/** Elige el plan según el país, con el otro como respaldo. */
+export function resolveWhopPlanId(
+  plans: Pick<BookEndConfig, "whopPlanIdArs" | "whopPlanIdUsd">,
+  isArgentina: boolean,
+): string {
+  return isArgentina
+    ? plans.whopPlanIdArs || plans.whopPlanIdUsd
+    : plans.whopPlanIdUsd || plans.whopPlanIdArs;
 }
 
 export function bookSlugFromTitle(value: string): string {

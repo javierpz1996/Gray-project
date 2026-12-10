@@ -22,6 +22,8 @@ import {
   bookVideoExtension,
   parseBookTopics,
   parseWhopPlanId,
+  parseWhopPlanIds,
+  serializeWhopPlanIds,
   type BookMediaItem,
   type BookMediaType,
   type BookRecord,
@@ -45,6 +47,8 @@ export {
   bookVideoExtension,
   parseBookTopics,
   parseWhopPlanId,
+  parseWhopPlanIds,
+  serializeWhopPlanIds,
 };
 export type { BookMediaItem, BookMediaType, BookRecord, BookTopic };
 
@@ -83,7 +87,7 @@ type BookRow = {
   end_price_usd: string | null;
   end_buy_url_ars: string | null;
   end_buy_url_usd: string | null;
-  /** Guarda el Plan ID de Whop; es una columna previa sin otro uso. */
+  /** Guarda los Plan ID de Whop ARS/USD en JSON; columna previa sin otro uso. */
   end_checkout_url: string | null;
   updated_at: string;
 };
@@ -127,7 +131,8 @@ export type BookSaveInput = {
   endPriceUsd: string;
   endBuyUrlArs: string;
   endBuyUrlUsd: string;
-  endWhopPlanId: string;
+  endWhopPlanIdArs: string;
+  endWhopPlanIdUsd: string;
   endImage: BookMediaSaveInput | null;
   image?: { bytes: Buffer; extension: string } | null;
 };
@@ -167,6 +172,10 @@ function toRecord(
   const feature1 = feature("feature1");
   const feature2 = feature("feature2");
   const endImage = feature("endImage");
+  const whopPlanIds = parseWhopPlanIds(row.end_checkout_url) ?? {
+    ars: "",
+    usd: "",
+  };
 
   const topics = parseBookTopics(row.topics);
   for (const item of media) {
@@ -207,7 +216,8 @@ function toRecord(
       priceUsd: String(row.end_price_usd ?? ""),
       buyUrlArs: String(row.end_buy_url_ars ?? ""),
       buyUrlUsd: String(row.end_buy_url_usd ?? ""),
-      whopPlanId: parseWhopPlanId(row.end_checkout_url) ?? "",
+      whopPlanIdArs: whopPlanIds.ars,
+      whopPlanIdUsd: whopPlanIds.usd,
       image: endImage ? toMedia(endImage) : null,
     },
     updatedAt: String(row.updated_at ?? ""),
@@ -468,6 +478,13 @@ export async function saveBook(
     .map((topic) => topic.replace(/\s+/g, " ").trim().slice(0, 120))
     .filter(Boolean)
     .slice(0, 40);
+  const endCheckout = serializeWhopPlanIds(
+    input.endWhopPlanIdArs,
+    input.endWhopPlanIdUsd,
+  );
+  if (endCheckout === null) {
+    throw new Error("Los Plan ID de Whop deben contener plan_…");
+  }
 
   const patch: Record<string, unknown> = {
     title,
@@ -486,7 +503,7 @@ export async function saveBook(
     end_price_usd: String(input.endPriceUsd ?? "").trim().slice(0, 40),
     end_buy_url_ars: String(input.endBuyUrlArs ?? "").trim().slice(0, bookUrlMax),
     end_buy_url_usd: String(input.endBuyUrlUsd ?? "").trim().slice(0, bookUrlMax),
-    end_checkout_url: parseWhopPlanId(input.endWhopPlanId) ?? "",
+    end_checkout_url: endCheckout,
     updated_at: new Date().toISOString(),
   };
 

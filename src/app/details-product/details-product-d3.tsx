@@ -11,6 +11,7 @@ import {
 } from "@/components/horizontal-scroll/horizontal-scroll";
 import { indiceFromLibro } from "@/components/home/libros-open-horizontal-indice";
 import { Diseno3Footer } from "@/app/diseno-3/diseno-3-footer";
+import { resolveWhopPlanId } from "@/content/books";
 import {
   getLibroBySlug,
   libroEdicionCompleta,
@@ -375,7 +376,8 @@ export type BookDetailData = {
     priceUsd: string;
     buyUrlArs: string;
     buyUrlUsd: string;
-    whopPlanId: string;
+    whopPlanIdArs: string;
+    whopPlanIdUsd: string;
     image: { type: "image" | "video"; src: string } | null;
   };
 };
@@ -542,7 +544,15 @@ export function DetailsProductView({
   const hasBuyLink = Boolean(
     initialBook?.end.buyUrlArs || initialBook?.end.buyUrlUsd,
   );
-  const whopPlanId = initialBook?.end.whopPlanId?.trim() ?? "";
+  const whopPlanId = initialBook
+    ? resolveWhopPlanId(
+        {
+          whopPlanIdArs: end?.whopPlanIdArs ?? "",
+          whopPlanIdUsd: end?.whopPlanIdUsd ?? "",
+        },
+        isArgentina,
+      ).trim()
+    : "";
   const hasWhopCheckout = Boolean(whopPlanId);
 
   const openCheckout = () => {

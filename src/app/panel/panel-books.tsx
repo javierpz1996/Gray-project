@@ -418,7 +418,12 @@ function BookCard({
   const [endPriceUsd, setEndPriceUsd] = useState(item.end.priceUsd);
   const [endBuyUrlArs, setEndBuyUrlArs] = useState(item.end.buyUrlArs);
   const [endBuyUrlUsd, setEndBuyUrlUsd] = useState(item.end.buyUrlUsd);
-  const [endWhopPlanId, setEndWhopPlanId] = useState(item.end.whopPlanId);
+  const [endWhopPlanIdArs, setEndWhopPlanIdArs] = useState(
+    item.end.whopPlanIdArs,
+  );
+  const [endWhopPlanIdUsd, setEndWhopPlanIdUsd] = useState(
+    item.end.whopPlanIdUsd,
+  );
   const [endImage, setEndImage] = useState<MediaDraft | null>(
     mediaDraft(item.end.image, "endImage"),
   );
@@ -580,7 +585,8 @@ function BookCard({
       formData.set("endPriceUsd", endPriceUsd);
       formData.set("endBuyUrlArs", endBuyUrlArs);
       formData.set("endBuyUrlUsd", endBuyUrlUsd);
-      formData.set("endWhopPlanId", endWhopPlanId);
+      formData.set("endWhopPlanIdArs", endWhopPlanIdArs);
+      formData.set("endWhopPlanIdUsd", endWhopPlanIdUsd);
       formData.set("endTopics", JSON.stringify(endTopics));
       if (coverFile) formData.set("file", coverFile);
       appendMediaFiles(formData);
@@ -681,7 +687,8 @@ function BookCard({
           priceUsd: endPriceUsd,
           buyUrlArs: endBuyUrlArs,
           buyUrlUsd: endBuyUrlUsd,
-          whopPlanId: endWhopPlanId,
+          whopPlanIdArs: endWhopPlanIdArs,
+          whopPlanIdUsd: endWhopPlanIdUsd,
         },
       });
       setNotice({ tone: "ok", text: "Libro guardado." });
@@ -1300,22 +1307,39 @@ function BookCard({
                   spellCheck={false}
                 />
               </label>
-              <label className="pnl-field">
-                <span>Checkout de Whop (link o Plan ID)</span>
-                <input
-                  name="endWhopPlanId"
-                  value={endWhopPlanId}
-                  onChange={(event) => setEndWhopPlanId(event.target.value)}
-                  maxLength={1000}
-                  placeholder="https://whop.com/checkout/plan_…"
-                  spellCheck={false}
-                />
-              </label>
+              <div className="pnl-books__end-prices">
+                <label className="pnl-field">
+                  <span>Plan de Whop · Argentina (ARS)</span>
+                  <input
+                    name="endWhopPlanIdArs"
+                    value={endWhopPlanIdArs}
+                    onChange={(event) =>
+                      setEndWhopPlanIdArs(event.target.value)
+                    }
+                    maxLength={1000}
+                    placeholder="https://whop.com/checkout/plan_…"
+                    spellCheck={false}
+                  />
+                </label>
+                <label className="pnl-field">
+                  <span>Plan de Whop · Internacional (USD)</span>
+                  <input
+                    name="endWhopPlanIdUsd"
+                    value={endWhopPlanIdUsd}
+                    onChange={(event) =>
+                      setEndWhopPlanIdUsd(event.target.value)
+                    }
+                    maxLength={1000}
+                    placeholder="https://whop.com/checkout/plan_…"
+                    spellCheck={false}
+                  />
+                </label>
+              </div>
               <p className="pnl-hint">
-                Si completás este campo, el botón abre el checkout de Whop
-                dentro de la ficha (sin salir del sitio) y los links ARS/USD
-                quedan solo como respaldo. Pegá el link de checkout o el Plan ID:
-                el panel extrae el <code>plan_…</code>.
+                Cargá un plan para cada región. Quien visite desde Argentina
+                ve el plan ARS; el resto del mundo ve el plan USD. Si falta uno,
+                se usa el otro como respaldo. Pegá el link de checkout o el Plan
+                ID: el panel extrae el <code>plan_…</code>.
               </p>
 
               <div className="pnl-books__end-topics">
@@ -1503,7 +1527,8 @@ function createDraft(key: string): Item {
       priceUsd: "",
       buyUrlArs: "",
       buyUrlUsd: "",
-      whopPlanId: "",
+      whopPlanIdArs: "",
+      whopPlanIdUsd: "",
       image: null,
     },
     updatedAt: "",
