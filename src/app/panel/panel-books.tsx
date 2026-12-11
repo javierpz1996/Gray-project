@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   bookCoverRatio,
   bookCoverSize,
@@ -77,29 +77,42 @@ function mediaDraft(
   };
 }
 
-function applyMediaPatch(
-  draft: MediaDraft,
-  patch: Partial<Pick<MediaDraft, "type" | "url" | "file">>,
-): MediaDraft {
+type MediaPatch = Partial<
+  Pick<MediaDraft, "type" | "url" | "file" | "preview">
+>;
+
+function revokePreview(url: string) {
+  if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+}
+
+function applyMediaPatch(draft: MediaDraft, patch: MediaPatch): MediaDraft {
   const next: MediaDraft = { ...draft, ...patch };
 
   if (patch.type && patch.type !== draft.type) {
-    if (next.preview.startsWith("blob:")) URL.revokeObjectURL(next.preview);
+    revokePreview(next.preview);
     next.file = null;
     next.preview = next.url || next.fallback;
     return next;
   }
 
   if ("file" in patch) {
-    if (draft.preview.startsWith("blob:")) URL.revokeObjectURL(draft.preview);
-    next.preview = patch.file
-      ? URL.createObjectURL(patch.file)
-      : next.url || draft.fallback;
+    if (patch.preview !== draft.preview) revokePreview(draft.preview);
+    next.preview =
+      patch.preview !== undefined
+        ? patch.preview
+        : patch.file
+          ? URL.createObjectURL(patch.file)
+          : next.url || draft.fallback;
     return next;
   }
 
   if (patch.url !== undefined && !draft.file) {
     next.preview = patch.url || draft.fallback;
+  }
+
+  if (patch.preview !== undefined && patch.preview !== next.preview) {
+    revokePreview(next.preview);
+    next.preview = patch.preview;
   }
 
   return next;
@@ -117,26 +130,29 @@ const MAX_TOTAL_UPLOAD_BYTES = 30 * 1024 * 1024;
  */
 async function prepareImageFile(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;
-  if (file.size <= IMAGE_COMPRESSION_THRESHOLD) return file;
+
+  let bitmap: ImageBitmap | null = null;
 
   try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(
-      1,
-      MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height),
-    );
+    bitmap = await createImageBitmap(file);
+    const maxSide = Math.max(bitmap.width, bitmap.height);
+    const needsResize = maxSide > MAX_IMAGE_SIDE;
+    const needsCompression = file.size > IMAGE_COMPRESSION_THRESHOLD;
+
+    /* Las imágenes enormes pero livianas también congelan el panel al
+       mostrarse en la miniatura. Se reducen por dimensiones, no solo por MB. */
+    if (!needsResize && !needsCompression) return file;
+
+    const scale = Math.min(1, MAX_IMAGE_SIDE / maxSide);
     const width = Math.max(1, Math.round(bitmap.width * scale));
     const height = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const context = canvas.getContext("2d");
-    if (!context) {
-      bitmap.close?.();
-      return file;
-    }
+    if (!context) return file;
+
     context.drawImage(bitmap, 0, 0, width, height);
-    bitmap.close?.();
 
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((result) => resolve(result), "image/webp", 0.85);
@@ -149,6 +165,8 @@ async function prepareImageFile(file: File): Promise<File> {
     return new File([blob], name, { type });
   } catch {
     return file;
+  } finally {
+    bitmap?.close?.();
   }
 }
 
@@ -161,10 +179,19 @@ function MediaRow({
 }: {
   media: MediaDraft;
   label: string;
-  onUpdate: (patch: Partial<Pick<MediaDraft, "type" | "url" | "file">>) => void;
+  onUpdate: (patch: MediaPatch) => void;
   onRemove: () => void;
   imageOnly?: boolean;
 }) {
+  const [preparing, setPreparing] = useState(false);
+  const prepareToken = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      prepareToken.current += 1;
+    };
+  }, []);
+
   return (
     <li className="pnl-media__row">
       <span className="pnl-media__thumb">
@@ -175,6 +202,8 @@ function MediaRow({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={media.preview} alt="" />
           )
+        ) : preparing ? (
+          <span className="pnl-media__thumb-loading">…</span>
         ) : null}
       </span>
 
@@ -211,7 +240,11 @@ function MediaRow({
                 <button
                   type="button"
                   className="pnl-media__link"
-                  onClick={() => onUpdate({ file: null })}
+                  onClick={() => {
+                    prepareToken.current += 1;
+                    setPreparing(false);
+                    onUpdate({ file: null });
+                  }}
                 >
                   Volver a URL
                 </button>
@@ -230,7 +263,13 @@ function MediaRow({
         )}
 
         <label className="pnl-media__file">
-          <span>{media.file ? "Cambiar archivo" : "Subir archivo"}</span>
+          <span>
+            {preparing
+              ? "Optimizando…"
+              : media.file
+                ? "Cambiar archivo"
+                : "Subir archivo"}
+          </span>
           <input
             type="file"
             accept={
@@ -238,18 +277,37 @@ function MediaRow({
                 ? "video/mp4,video/webm"
                 : "image/jpeg,image/png,image/webp"
             }
+            disabled={preparing}
             onChange={(event) => {
               const next = event.target.files?.[0] ?? null;
+              event.currentTarget.value = "";
+              const token = ++prepareToken.current;
+
               if (!next) {
+                setPreparing(false);
                 onUpdate({ file: null });
                 return;
               }
-              /* Guardamos el archivo original ya mismo para que no se pierda
-                 si el guardado se dispara mientras se optimiza. */
-              onUpdate({ file: next });
-              void prepareImageFile(next).then((prepared) => {
-                if (prepared !== next) onUpdate({ file: prepared });
-              });
+
+              setPreparing(true);
+              /* El archivo original queda guardado desde ya para que no se
+                 pierda si se guarda mientras se optimiza. La miniatura no se
+                 crea hasta tener la versión reducida: mostrar una imagen
+                 enorme acá es lo que congelaba el panel. */
+              onUpdate({ file: next, preview: "" });
+              void prepareImageFile(next)
+                .then((prepared) => {
+                  if (token !== prepareToken.current) return;
+                  setPreparing(false);
+                  onUpdate({
+                    file: prepared,
+                    preview: URL.createObjectURL(prepared),
+                  });
+                })
+                .catch(() => {
+                  if (token !== prepareToken.current) return;
+                  setPreparing(false);
+                });
             }}
           />
         </label>
@@ -271,22 +329,39 @@ function MediaAdder({
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
+  const [preparing, setPreparing] = useState(false);
   const counter = useRef(0);
+  const prepareToken = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      prepareToken.current += 1;
+    };
+  }, []);
 
   const pickFile = async (next: File | undefined) => {
+    const token = ++prepareToken.current;
     if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
     if (!next) {
       setFile(null);
       setPreview("");
+      setPreparing(false);
       return;
     }
-    const prepared = await prepareImageFile(next);
-    setFile(prepared);
-    setPreview(URL.createObjectURL(prepared));
+
+    setPreparing(true);
+    try {
+      const prepared = await prepareImageFile(next);
+      if (token !== prepareToken.current) return;
+      setFile(prepared);
+      setPreview(URL.createObjectURL(prepared));
+    } finally {
+      if (token === prepareToken.current) setPreparing(false);
+    }
   };
 
   const add = () => {
-    if (!file && !bookCoverUrl(url)) return;
+    if (preparing || (!file && !bookCoverUrl(url))) return;
     counter.current += 1;
     const previewUrl = preview || bookCoverUrl(url);
     onAdd({
@@ -328,7 +403,9 @@ function MediaAdder({
         aria-label={`URL de ${label}`}
       />
       <label className="pnl-media__file">
-        <span>{file ? file.name : "Archivo"}</span>
+        <span>
+          {preparing ? "Optimizando…" : file ? file.name : "Archivo"}
+        </span>
         <input
           type="file"
           accept={
@@ -336,14 +413,19 @@ function MediaAdder({
               ? "video/mp4,video/webm"
               : "image/jpeg,image/png,image/webp"
           }
-          onChange={(event) => void pickFile(event.target.files?.[0])}
+          disabled={preparing}
+          onChange={(event) => {
+            const next = event.target.files?.[0];
+            event.currentTarget.value = "";
+            void pickFile(next);
+          }}
         />
       </label>
       <button
         type="button"
         className="pnl-btn pnl-btn--ghost pnl-btn--small"
         onClick={add}
-        disabled={!file && !bookCoverUrl(url)}
+        disabled={preparing || (!file && !bookCoverUrl(url))}
       >
         Añadir
       </button>

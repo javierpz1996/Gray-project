@@ -1065,6 +1065,11 @@
   object-fit: cover;
 }
 
+.pnl-media__thumb-loading {
+  font-size: 1.1rem;
+  color: var(--fg-muted);
+}
+
 .pnl-media__fields {
   display: flex;
   flex-direction: column;
