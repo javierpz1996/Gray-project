@@ -200,7 +200,7 @@ function MediaRow({
             <video src={media.preview} muted playsInline preload="metadata" />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={media.preview} alt="" />
+            <img src={media.preview} alt="" loading="lazy" decoding="async" />
           )
         ) : preparing ? (
           <span className="pnl-media__thumb-loading">…</span>
@@ -703,18 +703,23 @@ function BookCard({
 
       const uploaded = Boolean(coverFile);
       const url = bookCoverUrl(imageUrl);
-      setHasImage(uploaded);
+      const coverChanged = uploaded || Boolean(url);
+      /* Solo cambiamos la versión de la portada si realmente cambió. Antes
+         cualquier guardado de los slides forzaba a recargar la portada
+         completa, que es una imagen grande, y el panel quedaba bloqueado. */
+      const nextVersion = coverChanged ? String(Date.now()) : version;
+      const savedSlug = result.slug ?? slug;
+      /* Si la portada ya estaba guardada y no se eligió otra, se conserva. */
+      const withImage = coverChanged || hasImage;
+      const cover = uploaded
+        ? `/api/book/${result.id}?v=${nextVersion}`
+        : url || (withImage ? `/api/book/${result.id}?v=${nextVersion}` : "");
+      setHasImage(withImage);
       if (uploaded) {
         setImageUrl("");
         setCoverFile(null);
         if (fileInput.current) fileInput.current.value = "";
       }
-      const nextVersion = String(Date.now());
-      const savedSlug = result.slug ?? slug;
-      const withImage = uploaded || Boolean(url);
-      const cover = uploaded
-        ? `/api/book/${result.id}?v=${nextVersion}`
-        : url || (hasImage ? `/api/book/${result.id}?v=${nextVersion}` : "");
       setVersion(nextVersion);
       setPreview(null);
       if (result.slug) setSlug(result.slug);
@@ -845,7 +850,7 @@ function BookCard({
       <div className="pnl-books__media">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" />
+          <img src={src} alt="" loading="lazy" decoding="async" />
         ) : (
           <span className="pnl-news__empty">Sin portada</span>
         )}
@@ -892,7 +897,13 @@ function BookCard({
           )}
         </p>
 
-        <form action={onSave} className="pnl-news__form">
+        <form
+          className="pnl-news__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void onSave(new FormData(event.currentTarget));
+          }}
+        >
           <input type="hidden" name="id" value={item.id || ""} />
           <input
             type="hidden"
@@ -1268,7 +1279,7 @@ function BookCard({
                                   key={media.key}
                                 >
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img src={media.preview} alt="" />
+                                  <img src={media.preview} alt="" loading="lazy" decoding="async" />
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1808,7 +1819,7 @@ export function PanelBooks({ initial }: { initial: BookRecord[] }) {
               <span className="pnl-books__summary-media">
                 {info.cover ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={info.cover} alt="" />
+                  <img src={info.cover} alt="" loading="lazy" decoding="async" />
                 ) : (
                   <span className="pnl-news__empty">Sin portada</span>
                 )}

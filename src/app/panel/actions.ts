@@ -829,7 +829,9 @@ export async function saveBook(formData: FormData): Promise<NewsSaveResult> {
       endImage,
       image,
     });
-    revalidateHome();
+    /* La home y la ficha son dinámicas: no hace falta revalidarlas acá.
+       Revalidar el panel reemplazaba el formulario mientras React todavía
+       estaba desmontando los inputs de imagen, y la vista quedaba colgada. */
     const savedBook = await readBookBySlug(saved.slug);
     return {
       ok: true,
