@@ -1026,6 +1026,12 @@ html.lenis body {
   background: #000;
 }
 
+/* TikTok es vertical: no estirarlo al formato 16:9 de YouTube. */
+.wb3-modal__body iframe.wb3-modal__iframe--tiktok {
+  width: min(420px, 92vw, 48vh);
+  aspect-ratio: 9 / 16;
+}
+
 .wb3-modal__body img {
   max-width: 100%;
   max-height: 86vh;

@@ -6,6 +6,7 @@ import { homeHeroMediaExists, readHomeHeroBannerHref, readHomeHeroYoutube } from
 import { readNewsBanners } from "@/lib/news-banners";
 import { readPromotions } from "@/lib/promotion";
 import { readSiteMediaVersions, readSiteSettings } from "@/lib/site-settings";
+import { parseTikTokVideoId } from "@/lib/tiktok";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import type { BookPublic } from "@/content/books";
 import type { ExclusiveVideoPublic } from "@/content/exclusive-videos";
@@ -41,11 +42,14 @@ export async function getHomeVideos(): Promise<ExclusiveVideoPublic[]> {
       ? `/api/exclusive-video/file/${item.id}?v=${encodeURIComponent(item.updatedAt)}`
       : item.videoUrl;
     const youtubeId = videoSrc ? parseYoutubeVideoId(videoSrc) : null;
+    const tiktokId = videoSrc ? parseTikTokVideoId(videoSrc) : null;
     const modal = youtubeId
       ? `youtube:${youtubeId}`
-      : videoSrc
-        ? `video:${videoSrc}`
-        : `image:${posterUrl}`;
+      : tiktokId
+        ? `tiktok:${tiktokId}`
+        : videoSrc
+          ? `video:${videoSrc}`
+          : `image:${posterUrl}`;
 
     payload.push({ id: item.id, posterUrl, modal });
   }

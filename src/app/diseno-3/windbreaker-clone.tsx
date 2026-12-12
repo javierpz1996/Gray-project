@@ -1141,6 +1141,27 @@ function openModal(root: HTMLElement, value: string, lenis: Lenis | null) {
     iframe.allowFullscreen = true;
     iframe.title = "WIND BREAKER";
     body.append(iframe);
+  } else if (kind === "tiktok") {
+    const iframe = document.createElement("iframe");
+    const params = new URLSearchParams({
+      autoplay: "1",
+      loop: "1",
+      rel: "0",
+      controls: "1",
+      progress_bar: "1",
+      play_button: "1",
+      volume_control: "1",
+      fullscreen_button: "1",
+      native_context_menu: "0",
+      closed_caption: "1",
+    });
+    iframe.src = `https://www.tiktok.com/player/v1/${encodeURIComponent(source)}?${params.toString()}`;
+    iframe.allow =
+      "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    iframe.allowFullscreen = true;
+    iframe.title = "TikTok";
+    iframe.className = "wb3-modal__iframe--tiktok";
+    body.append(iframe);
   } else if (kind === "video") {
     const video = document.createElement("video");
     video.src = source;

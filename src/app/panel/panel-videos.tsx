@@ -257,7 +257,7 @@ function VideoCard({
                 value={videoUrl}
                 onChange={(event) => setVideoUrl(event.target.value)}
                 maxLength={exclusiveVideoUrlMax}
-                placeholder="https://youtu.be/… o https://…/clip.mp4"
+                placeholder="https://youtu.be/…, https://tiktok.com/… o https://…/clip.mp4"
                 spellCheck={false}
               />
             </label>
@@ -288,7 +288,7 @@ function VideoCard({
           <p className="pnl-hint">
             {videoLabel}. Póster {exclusiveVideoPosterRatio} ·{" "}
             {exclusiveVideoPosterSize} recomendado. Vídeo MP4/WebM hasta{" "}
-            {exclusiveVideoUploadMb} MB; para más peso, usa una URL de YouTube.
+            {exclusiveVideoUploadMb} MB; para más peso, usa una URL de YouTube o TikTok.
           </p>
 
           <div className="pnl-news__actions">
@@ -403,7 +403,8 @@ export function PanelVideos({ initial }: { initial: ExclusiveVideoRecord[] }) {
           El carrusel vertical de VIDEOS EXCLUSIVOS. Póster {exclusiveVideoPosterRatio}{" "}
           · {exclusiveVideoPosterSize} recomendado. Cada tarjeta puede tener un
           vídeo subido (MP4/WebM hasta {exclusiveVideoUploadMb} MB) o una URL
-          (YouTube o archivo externo). Sin vídeo, el play muestra el póster.
+          (YouTube, TikTok o archivo externo). Sin vídeo, el play muestra el
+          póster.
         </p>
       </div>
 

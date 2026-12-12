@@ -26,7 +26,7 @@ export type ExclusiveVideoRecord = {
 export type ExclusiveVideoPublic = {
   id: number;
   posterUrl: string;
-  /** Valor listo para el modal: youtube:ID, video:URL o image:URL. */
+  /** Valor listo para el modal: youtube:ID, tiktok:ID, video:URL o image:URL. */
   modal: string;
 };
 
