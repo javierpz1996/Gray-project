@@ -24,6 +24,7 @@ import {
 } from "@/lib/site-settings";
 import { isPanelAdmin, panelPasswordEnabled } from "@/lib/panel-admin-session";
 import { PanelHome } from "./panel-home";
+import { PanelSavingOverlay } from "./panel-saving-overlay";
 import "./panel.css";
 
 export const metadata: Metadata = {
@@ -206,6 +207,7 @@ async function PanelScreen({
           </p>
         ) : null}
 
+        <PanelSavingOverlay />
         <PanelHome
           revision={revision}
           youtubeUrl={youtubeUrl}
