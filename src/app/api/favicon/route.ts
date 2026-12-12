@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { detectFaviconContentType } from "@/lib/favicon";
 import { readSiteMedia } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +21,11 @@ export async function GET(request: Request) {
   }
 
   const versioned = Boolean(new URL(request.url).searchParams.get("v"));
+  const contentType =
+    detectFaviconContentType(file.bytes) ?? file.contentType;
   return new Response(new Uint8Array(file.bytes), {
     headers: {
-      "Content-Type": file.contentType,
+      "Content-Type": contentType,
       "Cache-Control": versioned
         ? "public, max-age=31536000, immutable"
         : "no-store",

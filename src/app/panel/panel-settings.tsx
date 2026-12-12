@@ -448,7 +448,7 @@ function FaviconUploader({
       </div>
       <p className="pnl-media-slot__label">Favicon</p>
       <p className="pnl-hint">
-        PNG, SVG o ICO. Usá una imagen cuadrada; se adapta a todos los tamaños.
+        PNG, JPG, SVG o ICO. Usá una imagen cuadrada; se adapta a todos los tamaños.
         Recomendado: 512 × 512 px.
       </p>
 
@@ -459,7 +459,7 @@ function FaviconUploader({
             ref={fileRef}
             name="file"
             type="file"
-            accept=".png,.svg,.ico,image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
+            accept=".png,.jpg,.jpeg,.svg,.ico,image/png,image/jpeg,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
             required
             disabled={!ready}
           />

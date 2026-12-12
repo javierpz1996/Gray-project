@@ -64,6 +64,7 @@ import {
   type BookMediaSaveInput,
   type BookMediaType,
 } from "@/lib/books";
+import { detectFaviconContentType } from "@/lib/favicon";
 import { isSocialIconId } from "@/content/social-icons";
 import { parseYoutubeVideoId } from "@/lib/youtube";
 import {
@@ -1527,9 +1528,16 @@ export async function saveSiteMedia(formData: FormData): Promise<PanelResult> {
   }
 }
 
-function faviconContentType(file: File): string | null {
+function faviconTypeFromFile(file: File): string | null {
   const name = file.name.toLowerCase();
   if (file.type === "image/png" || name.endsWith(".png")) return "image/png";
+  if (
+    file.type === "image/jpeg" ||
+    name.endsWith(".jpg") ||
+    name.endsWith(".jpeg")
+  ) {
+    return "image/jpeg";
+  }
   if (file.type === "image/svg+xml" || name.endsWith(".svg")) {
     return "image/svg+xml";
   }
@@ -1557,17 +1565,15 @@ export async function saveFavicon(formData: FormData): Promise<PanelResult> {
     return { ok: false, message: "El favicon supera 2 MB." };
   }
 
-  const contentType = faviconContentType(file);
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const contentType =
+    detectFaviconContentType(bytes) ?? faviconTypeFromFile(file);
   if (!contentType) {
-    return { ok: false, message: "Usá un archivo PNG, SVG o ICO." };
+    return { ok: false, message: "Usá un archivo PNG, JPG, SVG o ICO." };
   }
 
   try {
-    await saveSiteMediaRecord(
-      "favicon",
-      Buffer.from(await file.arrayBuffer()),
-      contentType,
-    );
+    await saveSiteMediaRecord("favicon", bytes, contentType);
     revalidateHome();
     return { ok: true };
   } catch (error) {
