@@ -210,16 +210,17 @@
 .d3p-gallery__arrow {
   position: absolute;
   top: 50%;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 42px;
   aspect-ratio: 1;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid #111214;
   background: #fff;
-  color: #000;
+  color: #111214;
   font-family: "Inter", "M PLUS 1p", sans-serif;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1;
   cursor: pointer;
   pointer-events: auto;
@@ -230,15 +231,15 @@
 }
 
 .d3p-gallery__arrow:first-child {
-  left: -22px;
+  left: 10px;
 }
 
 .d3p-gallery__arrow:last-child {
-  right: -22px;
+  right: 10px;
 }
 
 .d3p-gallery__arrow:hover {
-  background: transparent;
+  background: #111214;
   color: #fff;
 }
 
@@ -350,11 +351,11 @@
   }
 
   .d3p-gallery__arrow:first-child {
-    left: 6px;
+    left: 10px;
   }
 
   .d3p-gallery__arrow:last-child {
-    right: 6px;
+    right: 10px;
   }
 }
 
