@@ -25,6 +25,7 @@ import {
 } from "@/content/site-settings";
 import { pick, useLang } from "@/lib/i18n";
 import { siteMenuLinks } from "@/lib/site-menu-links";
+import { playPressSound } from "@/app/diseno-3/click-sound";
 import { playSelectSound } from "./select-sound";
 import "./details-product-d3.css";
 
@@ -121,7 +122,10 @@ function HeroGallery({
           type="button"
           className="d3p-gallery__arrow"
           aria-label={pick(lang, "Imagen anterior", "Previous image")}
-          onClick={() => goTo(-1)}
+          onClick={() => {
+            if (media.length > 1) playPressSound();
+            goTo(-1);
+          }}
         >
           ‹
         </button>
@@ -129,7 +133,10 @@ function HeroGallery({
           type="button"
           className="d3p-gallery__arrow"
           aria-label={pick(lang, "Imagen siguiente", "Next image")}
-          onClick={() => goTo(1)}
+          onClick={() => {
+            if (media.length > 1) playPressSound();
+            goTo(1);
+          }}
         >
           ›
         </button>
@@ -226,8 +233,10 @@ function TopicGallery({
   if (list.length === 0) return null;
   const current = list[index] ?? list[0];
   if (!current) return null;
-  const go = (direction: number) =>
+  const go = (direction: number) => {
+    if (list.length > 1) playPressSound();
     setIndex((value) => (value + direction + list.length) % list.length);
+  };
 
   return (
     <div className="d3p-topic-gallery">
